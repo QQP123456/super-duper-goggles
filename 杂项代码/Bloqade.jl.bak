@@ -1,0 +1,52 @@
+using CSV
+using DataFrames
+using Bloqade
+using Graphs
+using NetworkLayout
+
+# Read optimized pulse parameters from CSV files
+delta_csv = CSV.read("H:\\DATA\\qaoa\\delta\\times2pi\\R6_Delta-6.0_6.0_delta.csv", DataFrame)
+omega_csv = CSV.read("H:\\DATA\\qaoa\\delta\\times2pi\\R6_Delta-6.0_6.0_omega_re.csv", DataFrame)
+
+# Extract time steps and parameter values
+timestep = delta_csv[:, "t"]
+deltastep = delta_csv[:, "delta"]
+freqstep = omega_csv[:, "omega_re"]
+
+# Create piecewise linear waveforms
+wf = piecewise_linear(;clocks=timestep, values=freqstep)
+deltaf = piecewise_linear(;clocks=timestep, values=deltastep)
+
+# Graph initialization (unchanged)
+g = SimpleGraph(4)
+edge_list = [(1,2),(1,3),(1,4)]
+for (u, v) in edge_list
+    add_edge!(g, u, v)
+end
+layout = Spring(
+    C = 15,
+    initialtemp=2.0,
+    pin=Dict(1=>(0.0,0.0)),
+    initialpos=Dict(
+        1=>(0.0,0.0),
+        2=>(0.0,5.0),
+        3=>(5.0,0.0),
+        4=>(-5.0,0.0),
+    ),
+)
+f,ax,p = graphplot(g, layout=layout)
+ax.aspect = DataAspect();f 
+points = layout(g)
+display(wf)
+
+
+atoms=AtomList([(0,R),(0,0),(-sqrt(0.75)R,-R/2),(-sqrt(0.75)R,R/2)])
+h1 = rydberg_h(atoms; Δ = deltaf, Ω=wf)
+
+reg = zero_state(length(atoms));
+ev = SchrodingerProblem(reg, τ, h1) 
+emulate!(ev)
+abs.(statevec(reg))
+
+# dt = DataFrame(h_m,:auto)
+# CSV.write("H:\\DATA\\Hamiltonian(1)Bloqade_int.csv",dt)
