@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# IDE
+.vscode/
+.cursor/
+
+# Claude
+.claude/
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Temp / generated files
+*.tmp
+generate_qpe_ppt_v2.py

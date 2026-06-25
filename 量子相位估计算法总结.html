@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>量子相位估计算法 (QPE) 总结</title>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  body { font-family: -apple-system, 'Microsoft YaHei', sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; line-height: 1.8; color: #1a1a1a; }
+  h1 { border-bottom: 2px solid #2563eb; padding-bottom: 10px; }
+  h2 { color: #2563eb; margin-top: 32px; border-left: 4px solid #2563eb; padding-left: 12px; }
+  h3 { color: #374151; margin-top: 24px; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+  th, td { border: 1px solid #d1d5db; padding: 10px 14px; text-align: left; }
+  th { background: #f3f4f6; }
+  .highlight-box { background: #eff6ff; border-left: 4px solid #2563eb; padding: 16px 20px; margin: 16px 0; border-radius: 4px; }
+  .step { counter-reset: step; }
+  .step li { list-style: none; counter-increment: step; margin-bottom: 12px; }
+  .step li::before { content: "第 " counter(step, cjk-ideographic) " 步："; font-weight: bold; color: #2563eb; }
+  .core-box { background: #fef3c7; border: 2px solid #f59e0b; padding: 16px 20px; margin: 16px 0; border-radius: 8px; text-align: center; font-size: 1.1em; }
+</style>
+</head>
+<body>
+
+<h1>🧪 量子相位估计算法 (Quantum Phase Estimation, QPE)</h1>
+<p><em>基于 Quantum7 (量子傅里叶变换) 和 Quantum8 (量子相位估计) 课件整理</em></p>
+
+<h2>一、QPE 要解决什么问题？</h2>
+
+<p>假设你有一个<strong>酉算子（unitary operator）</strong> \(U\)，它有一个<strong>本征态（eigenstate）</strong> \(|u\rangle\)，满足：</p>
+
+$$ U|u\rangle = e^{2\pi i \varphi}|u\rangle $$
+
+<ul>
+  <li>\(U\) 是已知的酉算符</li>
+  <li>\(|u\rangle\) 是已知的本征态</li>
+  <li>\(\varphi\) 是 <strong>未知的相位</strong>，且 \(0 \leq \varphi < 1\)</li>
+  <li><strong>目标：以任意精度估计出 \(\varphi\)</strong></li>
+</ul>
+
+<div class="highlight-box">
+  QPE 是许多量子算法的<strong>核心子程序</strong>，包括 Shor 大数分解算法、HHL 线性方程组求解算法等。
+</div>
+
+<h2>二、需要的量子寄存器</h2>
+
+<table>
+  <tr><th>寄存器</th><th>量子比特数</th><th>作用</th></tr>
+  <tr>
+    <td>第一寄存器</td>
+    <td>\(t\) 个量子比特</td>
+    <td>存储相位 \(\varphi\) 的估计值，\(t\) 决定二进制精度</td>
+  </tr>
+  <tr>
+    <td>第二寄存器</td>
+    <td>根据 \(|u\rangle\) 维度而定</td>
+    <td>编码本征态 \(|u\rangle\)</td>
+  </tr>
+</table>
+
+<h2>三、算法步骤</h2>
+
+<ol class="step">
+  <li>
+    <strong>初始化</strong> — 将第一寄存器初始化为 \(|0\rangle^{\otimes t}\)，第二寄存器初始化为 \(|u\rangle\)：
+    $$ |\psi_0\rangle = |0\rangle^{\otimes t} \otimes |u\rangle $$
+  </li>
+  <li>
+    <strong>施加 Hadamard 门</strong> — 对第一寄存器的每个量子比特作用 H 门，使其进入均匀叠加态：
+    $$ |\psi_1\rangle = \frac{1}{\sqrt{2^t}}\sum_{x=0}^{2^t-1}|x\rangle \otimes |u\rangle $$
+  </li>
+  <li>
+    <strong>施加受控 \(U\) 操作</strong> — 以第一寄存器各量子比特为控制位，对第二寄存器依次施加受控 \(U^{2^0}, U^{2^1}, U^{2^2}, \dots, U^{2^{t-1}}\)：
+    $$ |\psi_2\rangle = \frac{1}{\sqrt{2^t}} \sum_{k=0}^{2^t-1} e^{2\pi i \varphi k} |k\rangle \otimes |u\rangle $$
+    <p>这一步是 QPE 的<strong>核心</strong>——相位被编码到叠加态的"指数"中。</p>
+  </li>
+  <li>
+    <strong>施加逆量子傅里叶变换 (Inverse QFT)</strong> — 对第一寄存器执行 \(\text{QFT}^\dagger\)：
+    $$ |\psi_3\rangle = |\tilde{\varphi}\rangle \otimes |u\rangle $$
+    其中 \(\tilde{\varphi}\) 是对 \(\varphi\) 的 \(t\) 位二进制近似。
+  </li>
+  <li>
+    <strong>测量第一寄存器</strong> — 得到二进制串 \(\varphi_1\varphi_2\dots\varphi_t\)，这就是相位的估计值：
+    $$ \varphi \approx 0.\varphi_1\varphi_2\dots\varphi_t = \frac{\varphi_1}{2} + \frac{\varphi_2}{4} + \dots + \frac{\varphi_t}{2^t} $$
+  </li>
+</ol>
+
+<h2>四、为什么需要 QFT？</h2>
+
+<p>QPE 中关键的一步是施加<strong>逆 QFT</strong>，这正是 Lecture 7 专门讲解 QFT 的原因。</p>
+
+<p><strong>QFT 的变换公式：</strong></p>
+$$ |j\rangle \xrightarrow{\text{QFT}} \frac{1}{\sqrt{N}}\sum_{k=0}^{N-1} e^{2\pi i jk/N}|k\rangle $$
+
+<p>对比 QPE 步骤 3 得到的状态：</p>
+$$ \frac{1}{\sqrt{2^t}} \sum_{k=0}^{2^t-1} e^{2\pi i \varphi k} |k\rangle $$
+
+<p>可以看出，这个状态正好是 \(|\tilde{\varphi}\rangle\) 经过 QFT 后的结果。因此施加 <strong>逆 QFT</strong> 就能提取出相位信息。</p>
+
+<h2>五、相位的二进制表示</h2>
+
+<p>将 \(\varphi\) 表示为 \(t\) 位的<strong>二进制小数（binary fraction）</strong>：</p>
+
+$$ \varphi = 0.\varphi_1\varphi_2\dots\varphi_t = \frac{\varphi_1}{2} + \frac{\varphi_2}{2^2} + \dots + \frac{\varphi_t}{2^t} $$
+
+<p>例如：\(\varphi = 0.01_2 = \frac{0}{2} + \frac{1}{4} = \frac{1}{4} = 0.25\)</p>
+
+<h2>六、QFT 的量子电路结构</h2>
+
+<p>（来自 Lecture 7）QFT 电路由以下基本量子门构成：</p>
+
+<ul>
+  <li><strong>Hadamard 门 (H)</strong>：创建叠加态，\(H|x\rangle = \frac{|0\rangle + e^{2\pi i x/2}|1\rangle}{\sqrt{2}}\)</li>
+  <li><strong>受控旋转门 (Rₖ)</strong>：\(R_k = \begin{bmatrix} 1 & 0 \\ 0 & e^{2\pi i/2^k} \end{bmatrix}\)</li>
+</ul>
+
+<p>每个量子比特先经过 H 门，然后再受更低位量子比特的受控旋转门控制。以<strong>3-qubit QFT</strong> 为例：</p>
+
+$$ |x_1\rangle \xrightarrow{\text{H}} \xrightarrow{\text{R}_2} \xrightarrow{\text{R}_3} \cdots $$
+$$ |x_2\rangle \xrightarrow{\cdot} \xrightarrow{\text{H}} \xrightarrow{\text{R}_2} \cdots $$
+$$ |x_3\rangle \xrightarrow{\cdot} \xrightarrow{\cdot} \xrightarrow{\text{H}} \cdots $$
+
+<p>最后通过 SWAP 门将量子比特顺序反转。</p>
+
+<h2>七、具体实例</h2>
+
+<p><strong>（来自 Quantum8 的例题）</strong></p>
+
+<p>取算符 \(U = S\)（相位门 \(S = \begin{bmatrix}1&0\\0&i\end{bmatrix}\)），本征态为 \(|u\rangle = |1\rangle\)，精度 \(t = 2\) 个比特。</p>
+
+<ul>
+  <li>\(S|1\rangle = i|1\rangle = e^{i\pi/2}|1\rangle = e^{2\pi i \cdot \frac{1}{4}}|1\rangle\)</li>
+  <li>因此真实相位 \(\varphi = \frac{1}{4} = 0.01_2\)</li>
+</ul>
+
+<p>经过 QPE 电路（H + 受控 \(S\) / 受控 \(S^2\) + 逆 QFT），测得二进制串 <code>01</code>，从而估计出：</p>
+
+$$ \varphi \approx 0.01_2 = \frac{0}{2} + \frac{1}{4} = \frac{1}{4} $$
+
+<h2>八、Kitaev 算法（单量子比特 QPE）</h2>
+
+<p>（来自 Quantum8 最后一页）Kitaev 算法是 QPE 的变种，<strong>只使用单个控制量子比特</strong>：</p>
+
+<ul>
+  <li>电路：\(|0\rangle \xrightarrow{\text{H}} \xrightarrow{\text{受控}U} \xrightarrow{\text{H}} \text{测量}\)</li>
+  <li>测得 0 的概率为：
+    $$ P(0) = \cos^2(\pi\varphi) $$
+  </li>
+  <li>通过多次重复测量和统计，可以以任意精度推断出 \(\varphi\)</li>
+</ul>
+
+<p>这是一种<strong>用更少量子比特换取更多重复测量</strong>的折中方案。</p>
+
+<h2>九、总结</h2>
+
+<table>
+  <tr><th>维度</th><th>说明</th></tr>
+  <tr><td><strong>核心问题</strong></td><td>估计酉算符本征值的相位 \(\varphi\)</td></tr>
+  <tr><td><strong>关键工具</strong></td><td>受控 \(U\) 操作 + 逆量子傅里叶变换 (\(\text{QFT}^\dagger\))</td></tr>
+  <tr><td><strong>精度控制</strong></td><td>第一寄存器量子比特数 \(t\) 决定二进制精度</td></tr>
+  <tr><td><strong>量子优势</strong></td><td>经典方法需要指数级资源，QPE 只需多项式级量子资源</td></tr>
+  <tr><td><strong>核心地位</strong></td><td>Shor 算法、HHL 算法等著名量子算法的核心子程序</td></tr>
+</table>
+
+<div class="core-box">
+  <strong>一句话概括：</strong>QPE 通过量子叠加和干涉来"编码 → 提取"相位信息——利用受控 \(U\) 操作将相位编码到叠加态的指数中，再通过逆 QFT 高效地"读出"相位。这是经典计算无法高效完成的任务。
+</div>
+
+<p style="margin-top: 40px; color: #9ca3af; font-size: 0.85em; text-align: center;">
+  基于 Quantum7.pptx (Lecture 7: Quantum Fourier Transform) 和 Quantum8.pptx (Lecture 8: Quantum Phase Estimation) 整理<br>
+  Dr. Ilya I. Beterov · Quantum Programming
+</p>
+
+</body>
+</html>
