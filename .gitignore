@@ -19,5 +19,10 @@ desktop.ini
 
 # Temp / generated files
 *.tmp
+*.bak
+*.aux
+*.log
+*.synctex.gz
+*.lnk
 generate_qpe_ppt_v2.py
 新建文件夹/
