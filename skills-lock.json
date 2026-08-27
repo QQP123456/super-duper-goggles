@@ -1,11 +1,4 @@
 {
   "version": 1,
-  "skills": {
-    "wechat-claude-code": {
-      "source": "Wechat-ggGitHub/wechat-claude-code",
-      "sourceType": "github",
-      "skillPath": "SKILL.md",
-      "computedHash": "88e7104504cefb66aaa68b1d357f74fa26a7026e291bbd504613d8e4d4e867d3"
-    }
-  }
+  "skills": {}
 }
