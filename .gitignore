@@ -25,7 +25,3 @@ desktop.ini
 *.synctex.gz
 *.lnk
 generate_qpe_ppt_v2.py
-
-# Secrets / local config（含 API 密钥，勿推送）
-wechat/config.json
-wechat/config.local.json
