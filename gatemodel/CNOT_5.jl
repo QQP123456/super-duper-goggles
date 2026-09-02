@@ -148,324 +148,142 @@ end
 X01_tmp,Y01_tmp,Z01_tmp, X0r_tmp, X1r_tmp, Δ_tmp = precompute_single_body_bases(Num_atoms)
 H_int_tmp = precompute_H_int(Δ_tmp)
 basis = BasisSet(X01_tmp,Y01_tmp,Z01_tmp,X0r_tmp, X1r_tmp, Δ_tmp, H_int_tmp)
+# =========================================================================
+#  QAOA 电路统一构造 + 一次性连续演化 (p 层, 中间不测量/不断开)
+#
+#  时序约定(与原来手写的 QAOA 第一层完全一致):
+#    第 1 层开头是 RY(π/2) 初始叠加层;  之后各层不再重复
+#    每层 = 3 条 ZZ(γ) 门(每条占 11 个时间单位) + 全比特 RX(β)
+#    层与层首尾相接, 不插入额外空档 → 真正的“两层连成一段演化”
+#  只有需要“查看第一层结束时的状态”时, 才用 qaoa_run 保留完整 sol。
+# =========================================================================
 
+# 单条 ZZ(γ): 控制位=原子1, 目标位=target, 从 t0 开始, 占 11 个时间单位
+# 分解 CNOT·RZ(γ)|1·CNOT, CNOT 用里德伯脉冲实现 (同原代码 5+1+5 结构)
+function zz_pulses(t0, target, γ)
+    [
+        Pulse([1],       :RX,  t0,     t0+1,   π/2),
+        Pulse([target],  :X1r, t0+1,   t0+2,   π),
+        Pulse([1],       :X1r, t0+2,   t0+3,   2π),
+        Pulse([target],  :X1r, t0+3,   t0+4,   π),
+        Pulse([1],       :RX,  t0+4,   t0+5,   π/2),
 
+        Pulse([1],       :RZ,  t0+5,   t0+6,   γ),
 
-function QAOA(γ,β,psi0)
-    pulses = [
-        # ========== 第一层：初始 RY 在所有目标比特 ==========
-        Pulse([1,2,3,4], :RY, 0.0, 1.0, π/2),
-        
-        # ========== 对原子2的 ZZ(γ) 门 ==========
-        Pulse([1], :RX, 1.0, 2.0, π/2),      # RX on control
-        Pulse([2], :X1r, 2.0, 3.0, π),       # π on target
-        Pulse([1], :X1r, 3.0, 4.0, 2π),      # 2π on control
-        Pulse([2], :X1r, 4.0, 5.0, π),       # π on target
-        Pulse([1], :RX, 5.0, 6.0, π/2),      # RX on control
-        
-        Pulse([1], :RZ, 6.0, 7.0, γ),
-        
-        Pulse([1], :RX, 7.0, 8.0, π/2),
-        Pulse([2], :X1r, 8.0, 9.0, π),
-        Pulse([1], :X1r, 9.0, 10.0, 2π),
-        Pulse([2], :X1r, 10.0, 11.0, π),
-        Pulse([1], :RX, 11.0, 12.0, π/2),
-        
-        # ========== 对原子3的 ZZ(γ) 门 ==========
-        Pulse([1], :RX, 12.0, 13.0, π/2),
-        Pulse([3], :X1r, 13.0, 14.0, π),
-        Pulse([1], :X1r, 14.0, 15.0, 2π),
-        Pulse([3], :X1r, 15.0, 16.0, π),
-        Pulse([1], :RX, 16.0, 17.0, π/2),
-        
-        Pulse([1], :RZ, 17.0, 18.0, γ),
-        
-        Pulse([1], :RX, 18.0, 19.0, π/2),
-        Pulse([3], :X1r, 19.0, 20.0, π),
-        Pulse([1], :X1r, 20.0, 21.0, 2π),
-        Pulse([3], :X1r, 21.0, 22.0, π),
-        Pulse([1], :RX, 22.0, 23.0, π/2),
-        
-        # ========== 对原子4的 ZZ(γ) 门 ==========
-        Pulse([1], :RX, 23.0, 24.0, π/2),
-        Pulse([4], :X1r, 24.0, 25.0, π),
-        Pulse([1], :X1r, 25.0, 26.0, 2π),
-        Pulse([4], :X1r, 26.0, 27.0, π),
-        Pulse([1], :RX, 27.0, 28.0, π/2),
-        
-        Pulse([1], :RZ, 28.0, 29.0, γ),
-        
-        Pulse([1], :RX, 29.0, 30.0, π/2),
-        Pulse([4], :X1r, 30.0, 31.0, π),
-        Pulse([1], :X1r, 31.0, 32.0, 2π),
-        Pulse([4], :X1r, 32.0, 33.0, π),
-        Pulse([1], :RX, 33.0, 34.0, π/2),
-        
-        # ========== 最后一层 RX(β) 在所有比特 ==========
-        Pulse([1,2,3,4], :RX, 34.0, 35.0, β),
+        Pulse([1],       :RX,  t0+6,   t0+7,   π/2),
+        Pulse([target],  :X1r, t0+7,   t0+8,   π),
+        Pulse([1],       :X1r, t0+8,   t0+9,   2π),
+        Pulse([target],  :X1r, t0+9,   t0+10,  π),
+        Pulse([1],       :RX,  t0+10,  t0+11,  π/2),
     ]
-
-    H_buf = zeros(ComplexF64,3^Num_atoms, 3^Num_atoms)
-    function Equation(dpsi, psi, p, t)
-        pulses, basis, H_buf = p 
-        build_H!(t, pulses, basis, H_buf)
-        mul!(dpsi, H_buf, psi)
-        lmul!(-im, dpsi)
-    end
-
-    t0 = time()
-    tspan = (0,τ)
-    alg = Tsit5()
-    p_params = (pulses, basis, H_buf)
-    prob = ODEProblem(Equation, psi0, (0.0, τ), p_params)
-    println("Solving Equation...")
-    @time sol = solve(prob,alg;saveat=TimePoint,reltol=1e-12, abstol=1e-12)
-
-
-    final_psi = sol.u[end]
-    probs = abs2.(final_psi)
-    return final_psi, probs
 end
 
-
-
-function QAOA2(γ,β,psi0)
-    pulses = [
-      
-        # ========== 对原子2的 ZZ(γ) 门 ==========
-        Pulse([1], :RX, 1.0, 2.0, π/2),      # RX on control
-        Pulse([2], :X1r, 2.0, 3.0, π),       # π on target
-        Pulse([1], :X1r, 3.0, 4.0, 2π),      # 2π on control
-        Pulse([2], :X1r, 4.0, 5.0, π),       # π on target
-        Pulse([1], :RX, 5.0, 6.0, π/2),      # RX on control
-        
-        Pulse([1], :RZ, 6.0, 7.0, γ),
-        
-        Pulse([1], :RX, 7.0, 8.0, π/2),
-        Pulse([2], :X1r, 8.0, 9.0, π),
-        Pulse([1], :X1r, 9.0, 10.0, 2π),
-        Pulse([2], :X1r, 10.0, 11.0, π),
-        Pulse([1], :RX, 11.0, 12.0, π/2),
-        
-        # ========== 对原子3的 ZZ(γ) 门 ==========
-        Pulse([1], :RX, 12.0, 13.0, π/2),
-        Pulse([3], :X1r, 13.0, 14.0, π),
-        Pulse([1], :X1r, 14.0, 15.0, 2π),
-        Pulse([3], :X1r, 15.0, 16.0, π),
-        Pulse([1], :RX, 16.0, 17.0, π/2),
-        
-        Pulse([1], :RZ, 17.0, 18.0, γ),
-        
-        Pulse([1], :RX, 18.0, 19.0, π/2),
-        Pulse([3], :X1r, 19.0, 20.0, π),
-        Pulse([1], :X1r, 20.0, 21.0, 2π),
-        Pulse([3], :X1r, 21.0, 22.0, π),
-        Pulse([1], :RX, 22.0, 23.0, π/2),
-        
-        # ========== 对原子4的 ZZ(γ) 门 ==========
-        Pulse([1], :RX, 23.0, 24.0, π/2),
-        Pulse([4], :X1r, 24.0, 25.0, π),
-        Pulse([1], :X1r, 25.0, 26.0, 2π),
-        Pulse([4], :X1r, 26.0, 27.0, π),
-        Pulse([1], :RX, 27.0, 28.0, π/2),
-        
-        Pulse([1], :RZ, 28.0, 29.0, γ),
-        
-        Pulse([1], :RX, 29.0, 30.0, π/2),
-        Pulse([4], :X1r, 30.0, 31.0, π),
-        Pulse([1], :X1r, 31.0, 32.0, 2π),
-        Pulse([4], :X1r, 32.0, 33.0, π),
-        Pulse([1], :RX, 33.0, 34.0, π/2),
-        
-        # ========== 最后一层 RX(β) 在所有比特 ==========
-        Pulse([1,2,3,4], :RX, 34.0, 35.0, β),
-    ]
-
-    H_buf = zeros(ComplexF64,3^Num_atoms, 3^Num_atoms)
-    function Equation(dpsi, psi, p, t)
-        pulses, basis, H_buf = p 
-        build_H!(t, pulses, basis, H_buf)
-        mul!(dpsi, H_buf, psi)
-        lmul!(-im, dpsi)
-    end
-
-    t0 = time()
-    tspan = (0,τ)
-    alg = Tsit5()
-    p_params = (pulses, basis, H_buf)
-    prob = ODEProblem(Equation, psi0, (0.0, τ), p_params)
-    println("Solving Equation...")
-    @time sol = solve(prob,alg;saveat=TimePoint,reltol=1e-12, abstol=1e-12)
-
-
-    final_psi = sol.u[end]
-    probs = abs2.(final_psi)
-    return final_psi, probs
-end
-
-
-function scan_parameters(γ_range, β_range, Num_atoms,psi0)
-    # 存储结果：γ, β, 以及每个最终态的概率
-    results = []
-    
-    for γ in γ_range
-        for β in β_range
-            println("Testing γ=$γ, β=$β")
-            im,re = QAOA2(γ, β,psi0)
-            probs = re
-            # 将概率向量转换为一行数据
-            row = vcat([γ, β], probs)
-            push!(results, row)
+# 把 p 个 (γ,β) 层拼成一条连续脉冲序列, 返回 (pulses, 总时长 T)
+function qaoa_circuit(rounds::Vector{Tuple{Float64,Float64}})
+    pulses = Pulse[]
+    t = 0.0
+    for (k, (γ, β)) in enumerate(rounds)
+        if k == 1                       # 只有第一层需要初始均匀叠加
+            push!(pulses, Pulse([1,2,3,4], :RY, t, t+1, π/2)); t += 1.0
         end
+        for j in 2:Num_atoms            # 叶子 2,3,4: 三条边 (1,j)
+            append!(pulses, zz_pulses(t, j, γ)); t += 11.0
+        end
+        push!(pulses, Pulse([1,2,3,4], :RX, t, t+1, β));  t += 1.0
     end
-    
-    # 构建列名
-    col_names = vcat(["gamma", "beta"], ["state_$i" for i in 1:3^Num_atoms])
-    
-    # 转换为 DataFrame
-    df = DataFrame(reshape(vcat(results...), length(col_names), length(results))', col_names)
-    
-    return df
+    return pulses, t
 end
 
-# # ===============================
-# # 1. 扫描 p=1 参数空间，寻找使 state_14 和 state_28 同时较高的 γ, β
-# # ===============================
-# γ_range_p1 = range(0, 2π, length=15)   # 扩大范围到 2π，增加分辨率
-# β_range_p1 = range(0, 2π, length=15)
+# 对整条电路做一次含时薛定谔演化, 返回完整解 sol (可查任意中间时刻)
+function qaoa_run(rounds::Vector{Tuple{Float64,Float64}}, psi0; saveat=TimePoint)
+    pulses, T = qaoa_circuit(rounds)
+    H_buf = zeros(ComplexF64, 3^Num_atoms, 3^Num_atoms)
+    function Equation(dpsi, psi, p, t)
+        pulses, basis, H_buf = p
+        build_H!(t, pulses, basis, H_buf)
+        mul!(dpsi, H_buf, psi)
+        lmul!(-im, dpsi)
+    end
+    prob = ODEProblem(Equation, psi0, (0.0, T), (pulses, basis, H_buf))
+    println("Solving ", length(rounds), "-layer QAOA (T=$T)...")
+    @time return solve(prob, Tsit5(); saveat=saveat, reltol=1e-12, abstol=1e-12)
+end
 
-#初始态 |0000>
+# 便捷入口: 返回 (末态向量, 末态概率)
+qaoa_p1(γ, β, psi0; saveat=TimePoint) = begin
+    sol = qaoa_run([(Float64(γ), Float64(β))], psi0; saveat=saveat)
+    (sol.u[end], abs2.(sol.u[end]))
+end
+qaoa_p2(γ1, β1, γ2, β2, psi0; saveat=TimePoint) = begin
+    sol = qaoa_run([(Float64(γ1), Float64(β1)), (Float64(γ2), Float64(β2))], psi0; saveat=saveat)
+    (sol.u[end], abs2.(sol.u[end]))
+end
+
+# sol 在任意时刻 t 的概率 (例: 查看第一层结束时 probs_at(sol, 35))
+probs_at(sol, t) = abs2.(sol.u[argmin(abs.(sol.t .- t))])
+
+# =========================================================================
+#  参数扫描 + 画图   (run 约定: run(γ, β) -> (末态向量, 末态概率))
+# =========================================================================
+function scan_parameters(run, γ_range, β_range)
+    results = []
+    for γ in γ_range, β in β_range
+        _, probs = run(γ, β)
+        push!(results, vcat(γ, β, probs))
+    end
+    col_names = vcat(["gamma", "beta"], ["state_$i" for i in 1:3^Num_atoms])
+    DataFrame(reshape(vcat(results...), length(col_names), length(results))', col_names)
+end
+
+# 末态概率柱状图 (过滤掉低于 thr 的态)
+function plot_probs(probs; title="", thr=0.01)
+    keep = findall(>(thr), probs)
+    bar(1:length(keep), probs[keep],
+        legend=false, xrotation=60,
+        ylabel="Probability", title=title,
+        xticks=(1:length(keep), [index_to_state(i, Num_atoms) for i in keep]),
+        size=(1000, 400),
+        xtickfontsize=12, ytickfontsize=12,
+        xlabelfontsize=14, ylabelfontsize=14,
+        bottom_margin=10Plots.mm, left_margin=5Plots.mm)
+end
+
+# 某态在 (γ,β) 网格上的概率热图, 数据来自 scan_parameters (坐标以 π 为单位)
+function plot_heatmap(df, state_idx)
+    γs = sort(unique(df.gamma)); βs = sort(unique(df.beta))
+    M = reshape(df[!, "state_$state_idx"], length(γs), length(βs))
+    ticks = [0, 0.5, 1, 1.5, 2]
+    heatmap(γs ./ π, βs ./ π, M',
+        xlabel="γ", ylabel="β",
+        title="P(|$(index_to_state(state_idx, Num_atoms))>)",
+        color=:viridis,
+        xticks=(ticks, ["0", "π/2", "π", "3π/2", "2π"]),
+        yticks=(ticks, ["0", "π/2", "π", "3π/2", "2π"]),
+        xtickfontsize=12, ytickfontsize=12,
+        xlabelfontsize=14, ylabelfontsize=14, titlefontsize=16,
+        right_margin=5Plots.mm)
+end
+
+# =========================================================================
+#  使用示例 (重演化较慢, p=2 / 扫描按需取消注释)
+# =========================================================================
+# 初始态 |0000>
 psi0_initial = zeros(ComplexF64, 3^Num_atoms)
 psi0_initial[state_index([0,0,0,0], Num_atoms)] = 1
 
-# println("开始扫描 p=1 参数空间...")
-# results_p1 = scan_parameters(γ_range_p1, β_range_p1, Num_atoms, psi0_initial)
-# CSV.write(joinpath(data_path, "QAOA_p1_scan.csv"), results_p1)
+# p=1 单层(含初始叠加), 即原来的 QAOA
+psi_p1, prob_p1 = qaoa_p1(1.346, 4.487, psi0_initial)
 
-# # 找出使 state_14 + state_28 最大的参数
-# best_idx = argmax(results_p1.state_14 .* results_p1.state_28)
-# γ1_opt = results_p1.gamma[best_idx]
-# β1_opt = results_p1.beta[best_idx]
-# println("p=1 最优参数: γ = $γ1_opt, β = $β1_opt")
-# println("此时 state_14 = $(results_p1.state_14[best_idx]), state_28 = $(results_p1.state_28[best_idx])")
+# p=2: 两层连成一段演化, 参数 (γ1,β1,γ2,β2)
+# psi_p2, prob_p2 = qaoa_p2(1.346, 4.487, 0.3, 0.3, psi0_initial)
+# plot_probs(prob_p2; title="QAOA p=2")
 
-# # 绘制 p=1 的热力图
-# γ_vals_p1 = sort(unique(results_p1.gamma))
-# β_vals_p1 = sort(unique(results_p1.beta))
-# nγ_p1 = length(γ_vals_p1)
-# nβ_p1 = length(β_vals_p1)
+# 查看第一层结束 (t=35) 时的状态:
+# sol2 = qaoa_run([(1.346, 4.487), (0.3, 0.3)], psi0_initial)
+# plot_probs(probs_at(sol2, 35); title="after layer 1 (t=35)")
 
-# for (state_name, state_col) in [("state_14", "state_14"), ("state_28", "state_28")]
-#     prob_matrix = reshape(results_p1[!, state_col], nγ_p1, nβ_p1)
-#     heatmap(γ_vals_p1, β_vals_p1, prob_matrix',
-#         xlabel="γ", ylabel="β",
-#         title="P=1: Probability of $state_name",
-#         color=:viridis)
-#     savefig(joinpath(data_path, "p1_$(state_name)_heatmap.png"))
-# end
-
-# # ===============================
-# # 2. 用选出的最优参数运行第一次 QAOA，得到 psi_p1
-# # ===============================
-# psi_p1, prob_p1 = QAOA(γ1_opt, β1_opt, psi0_initial)
-psi_p1, prob_p1 = QAOA(1.346, 4.487, psi0_initial)
-# # 可选：保存 p=1 最优参数下的概率分布图
-# labels = [index_to_state(i, Num_atoms) for i in 1:3^Num_atoms]
-# mask = prob_p1 .> 0.01
-# filtered_probs = prob_p1[mask]
-# filtered_labels = labels[mask]
-# n = length(filtered_labels)
-# bar(1:n, filtered_probs, 
-#     legend=false, 
-#     xrotation=60, 
-#     ylabel="Probability", 
-#     title="p=1, γ=$γ1_opt, β=$β1_opt",
-#     xticks=(1:n, filtered_labels),
-#     size=(800, 600))
-# savefig(joinpath(data_path, "p1_optimal_distribution.png"))
-
-# ===============================
-# 3. 扫描 p=2 参数空间（以 psi_p1 为初态）
-# ===============================
-# γ_range_p2 = range(0, 2π, length=15)   # 可以沿用原来的范围或扩大到 2π
-# β_range_p2 = range(0, 2π, length=15)
-
-# results_p2 = scan_parameters(γ_range_p2, β_range_p2, Num_atoms, psi_p1)
-# CSV.write(joinpath(data_path, "QAOA_p2_scan.csv"), results_p2)
-
-# # 绘制 p=2 的热力图
-# γ_vals_p2 = sort(unique(results_p2.gamma))
-# β_vals_p2 = sort(unique(results_p2.beta))
-# nγ_p2 = length(γ_vals_p2)
-# nβ_p2 = length(β_vals_p2)
-
-# for (state_name, state_col) in [("state_14", "state_14"), ("state_28", "state_28")]
-#     prob_matrix = reshape(results_p2[!, state_col], nγ_p2, nβ_p2)
-#     heatmap(γ_vals_p2, β_vals_p2, prob_matrix',
-#         xlabel="β", ylabel="γ",
-#         title="P=2: Probability of $state_name",
-#         color=:viridis)
-#     savefig(joinpath(data_path, "p2_$(state_name)_heatmap.png"))
-# end
-
-# println("所有结果已保存至: $data_path")
-
-function Plot(γ,β)
-    _,probs = QAOA2(γ,β,psi_p1)
-    labels = [index_to_state(i,Num_atoms) for i in 1:3^Num_atoms]
-    mask = probs .> 0.01
-    filtered_probs = probs[mask]
-    filtered_labels = labels[mask]
-    n = length(filtered_labels)
-    bar(1:n, filtered_probs, 
-        legend=false, 
-        xrotation=60, 
-        ylabel="Probability", 
-        title="γ=$γ,β=$β",
-        xticks=(1:n, filtered_labels),
-        size=(1000, 400),
-        xtickfontsize=12,
-        ytickfontsize=12,
-        xlabelfontsize=14,
-        ylabelfontsize=14,
-        bottom_margin=10Plots.mm,
-        left_margin=5Plots.mm,
-    )
-end
-
-
-function diagram(n)
-    df = CSV.read(joinpath(data_path, "QAOA_p1_scan.csv"), DataFrame)
-    γ_vals = sort(unique(df.gamma))
-    β_vals = sort(unique(df.beta))
-    nγ = length(γ_vals)
-    nβ = length(β_vals)
-    #14:0111  28:1000
-    state_col = "state_$n"
-
-    prob_matrix = reshape(df[!, state_col], nγ, nβ)
-    
-    # 将坐标值转换为 π 的倍数
-    γ_vals_pi = γ_vals ./ π
-    β_vals_pi = β_vals ./ π
-    str = index_to_state(n, Num_atoms)
-    
-    # 定义刻度位置和标签
-    tick_positions = [0, π/2, π, 3π/2, 2π] ./ π  # 除以π后得到: 0, 0.5, 1, 1.5, 2
-    tick_labels = ["0", "π/2", "π", "3π/2", "2π"]
-    
-    heatmap(γ_vals_pi, β_vals_pi, prob_matrix',
-        xlabel="γ", 
-        ylabel="β",
-        title="Probability of |$str>",
-        color=:viridis,
-        xticks=(tick_positions, tick_labels),
-        yticks=(tick_positions, tick_labels),
-        xtickfontsize=12,
-        ytickfontsize=12,
-        xlabelfontsize=14,
-        ylabelfontsize=14,
-        titlefontsize=16,
-        right_margin=5Plots.mm,
-    )
-end
+# p=1 参数扫描 → 存 CSV + 画 state_14 (|0111>) 的热图:
+# γr = range(0, 2π, length=15); βr = range(0, 2π, length=15)
+# df = scan_parameters((γ, β) -> qaoa_p1(γ, β, psi0_initial), γr, βr)
+# CSV.write(joinpath(data_path, "QAOA_p1_scan.csv"), df)
+# plot_heatmap(df, state_index([0,1,1,1], Num_atoms))
