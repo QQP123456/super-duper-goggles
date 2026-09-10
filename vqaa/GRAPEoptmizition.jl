@@ -48,7 +48,7 @@ opt_step = 20
 
 # ======== Define graphics ======== 
 Δ_name = round.(Δ_value/2pi)
-data_path = "H:/DATA/GRAPE_OPT/$file_name,R=$R,Δ=$Δ_name"
+data_path = "D:\\Desktop\\DATA\\GRAPE_opt\\$file_name,R=$R,Δ=$Δ_name"
 if !isdir(data_path) mkpath(data_path) end
 function Create_graph(; Num_atoms, R)
     g = SimpleGraph(Num_atoms)

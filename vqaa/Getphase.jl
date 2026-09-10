@@ -19,9 +19,9 @@ tf3 = τ;
 # Ω0 = (ΩB * ΩR) / (2 * Δm)
 Ω0 = 27pi/7
 c6 = 5517711.009961534
-data_path = "H:/DATA/maxcut_7"
+data_path = "D:\\Desktop\\DATA\\result"
 if !isdir(data_path) mkpath(data_path) end
-grape_opt_data_path = "H:/DATA/GRAPE_OPT/7atoms,R=6,Δ=[-6.0, 6.0]"
+grape_opt_data_path = "D:\\Desktop\\DATA\\GRAPE_opt\\7atoms,R=6,Δ=[-6.0, 6.0]"
 filename = "My_result_deltaabs"
 aux_atoms = []
 TimePoint = 0.01

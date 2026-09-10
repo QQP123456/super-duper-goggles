@@ -12,7 +12,7 @@ using Base.Threads
 Δm = 2pi * 560;
 Ω0 = (ΩB * ΩR) / (2 * Δm)
 c6 = 5517711.009961534
-data_path = "H:\\DATA\\QAOA-4"
+data_path = "D:\\Desktop\\DATA"
 if !isdir(data_path) mkpath(data_path) end
 TimePoint = 0.01
 a = 8.0
@@ -273,7 +273,7 @@ psi0_initial[state_index([0,0,0,0], Num_atoms)] = 1
 
 # p=1 单层(含初始叠加), 即原来的 QAOA
 psi_p1, prob_p1 = qaoa_p1(1.346, 4.487, psi0_initial)
-
+plot_probs(prob_p1; title="p1", thr=0.01)
 # p=2: 两层连成一段演化, 参数 (γ1,β1,γ2,β2)
 # psi_p2, prob_p2 = qaoa_p2(1.346, 4.487, 0.3, 0.3, psi0_initial)
 # plot_probs(prob_p2; title="QAOA p=2")
