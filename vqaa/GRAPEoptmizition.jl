@@ -5,8 +5,6 @@ using DifferentialEquations
 using LinearAlgebra
 using Base.Threads
 using NetworkLayout
-using CairoMakie
-using GraphMakie
 using Graphs
 using GRAPE
 using QuantumControl.Functionals: J_T_sm
@@ -161,33 +159,49 @@ function Create_trajectories(; H, target_state::Vector{Int}, basis)
 end
 
 # ========== Set pulse constraints ==========
-function pulse_options(; Ω_max, Ω_min, Δ_max, Δ_min, tlist)
-    n_times = length(tlist)
-    Ω_upper = fill(Ω_max, n_times)
-    Ω_lower = fill(Ω_min, n_times)
-    Δ_upper = fill(Δ_max, n_times)
-    Δ_lower = fill(Δ_min, n_times)
-    return Dict(
-        :Ω_re => Dict(:upper_bounds => Ω_upper, :lower_bounds => Ω_lower),
-        :Ω_im => Dict(:upper_bounds => Ω_upper, :lower_bounds => -Ω_upper),
-        :Δ_func => Dict(:upper_bounds => Δ_upper, :lower_bounds => Δ_lower)
-    )
+# 不要用 pulse_options：当前版本 GRAPE 里 pulsevals 是按"控制主序"排的
+# （workspace.jl:193 用 pulsevals[(l-1)*N_T+1 : l*N_T] 取第 l 个控制），
+# 但写上下界的地方用的是 @view upper_bounds[l:length(controls):end]
+# （workspace.jl:207/211），步长是控制个数而不是区间数 —— 两个约定对不上，
+# 每个控制的界会落到别的控制的槽位上。而且键必须是 get_controls 返回的控制
+# 对象，用 :Ω_re 这类 Symbol 查不到，会静默回落到空 Dict（等于没有约束）。
+# 所以改用 callback 按正确的切片夹紧。
+# 顺序与上面的 hamiltonian(H0, (HΩ_re, …), (HΩ_im, …), (HΔ, …)) 一致：
+# (Ω_re, Ω_im, Δ)。
+function make_clamp_callback(; Ω_max, Ω_min, Δ_max, Δ_min)
+    bounds = [(Ω_min, Ω_max), (-Ω_max, Ω_max), (Δ_min, Δ_max)]
+    function clamp_callback(wrk, iter)
+        N_T = length(wrk.tlist) - 1
+        for (l, (lo, hi)) in enumerate(bounds)
+            v = @view wrk.pulsevals[((l - 1) * N_T + 1):(l * N_T)]
+            v .= clamp.(v, lo, hi)
+        end
+        return nothing
+    end
+    return clamp_callback
 end
 
 # ========== Execution optimization ==========
 function run_optimization(; trajectories, tlist)
     GRAPE.set_default_ad_framework(Zygote)
+    print_callback = GRAPE.make_grape_print_iters()
+    clamp_callback = make_clamp_callback(;
+        Ω_max=2π*80, Ω_min=0.0, Δ_min=Δ_value[1], Δ_max=Δ_value[2]
+    )
+    # 只有 callback 一个槽位，先夹紧再打印，日志里就是实际生效的值
+    callback = function (wrk, iter)
+        clamp_callback(wrk, iter)
+        print_callback(wrk, iter)
+        return nothing
+    end
     result = GRAPE.optimize(
         trajectories, tlist;
         prop_method = Cheby,
         J_T = J_T_sm,
         iter_stop = opt_step,
         check_convergence=(res -> ((res.J_T < 1e-3) && "J_T < 10⁻³")),
-        callback = GRAPE.make_grape_print_iters(),
+        callback = callback,
         use_threads = true,
-        pulse_options = pulse_options(;
-            Ω_max=2π*80, Ω_min=0.0, Δ_min=Δ_value[1], Δ_max=Δ_value[2], tlist=tlist
-        ),
     )
     return result.optimized_controls
 end
@@ -268,7 +282,10 @@ HΔ = zeros(ComplexF64, 2^Num_atoms, 2^Num_atoms)
 for i in 1:Num_atoms
     HΩ_re .+= X_bases[i]
     HΩ_im .+= -Y_bases[i]
-    HΔ .+= Z_bases[i]
+    # Δ 项必须是 -Σn：旋转坐标系下 H = (Ω/2)Σσx - ΔΣn（Δ ≡ ω_laser - ω_atom）。
+    # 写成 +Σn 等于把 Δ 反号，Δ 从负扫到正就变成了一次反向扫描，和 Getphase.jl 的
+    # kernel（Δ_bases 用的是 -n）以及 |ggg…g⟩ → 交替激发相 这个协议都对不上。
+    HΔ .+= -Z_bases[i]
 end
 
 # guess value
