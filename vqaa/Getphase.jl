@@ -138,7 +138,6 @@ end
 # 预计算相互作用项（只依赖 R，不依赖 t）
 function precompute_H_int(R)
     points0 = points(R)
-    points0[3] = [-6.4,15.3]
     dis(n,m) = norm(points0[n] - points0[m])
     I2 = Float64[1 0;0 1]
     n_op = Float64[0 0;0 1]
@@ -166,9 +165,8 @@ function Hamiltonian_fast(t, Δf, H_int, H_buf)
     return H_buf
 end
 
-function Hamiltonian_fast_opt(t, H_int, H_buf)
-    pulse_opt = get_opt_pulse()
-    ω = real(pulse_opt.Ω(t))
+function Hamiltonian_fast_opt(t, pulse_opt, H_int, H_buf)
+    ω = pulse_opt.Ω(t)   # linear_interpolation 对 Float64 输入返回 Float64，real 是恒等
     δ = pulse_opt.Δ(t)
     fill!(H_buf, 0.0)
     for i = 1:Num_atoms
@@ -205,8 +203,9 @@ end
 function Solve_equation_opt(R)
     H_int = precompute_H_int(R)
     H_buf = zeros(2^Num_atoms, 2^Num_atoms)
+    pulse_opt = get_opt_pulse()   # 每个 ODE 步都读一次 CSV 太贵，这里只读一次
     function Equation(dpsi, psi, p, t)
-        Hamiltonian_fast_opt(t, H_int, H_buf)
+        Hamiltonian_fast_opt(t, pulse_opt, H_int, H_buf)
         dpsi .= -im .* (H_buf * psi)
     end
     psi0 = zeros(ComplexF64,2^Num_atoms)
@@ -334,7 +333,7 @@ function total_csv()
             Δf = ((20*(j-1))/(Nstep-1)-5)Ω0
             # Savecsv(R,Δf)
             f = Δf/Ω0
-            sol = CSV.read("$grape_opt_data_path/phase2/$(R)_$(f)Ω0.csv", DataFrame,header=1)
+            sol = CSV.read("$grape_opt_data_path/$(R)_$(f)Ω0.csv", DataFrame,header=1)
             X = c6/(R^6*Ω0)
             probabilities = abs.(parse.(ComplexF64,Vector(sol[301,2:end])))
             num_states = length(probabilities)
@@ -358,7 +357,7 @@ function getphase()
         end
     end
     println("Total tasks: $(length(tasks)), using $(Threads.nthreads()) threads")
-    Threads.@threads for k in eachindex(tasks)
+    Threads.@threads :greedy for k in eachindex(tasks)
         R, Δf = tasks[k]
         Solve_equation(R, Δf)
     end
