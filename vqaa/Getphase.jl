@@ -357,7 +357,7 @@ function getphase()
         end
     end
     println("Total tasks: $(length(tasks)), using $(Threads.nthreads()) threads")
-    Threads.@threads :greedy for k in eachindex(tasks)
+    @time Threads.@threads :greedy for k in eachindex(tasks)
         R, Δf = tasks[k]
         Solve_equation(R, Δf)
     end
