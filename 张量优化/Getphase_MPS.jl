@@ -1,0 +1,404 @@
+# =============================================================================
+#  Getphase_MPS.jl
+#  ---------------------------------------------------------------------------
+#  把 Getphase.jl 的里德堡相图扫描改用 MPS + TDVP 做含时演化。
+#
+#  物理完全不变：
+#      初态 |ggggggg>，Δ 从 -12π 斜坡到 Δf，Ω 在 0.3 <= t <= tf2 期间打开，
+#      演化到 τ = 3 µs，在每个 (R, Δf) 点上记录 301 个时刻。
+#
+#  唯一改变的是"怎么积分"：Getphase.jl 把哈密顿量铺成 2^7 = 128 维稠密矩阵
+#  用 Tsit5 精确积分；这里把态表示成 MPS，用 TDVP 推进。N=7 时 maxdim = 128
+#  的 MPS 是精确表示（截断误差 ~1e-16），所以两条路应当在 TDVP 时间离散化
+#  误差范围内一致——这正是 Getphase_MPS_verify.jl 要对账的东西。
+#
+#  依赖：ITensors, ITensorMPS, CSV, DataFrames, NetworkLayout, Graphs
+#  运行环境：全局环境 @v1.12（已装 ITensors 0.9.32 / ITensorMPS 0.4.2）
+#
+#  !! 输出目录是 D:\Desktop\DATA\GRAPE_opt_MPS\...，**不是** GRAPE_opt\...
+#     —— 后者放着 375 个精确解 CSV，是对账基准，绝不能覆盖。
+# =============================================================================
+
+using ITensors, ITensorMPS
+using CSV, DataFrames, LinearAlgebra, Printf
+using NetworkLayout, Graphs
+
+# ITensors 内部张量收缩与 BLAS 会自己开线程；外层还要用 Threads.@threads
+# 跑 380 个点，不限制就会过度订阅。
+BLAS.set_num_threads(1)
+
+# 把 7 个格点的 MPS/MPO 整体缩并成 14 阶张量时会反复触发 order 警告，
+# 每次警告都带 backtrace，在 301 个保存点 × 380 个点的规模上是实打实的浪费。
+ITensors.disable_warn_order()
+
+# =============================================================================
+#  A. 常量与几何 —— 逐字复制自 Getphase.jl
+#     （不 include("Getphase.jl")：那会连带加载 Plots/DifferentialEquations、
+#      建 14 个 128×128 稠密矩阵、mkpath，还会定义我们要改写的同名函数。
+#      这里复制是为了让本文件自洽、零副作用。**改动需与 Getphase.jl 同步**，
+#      而验证脚本会兜住任何漂移。）
+# =============================================================================
+
+const τ  = 3
+const tf1 = 0.25 * τ
+const tf2 = 0.75 * τ
+const tf3 = τ
+const Ω0 = 27pi / 7
+const c6 = 5517711.009961534
+const TimePoint = 0.01
+const Num_atoms = 7
+
+const data_path = "D:\\Desktop\\DATA\\result"
+const grape_opt_data_path = "D:\\Desktop\\DATA\\GRAPE_opt\\7atoms,R=6,Δ=[-6.0, 6.0]"
+# ★ MPS 版输出到新目录，绝不覆盖精确解
+const mps_data_path = "D:\\Desktop\\DATA\\GRAPE_opt_MPS\\7atoms,R=6,Δ=[-6.0, 6.0]"
+
+isdir(data_path)     || mkpath(data_path)
+isdir(mps_data_path) || mkpath(mps_data_path)
+
+# ---- 以下三个函数与 Getphase.jl 逐字相同 ----
+
+function Create_graph(; Num_atoms, R)
+    g = SimpleGraph(Num_atoms)
+    edge_list = [(1,2),(2,3),(2,5),(4,5),(5,6),(3,6),(6,7)]
+    for (u, v) in edge_list
+        add_edge!(g, u, v)
+    end
+    layout = Spring(
+        C = R,
+        initialtemp = 2.0,
+        pin = Dict(5 => (0.0, 0.0)),
+        initialpos = Dict(
+            1 => (0.0, 10.0),
+            2 => (0.0, 5.0),
+            3 => (5.0, 5.0),
+            4 => (-5.0, 0.0),
+            5 => (0.0, 0.0),
+            6 => (5.0, 0.0),
+            7 => (10.0, 0.0),
+        ),
+    )
+    layout(g)
+    return layout(g)
+end
+points(R) = Create_graph(; Num_atoms, R = R)
+
+function Δt(t, Δf)
+    Δi = 2pi * -6
+    a = (Δf + Δi) / (6tf1^3)
+    b = (-7Δi - Δf) / (6tf1)
+    c = Δi
+    if t < tf1
+        return Δi
+    elseif tf1 <= t < tf2
+        return a * (t - tf1)^3 + b * (t - tf1) + c
+    elseif tf2 <= t <= tf3
+        return Δf
+    else
+        return 0
+    end
+end
+
+function Ωt(t)
+    if 0.3 <= t <= tf2
+        return Ω0
+    else
+        return 0.0
+    end
+end
+
+# 态标签：索引 i(0 起) -> 长度 N 的二进制串，最左字符 = 原子 1，'0'->g '1'->r
+# （与 Getphase.jl 的 Create_x 逐字相同）
+function Create_x(n)
+    string1 = String[]
+    for i in 0:2^n-1
+        add = lpad(string(i, base = 2), n, '0')
+        push!(string1, replace(add, '0' => 'g', '1' => 'r'))
+    end
+    return string1
+end
+
+# 相互作用距离表。★ points0[3] = [-6.4, 15.3] 这个硬编码覆盖必须原样保留，
+# 否则 1/r^6 的权重与精确解对不上。
+function interaction_distances(R)
+    pts = points(R)
+    pts[3] = [-6.4, 15.3]        # ← 逐字来自 Getphase.jl:141
+    d = Dict{Tuple{Int,Int},Float64}()
+    for i in 1:Num_atoms
+        for j in i+1:Num_atoms
+            d[(i, j)] = norm(pts[i] - pts[j])
+        end
+    end
+    return d
+end
+
+# =============================================================================
+#  B. 格点 / MPO / MPS -> 向量
+# =============================================================================
+
+# 基矢约定（决定对账成败）：
+#   Qubit 格点的态 1 = |0> = "Up" = 我们的 |g>，态 2 = |1> = "Dn" = 我们的 |r>
+#   于是  n = |r><r| = "ProjDn"，σx/2 = "Sx"
+#   这样 MPS 稠密展开的 index 1 恰好是全 g，与 Create_x 的大端约定一致，
+#   **不需要任何比特翻转**。
+siteinds_mps() = siteinds("Qubit", Num_atoms)
+
+# 固定的 -i·H_int = -i·Σ_{i<j} (c6/d^6) n_i n_j
+function build_Hint(d, s)
+    os = OpSum()
+    for i in 1:Num_atoms
+        for j in i+1:Num_atoms
+            os += (-1im * c6 / d[(i, j)]^6), "ProjDn", i, "ProjDn", j
+        end
+    end
+    return MPO(os, s)          # ★ 顺序是 MPO(OpSum, sites)
+end
+
+# 每步重造的 -i·[Σ_i (Ω(t)·Sx_i - Δ(t)·n_i)]（键维 1，构造廉价）
+# 注意：这里走 OpSum 而不是 MPO(ElT, sites, fops) —— 后者在 ITensorMPS 0.4.2 里
+# 对 Qubit 格点会去调 has_fermion_string(::ITensor, ::Index) 而报 MethodError。
+function build_H1t(s, ω, δ)
+    os = OpSum()
+    for i in 1:Num_atoms
+        os += (-1im * ω), "Sx", i
+        os += (1im * δ),  "ProjDn", i      # -i·(-δ·n) = +i·δ·n
+    end
+    return MPO(os, s)
+end
+
+# 备选：整体重造 -i·H(t)（慢但绝不踩接口坑），split_terms=false 时用
+function build_Ht_full(d, s, ω, δ)
+    os = OpSum()
+    for i in 1:Num_atoms
+        os += (-1im * ω), "Sx", i
+        os += (1im * δ),  "ProjDn", i
+    end
+    for i in 1:Num_atoms
+        for j in i+1:Num_atoms
+            os += (-1im * c6 / d[(i, j)]^6), "ProjDn", i, "ProjDn", j
+        end
+    end
+    return MPO(os, s)
+end
+
+# MPS -> 长度 2^N 的复向量，索引约定与 Create_x 一致（原子 1 是最高位）。
+# Julia 数组列优先、第一个轴变化最快；取轴序 reverse(s) = (s[N],…,s[1])
+# 后 s[N] 最快、s[1] 最慢，即原子 1 最高位。
+function mps_to_vector(ψ::MPS, s)
+    T = ITensors.contract(ψ)          # 限定模块：Graphs 也导出 contract，会歧义
+    A = ITensors.array(T, reverse(s)...)
+    return vec(ComplexF64.(A))
+end
+
+# 单个键的 von Neumann 纠缠熵（官方现在的写法：手写 SVD 公式）
+function entropy_at_bond(ψ::MPS, b::Int)
+    ψb = orthogonalize(ψ, b)
+    _, Sv, _ = svd(ψb[b], (linkinds(ψb, b - 1)..., siteinds(ψb, b)...))
+    SvN = 0.0
+    for n in 1:dim(Sv, 1)
+        p = Sv[n, n]^2
+        if p > 1e-14
+            SvN -= p * log(p)
+        end
+    end
+    return SvN
+end
+
+# 观测量：[n_1..n_N, S_1..S_{N-1}, N_total]
+function observables(ψ::MPS, s)
+    n = real.(expect(ψ, "ProjDn"))
+    S = [entropy_at_bond(ψ, b) for b in 1:Num_atoms-1]
+    return vcat(n, S, sum(n))
+end
+
+# =============================================================================
+#  C. 含时演化 + 两条输出通道
+# =============================================================================
+
+const print_lock = ReentrantLock()
+
+"""
+    Solve_equation_mps(R, Δf; dt_fine, maxdim, cutoff, save_full, outdir, t_end, tag)
+
+对一个 (R, Δf) 点做 MPS/TDVP 含时演化。
+
+- `dt_fine`：细步长（输出网格 TimePoint=0.01 内部再细分）
+- `split_terms`：true = 固定 H_int + 每步重造单点项（快）；false = 每步整体重造
+- `save_full`：是否写与精确解同格式的 2^N 列全分布 CSV
+返回末态 MPS。
+"""
+function Solve_equation_mps(R, Δf;
+                            dt_fine::Float64 = 1e-3,
+                            maxdim::Int = 2^Num_atoms,
+                            cutoff::Float64 = 1e-14,
+                            save_full::Bool = true,
+                            split_terms::Bool = false,
+                            outdir::String = mps_data_path,
+                            t_end::Float64 = Float64(τ),
+                            quiet::Bool = false)
+    t0 = time()
+    s = siteinds_mps()
+    d = interaction_distances(R)
+    H_int_c = split_terms ? build_Hint(d, s) : nothing   # split 路径才需要预建
+
+    ψ = MPS(s, "0")                       # 全 |g>，对应原代码 psi0[1] = 1
+    nsaves = round(Int, t_end / TimePoint) + 1
+    times = collect(range(0.0, t_end, step = TimePoint))
+    dt_out = Float64(TimePoint)
+    K = max(1, round(Int, dt_out / dt_fine))
+
+    vecs = Vector{Vector{ComplexF64}}()
+    obs = Vector{Vector{Float64}}()
+    if save_full
+        push!(vecs, mps_to_vector(ψ, s))
+    end
+    push!(obs, observables(ψ, s))
+
+    t = 0.0
+    for isave in 1:nsaves-1
+        for k in 1:K
+            tm = t + 0.5 * dt_fine            # 中点法取脉冲，二阶精度
+            ω = Ωt(tm)
+            δ = Δt(tm, Δf)
+            # split 路径给 tdvp 一个 Vector{MPO}（会走 ProjMPOSum）；
+            # 整体路径直接给单个 MPO（走 ProjMPO，更快）。
+            Hstep = split_terms ? MPO[H_int_c, build_H1t(s, ω, δ)] :
+                                  build_Ht_full(d, s, ω, δ)
+            ψ = tdvp(Hstep, dt_fine, ψ;
+                     time_step = dt_fine, maxdim = maxdim, cutoff = cutoff,
+                     normalize = false, outputlevel = 0)
+            t += dt_fine
+        end
+        t = isave * dt_out
+        if save_full
+            push!(vecs, mps_to_vector(ψ, s))
+        end
+        push!(obs, observables(ψ, s))
+    end
+
+    f = Δf / Ω0
+    if save_full
+        write_full_csv(joinpath(outdir, "$(R)_$(f)Ω0.csv"), times, vecs)
+    end
+    write_obs_csv(joinpath(outdir, "$(R)_$(f)Ω0_obs.csv"), times, obs)
+
+    if !quiet
+        lock(print_lock) do
+            println(@sprintf("[Thread %d] Done: R=%.6f Δf=%.4fΩ0  |‖ψ‖-1|=%.2e  maxdim=%d  (%.1fs)",
+                             Threads.threadid(), R, f, abs(norm(ψ) - 1), maxlinkdim(ψ),
+                             time() - t0))
+        end
+    end
+    return ψ
+end
+
+# ---- 通道 1：与精确解逐字节同格式 (timestamp, value1..value128) ----
+function write_full_csv(path, times, vecs)
+    D = 2^Num_atoms
+    df = DataFrame()
+    df[!, "timestamp"] = Float64.(times)
+    for i in 1:D
+        col = Vector{ComplexF64}(undef, length(vecs))
+        for (k, v) in enumerate(vecs)
+            col[k] = v[i]
+        end
+        df[!, "value$(i)"] = col
+    end
+    CSV.write(path, df)
+    return path
+end
+
+# ---- 通道 2：可观测量 (timestamp, n_1..n_N, S_1..S_{N-1}, N_total) ----
+function write_obs_csv(path, times, obs)
+    names = vcat(["n_$(i)" for i in 1:Num_atoms],
+                 ["S_$(b)" for b in 1:Num_atoms-1],
+                 ["N_total"])
+    df = DataFrame("timestamp" => Float64.(times))
+    for (c, nm) in enumerate(names)
+        df[!, nm] = [row[c] for row in obs]
+    end
+    CSV.write(path, df)
+    return path
+end
+
+# =============================================================================
+#  D. 扫描 + 聚合
+# =============================================================================
+
+# (R, Δf) 网格 —— 与 Getphase.jl 的 getphase() 完全一致
+function scan_tasks(Nstep::Int = 20)
+    tasks = Tuple{Float64,Float64}[]
+    for i in 2:Nstep
+        R = (8 * (i - 1) / (Nstep - 1)) + 5.5
+        for j in 1:Nstep
+            Δf = ((20 * (j - 1)) / (Nstep - 1) - 5) * Ω0
+            push!(tasks, (R, Δf))
+        end
+    end
+    return tasks
+end
+
+function getphase_mps(; Nstep::Int = 20, dt_fine::Float64 = 1e-3,
+                      save_full::Bool = true, maxdim::Int = 2^Num_atoms,
+                      tasks::Union{Nothing,Vector{Tuple{Float64,Float64}}} = nothing,
+                      skip_existing::Bool = true)
+    ts = tasks === nothing ? scan_tasks(Nstep) : tasks
+    println("Total tasks: $(length(ts)), using $(Threads.nthreads()) threads")
+    t_start = time()
+    Threads.@threads for k in eachindex(ts)
+        R, Δf = ts[k]
+        f = Δf / Ω0
+        if skip_existing && isfile(joinpath(mps_data_path, "$(R)_$(f)Ω0.csv"))
+            continue
+        end
+        Solve_equation_mps(R, Δf; dt_fine = dt_fine, save_full = save_full,
+                           maxdim = maxdim)
+    end
+    println("All done! 总耗时 $(round((time() - t_start) / 60, digits = 1)) 分钟")
+end
+
+# 聚合：把每个点的末态(t=3.0)概率拼成相图的一行。
+# 相对 Getphase.jl 的 total_csv() 只改了一处：源目录。
+#  原代码读 "$grape_opt_data_path/phase2/..."，而 phase2 子目录并不存在 → SystemError
+function total_csv_mps(; Nstep::Int = 20, outfile::String = "$data_path\\total2.csv")
+    df = DataFrame()
+    nmiss = 0
+    for (R, Δf) in scan_tasks(Nstep)
+        f = Δf / Ω0
+        path = joinpath(mps_data_path, "$(R)_$(f)Ω0.csv")
+        if !isfile(path)
+            nmiss += 1
+            continue
+        end
+        sol = CSV.read(path, DataFrame, header = 1)
+        X = c6 / (R^6 * Ω0)
+        probabilities = abs.(parse.(ComplexF64, Vector(sol[end, 2:end])))
+        col_names = vcat(["X", "Y"], ["prob_$k" for k in 1:length(probabilities)])
+        append!(df, DataFrame([(X, f, probabilities...)], col_names))
+    end
+    CSV.write(outfile, df)
+    println("wrote $outfile  ($(nrow(df)) 行，缺 $(nmiss) 个点)")
+    return df
+end
+
+# 可扩展的相图：只存末态观测量，列数与 N 成正比（而不是 2^N）
+function total_obs_csv(; Nstep::Int = 20, outfile::String = "$data_path\\total_obs.csv")
+    df = DataFrame()
+    nmiss = 0
+    for (R, Δf) in scan_tasks(Nstep)
+        f = Δf / Ω0
+        path = joinpath(mps_data_path, "$(R)_$(f)Ω0_obs.csv")
+        if !isfile(path)
+            nmiss += 1
+            continue
+        end
+        sol = CSV.read(path, DataFrame, header = 1)
+        X = c6 / (R^6 * Ω0)
+        last_row = Vector(sol[end, 2:end])
+        col_names = vcat(["X", "Y"], names(sol)[2:end])
+        append!(df, DataFrame([(X, f, last_row...)], col_names))
+    end
+    CSV.write(outfile, df)
+    println("wrote $outfile  ($(nrow(df)) 行，缺 $(nmiss) 个点)")
+    return df
+end
