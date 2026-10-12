@@ -51,10 +51,43 @@ const Num_atoms = 7
 const data_path = "D:\\Desktop\\DATA\\result"
 const grape_opt_data_path = "D:\\Desktop\\DATA\\GRAPE_opt\\7atoms,R=6,Δ=[-6.0, 6.0]"
 # ★ MPS 版输出到新目录，绝不覆盖精确解
-const mps_data_path = "D:\\Desktop\\DATA\\GRAPE_opt_MPS\\7atoms,R=6,Δ=[-6.0, 6.0]"
+const mps_root = "D:\\Desktop\\DATA\\GRAPE_opt_MPS"
+const graph_tag = "7atoms,R=6,Δ=[-6.0, 6.0]"
 
-isdir(data_path)     || mkpath(data_path)
-isdir(mps_data_path) || mkpath(mps_data_path)
+"""
+    dt_tag(dt) -> String
+
+把时间步长变成目录名的一部分：`2e-3 -> "dt=2e-3"`，`1.0 -> "dt=1"`，
+`dt <= 0 -> "opt"`（GRAPE 优化脉冲那条路）。
+
+**为什么要把 dt 编进路径**：full(dt=2e-3) 和 fine(dt=1e-3) 算的是同一个
+(R, Δf) 网格、文件名也完全一样（`{R}_{f}Ω0.csv`）。如果放同一个目录，
+先跑的会被后跑的直接覆盖，或者被"文件已存在就跳过"逻辑挡掉而变成空操作
+——而且数据里没有任何地方记录它是哪个 dt 算出来的。按 dt 分目录之后，
+两者永不相撞，看路径就知道数据的来路。
+"""
+function dt_tag(dt::Real)
+    dt <= 0 && return "opt"
+    s = replace(@sprintf("%.1e", float(dt)), r"\.0e" => "e")
+    return "dt=" * replace(s, "e-0" => "e-", "e+0" => "e+")
+end
+
+"""
+    mps_dir(dt = 2e-3) -> String
+
+某个 dt 对应的输出目录，不存在就建。目录形如
+`DATA\\GRAPE_opt_MPS\\dt=2e-3\\7atoms,R=6,Δ=[-6.0, 6.0]\\`。
+"""
+function mps_dir(dt::Real = 2e-3)
+    p = joinpath(mps_root, dt_tag(dt), graph_tag)
+    isdir(p) || mkpath(p)
+    return p
+end
+
+# 2e-3 是 full 模式的默认 dt，也是现有那批数据所属的 dt
+const DEFAULT_DT = 2e-3
+
+isdir(data_path) || mkpath(data_path)
 
 # ---- 以下三个函数与 Getphase.jl 逐字相同 ----
 
@@ -245,7 +278,7 @@ function Solve_equation_mps(R, Δf;
                             cutoff::Float64 = 0.0,
                             save_full::Bool = true,
                             split_terms::Bool = false,
-                            outdir::String = mps_data_path,
+                            outdir::String = mps_dir(DEFAULT_DT),
                             t_end::Float64 = Float64(τ),
                             pulse_ω = t -> Ωt(t),
                             pulse_δ = t -> Δt(t, Δf),
@@ -339,8 +372,9 @@ end
 
 用 GRAPE 优化脉冲做 MPS/TDVP 演化，对应 Getphase.jl 的 `Solve_equation_opt(R)`。
 
-输出写到 MPS 数据目录下的 `My_result_deltaabs_mps.csv`（全分布）与
-`..._obs.csv`（观测量）。**不会**碰 `D:\\Desktop\\DATA\\GRAPE_opt\\` 下的任何东西。
+输出写到 `DATA\\GRAPE_opt_MPS\\opt\\` 下的 `My_result_deltaabs_mps.csv`（全分布）
+与 `..._obs.csv`（观测量）。**不会**碰 `D:\\Desktop\\DATA\\GRAPE_opt\\` 下的任何东西，
+也不会和扫描路线的输出混在一起。
 """
 function Solve_equation_opt_mps(R::Float64 = 6.0; kwargs...)
     p = get_opt_pulse()
@@ -349,6 +383,7 @@ function Solve_equation_opt_mps(R::Float64 = 6.0; kwargs...)
                               pulse_ω = t -> real(p.Ω(t)),
                               pulse_δ = t -> p.Δ(t),
                               tag = "My_result_deltaabs_mps",
+                              outdir = mps_dir(0.0),   # dt_tag(0) == "opt"
                               kwargs...)
 end
 
@@ -403,29 +438,35 @@ function getphase_mps(; Nstep::Int = 20, dt_fine::Float64 = 1e-3,
                       tasks::Union{Nothing,Vector{Tuple{Float64,Float64}}} = nothing,
                       skip_existing::Bool = true)
     ts = tasks === nothing ? scan_tasks(Nstep) : tasks
+    outdir = mps_dir(dt_fine)
     println("Total tasks: $(length(ts)), using $(Threads.nthreads()) threads")
+    println("  输出目录: $(outdir)")
     t_start = time()
     Threads.@threads for k in eachindex(ts)
         R, Δf = ts[k]
         f = Δf / Ω0
-        if skip_existing && isfile(joinpath(mps_data_path, "$(R)_$(f)Ω0.csv"))
+        if skip_existing && isfile(joinpath(outdir, "$(R)_$(f)Ω0.csv"))
             continue
         end
         Solve_equation_mps(R, Δf; dt_fine = dt_fine, save_full = save_full,
-                           maxdim = maxdim)
+                           maxdim = maxdim, outdir = outdir)
     end
     println("All done! 总耗时 $(round((time() - t_start) / 60, digits = 1)) 分钟")
 end
 
 # 聚合：把每个点的末态(t=3.0)概率拼成相图的一行。
-# 相对 Getphase.jl 的 total_csv() 只改了一处：源目录。
-#  原代码读 "$grape_opt_data_path/phase2/..."，而 phase2 子目录并不存在 → SystemError
-function total_csv_mps(; Nstep::Int = 20, outfile::String = "$data_path\\total2.csv")
+# 相对 Getphase.jl 的 total_csv() 改了两处：
+#  1. 源目录：原代码读 ".../phase2/..."，而 phase2 子目录并不存在 → SystemError
+#  2. 输出文件名带上 dt（total2_dt2e-3.csv），免得不同 dt 的聚合结果互相覆盖
+function total_csv_mps(; Nstep::Int = 20, dt::Real = DEFAULT_DT,
+                       outfile::Union{Nothing,String} = nothing)
+    outfile = outfile === nothing ? joinpath(data_path, "total2_$(dt_tag(dt)).csv") : outfile
+    src = mps_dir(dt)
     df = DataFrame()
     nmiss = 0
     for (R, Δf) in scan_tasks(Nstep)
         f = Δf / Ω0
-        path = joinpath(mps_data_path, "$(R)_$(f)Ω0.csv")
+        path = joinpath(src, "$(R)_$(f)Ω0.csv")
         if !isfile(path)
             nmiss += 1
             continue
@@ -442,12 +483,15 @@ function total_csv_mps(; Nstep::Int = 20, outfile::String = "$data_path\\total2.
 end
 
 # 可扩展的相图：只存末态观测量，列数与 N 成正比（而不是 2^N）
-function total_obs_csv(; Nstep::Int = 20, outfile::String = "$data_path\\total_obs.csv")
+function total_obs_csv(; Nstep::Int = 20, dt::Real = DEFAULT_DT,
+                       outfile::Union{Nothing,String} = nothing)
+    outfile = outfile === nothing ? joinpath(data_path, "total_obs_$(dt_tag(dt)).csv") : outfile
+    src = mps_dir(dt)
     df = DataFrame()
     nmiss = 0
     for (R, Δf) in scan_tasks(Nstep)
         f = Δf / Ω0
-        path = joinpath(mps_data_path, "$(R)_$(f)Ω0_obs.csv")
+        path = joinpath(src, "$(R)_$(f)Ω0_obs.csv")
         if !isfile(path)
             nmiss += 1
             continue

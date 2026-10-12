@@ -97,8 +97,10 @@ end
 # ============================== 分发 ========================================
 
 if mode_str == "agg"
-    total_csv_mps()
-    total_obs_csv()
+    dt_agg = dt_fine_cfg === nothing ? DEFAULT_DT : Float64(dt_fine_cfg)
+    println("聚合 dt=$(dt_agg) 的数据")
+    total_csv_mps(dt = dt_agg)
+    total_obs_csv(dt = dt_agg)
 
 elseif mode_str == "opt"
     println("GRAPE 优化脉冲路径：R=$(opt_r_cfg), dt_fine=$(opt_dt_cfg)")
@@ -112,7 +114,7 @@ else
     # smoke 是纯管线测试：强制重算、写到临时目录、不聚合 ——
     # 否则"点已存在就跳过"会让它啥也不干（真跑起来只要 0.1 分钟）。
     do_skip = !issmoke                        # 别叫 skip：Base 里已有 skip 函数
-    outdir  = issmoke ? mktempdir() : mps_data_path
+    outdir  = issmoke ? mktempdir() : mps_dir(dt)   # dt 编进路径，full/fine 不会相撞
 
     println("mode=$(mode_str)  dt_fine=$(dt)  共 $(length(tasks)) 个点")
     issmoke && println("  （smoke 模式：强制重算到临时目录 $(outdir)，不碰真实数据）")
@@ -139,7 +141,7 @@ else
         println("临时目录里有 $(n) 个全分布 CSV：$outdir")
         println("管线通了。要跑正式的就把顶部 MODE 改成 \"full\"。")
     else
-        total_csv_mps()
-        total_obs_csv()
+        total_csv_mps(dt = dt)
+        total_obs_csv(dt = dt)
     end
 end

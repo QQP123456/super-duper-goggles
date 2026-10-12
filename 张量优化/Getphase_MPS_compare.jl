@@ -1,20 +1,21 @@
 # =============================================================================
 #  Getphase_MPS_compare.jl —— 把 MPS 扫描结果与精确解逐个点对账
 #  ---------------------------------------------------------------------------
-#  用法：julia --project=@v1.12 Getphase_MPS_compare.jl [topN]
+#  用法：julia --project=@v1.12 Getphase_MPS_compare.jl [topN] [dt]
 #
-#  遍历 D:\Desktop\DATA\GRAPE_opt_MPS\... 里所有已算出的点，
+#  遍历 D:\Desktop\DATA\GRAPE_opt_MPS\dt=<dt>\... 里所有已算出的点，
 #  与 D:\Desktop\DATA\GRAPE_opt\... 里的精确解逐时刻逐分量比较，
-#  打印误差最大的几个点，并给出总体统计。
+#  打印误差最大的几个点，并给出总体统计。dt 不传则用 2e-3。
 # =============================================================================
 
 using CSV, DataFrames, Printf, LinearAlgebra, Statistics
 
 include("Getphase_MPS.jl")
 
-function compare_all(; topN::Int = 10)
-    files = filter(f -> endswith(f, "Ω0.csv"), readdir(mps_data_path))
-    println("MPS 结果目录里找到 $(length(files)) 个点")
+function compare_all(; topN::Int = 10, dt::Real = DEFAULT_DT)
+    src = mps_dir(dt)
+    files = filter(f -> endswith(f, "Ω0.csv"), readdir(src))
+    println("MPS 结果目录（$(dt_tag(dt))）里找到 $(length(files)) 个点")
 
     rows = NamedTuple{(:R, :f, :maxerr, :t_at),Tuple{Float64,Float64,Float64,Float64}}[]
     skipped = 0
@@ -24,7 +25,7 @@ function compare_all(; topN::Int = 10)
             skipped += 1
             continue
         end
-        a = CSV.read(joinpath(mps_data_path, fn), DataFrame, header = 1)
+        a = CSV.read(joinpath(src, fn), DataFrame, header = 1)
         b = CSV.read(ref, DataFrame, header = 1)
         n = min(nrow(a), nrow(b))
         maxerr, tat = 0.0, 0.0
@@ -59,4 +60,5 @@ function compare_all(; topN::Int = 10)
     return rows
 end
 
-compare_all(topN = isempty(ARGS) ? 10 : parse(Int, ARGS[1]))
+compare_all(topN = isempty(ARGS) ? 10 : parse(Int, ARGS[1]),
+            dt    = length(ARGS) >= 2 ? parse(Float64, ARGS[2]) : DEFAULT_DT)

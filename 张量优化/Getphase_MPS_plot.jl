@@ -1,23 +1,25 @@
 # =============================================================================
 #  Getphase_MPS_plot.jl —— 把扫描结果画成相图
 #  ---------------------------------------------------------------------------
-#  用法：julia --project=@v1.12 Getphase_MPS_plot.jl
+#  用法：julia --project=@v1.12 Getphase_MPS_plot.jl [dt]
 #
-#  需要先跑过 Getphase_MPS_run.jl（至少在 D:\Desktop\DATA\result\ 下有
-#  total_obs.csv 和 total2.csv）。
+#  需要先跑过 Getphase_MPS_run.jl（result 目录下要有 total_obs_<dt标签>.csv
+#  和 total2_<dt标签>.csv，例如 total_obs_dt2e-3.csv）。
+#  dt 不传默认画 2e-3 的那份。
 #
 #  产出（都放在 result 目录）：
 #     phase_Ntotal.png   总里德堡激发数 ⟨Σn⟩ 的相图
 #     phase_entropy.png  中间键纠缠熵的相图
 #     phase_ni.png       7 个格点各自的 ⟨n_i⟩ 相图
-#     dist_<X>_<Y>.png   指定点的末态分布柱状图
+#     dist_selected.png  激发最充分那个点的末态分布柱状图
 # =============================================================================
 
 using Plots
 using CSV, DataFrames, Statistics
 
-const data_path = "D:\\Desktop\\DATA\\result"
-const Num_atoms = 7
+# 直接复用 Getphase_MPS.jl 的 data_path / dt_tag / Num_atoms，
+# 免得两处各写一份、改了这边忘了那边。
+include("Getphase_MPS.jl")
 
 # ---- 把一个 CSV 列按 (X, Y) 网格铺成矩阵 ----
 function grid(df, col)
@@ -39,12 +41,15 @@ function heat(df, col; title, xlab = "X = C6/(R^6 Ω0)", ylab = "Y = Δf/Ω0")
             color = :viridis, right_margin = 6Plots.mm)
 end
 
-function main()
-    obs_file = joinpath(data_path, "total_obs.csv")
+function main(; dt::Real = DEFAULT_DT)
+    tg = dt_tag(dt)
+    obs_file = joinpath(data_path, "total_obs_$(tg).csv")
     if !isfile(obs_file)
-        println("还没有 $(obs_file)，先跑 Getphase_MPS_run.jl")
+        println("还没有 $(obs_file)")
+        println("先跑 Getphase_MPS_run.jl（或 agg 模式）生成 $(tg) 的聚合结果")
         return
     end
+    println("画 $(tg) 的相图")
     df = CSV.read(obs_file, DataFrame)
 
     # 1. 总的里德堡激发数
@@ -65,7 +70,7 @@ function main()
     savefig(p3, joinpath(data_path, "phase_ni.png"))
 
     # 4. 选一个点画末态分布
-    full_file = joinpath(data_path, "total2.csv")
+    full_file = joinpath(data_path, "total2_$(tg).csv")
     if isfile(full_file)
         d2 = CSV.read(full_file, DataFrame)
         # 取激发最充分的点（⟨Σn⟩ 最大）—— 比"分布最尖锐"更有信息量，
@@ -89,4 +94,4 @@ function main()
     println("画好了，都在 $data_path")
 end
 
-main()
+main(dt = isempty(ARGS) ? DEFAULT_DT : parse(Float64, ARGS[1]))
