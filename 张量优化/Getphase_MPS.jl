@@ -234,7 +234,15 @@ const print_lock = ReentrantLock()
 function Solve_equation_mps(R, Δf;
                             dt_fine::Float64 = 1e-3,
                             maxdim::Int = 2^Num_atoms,
-                            cutoff::Float64 = 1e-14,
+                            # cutoff 默认 0.0 = 不截断。这不是随意取的：
+                            # 实测（R=10.13, f=-0.789, dt=1e-3, t=0.6）
+                            #   cutoff=0.0   -> max|Δψ| = 5.71e-9   (30 s)
+                            #   cutoff=1e-14 -> max|Δψ| = 3.19e-6   (27 s)
+                            # 差 560 倍且不多花时间——N=7 时 MPS 本来就能精确表示
+                            # （maxdim=128 >> 实际需要的 8），任何截断都只是白丢精度。
+                            # ★ 要放到大 N 必须自己给正的 cutoff 和一个 maxdim 上限，
+                            #   否则键维会一路涨到 2^(N/2) 把内存吃光。
+                            cutoff::Float64 = 0.0,
                             save_full::Bool = true,
                             split_terms::Bool = false,
                             outdir::String = mps_data_path,
