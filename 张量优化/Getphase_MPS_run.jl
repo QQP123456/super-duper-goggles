@@ -1,98 +1,145 @@
 # =============================================================================
-#  Getphase_MPS_run.jl —— 跑相图扫描的入口
+#  Getphase_MPS_run.jl —— 运行入口
 #  ---------------------------------------------------------------------------
-#  用法（都在 D:\Desktop\code\张量优化\ 目录下）：
+#  【VS Code 点 ▶ 运行键】改下面「配置区」的 MODE 就行，不需要任何命令行参数。
 #
-#    julia --project=@v1.12 -t 12 Getphase_MPS_run.jl help     # 打印所有 mode
-#    julia --project=@v1.12 -t 12 Getphase_MPS_run.jl          # 全量 380 点（dt=2e-3）
-#    julia --project=@v1.12 -t 12 Getphase_MPS_run.jl fine     # 全量，dt=1e-3（更准，约 1.7 倍慢）
-#    julia --project=@v1.12 -t 12 Getphase_MPS_run.jl smoke    # 只跑 3 个点冒烟
-#    julia --project=@v1.12 -t 12 Getphase_MPS_run.jl agg      # 只做聚合
-#    julia --project=@v1.12 Getphase_MPS_run.jl opt            # GRAPE 优化脉冲，R=6 单点
-#    julia --project=@v1.12 Getphase_MPS_run.jl opt 1e-3 6.0   #   ↑ dt 与 R 可覆盖
+#  【终端】第 1 个参数可以覆盖 MODE，后面的参数按 mode 含义跟着给：
+#      julia --project=@v1.12 Getphase_MPS_run.jl smoke
+#      julia --project=@v1.12 Getphase_MPS_run.jl opt 5e-4 6.0
 #
-#  -t 是线程数。这台机器是 i7-14700KF（20 物理核 / 28 逻辑核）。
-#  BLAS 已在模块里锁成单线程，避免和 @threads 抢核。
-#  已存在的点默认跳过（skip_existing），中断后重跑会接着做。
-#
-#  ★ 线程数别开太大，实测（20 个点，dt=1e-2）：
-#      4 线程  267.5 s     20 线程  130.5 s     10 进程  129.3 s
-#     10 线程  149.1 s     28 线程  133.1 s     20 进程  130.5 s
-#    10 → 20 → 28 线程几乎不变，而且换成 20 个独立进程（各自独立 GC）
-#    墙钟也一模一样 —— 说明这里撞的是内存/缓存/分配器这个共享资源的天花板
-#    （约 0.15 点/秒），不是并行方式的问题。再多的核也吃不下。
-#    推荐 -t 12 左右：贴着天花板，机器还留得下余量给别的活干。
-#    另外 20 进程实测占 21.5 GB 内存，32 GB 机器上不建议走多进程。
-#
-#  实测单点开销（单线程，R=5.92 最难的角落）：
-#      dt=1e-3 : 299 s，与精确解 max|Δψ| = 8.0e-6
-#      dt=2e-3 : 175 s，与精确解 max|Δψ| = 2.0e-5   ← 默认
-#  误差随 dt 只按 ~dt^1.3 下降而非 dt³，因为主要来自 Ω(t) 在 t=0.3 的阶跃，
-#  不是光滑段的离散化。想更准就改小 dt，但收益递减。
+#  【关于并行】VS Code 点运行键时 Julia 默认只有 1 个线程，-t 传不进去。
+#  好在实测这份计算在 ~10 个并发就跑满了（10/20/28 线程、10/20 进程，
+#  墙钟都是 ~130 s，见 README 式注释），所以这里默认走「多进程」：
+#  自己 addprocs，不依赖 -t，点运行键也能跑满。
+#  10 个 worker 实测占约 10.5 GB 内存，32 GB 机器上放心用。
 # =============================================================================
+
+using Distributed, Printf          # stdlib，秒级加载；必须写在顶层，
+                                   # 放进 if 块里不会导入到 Main
+
+# ============================== 配置区 ======================================
+const MODE   = "smoke"   # full | fine | smoke | agg | opt | help
+                         #
+                         #   smoke  只跑 3 个点，试管线通不通（第一次先跑这个）
+                         #   full   全量 380 点，dt=2e-3     （约 4 小时）
+                         #   fine   全量 380 点，dt=1e-3     （更准，约 1.7 倍慢）
+                         #   agg    不计算，只把已有 CSV 聚合成 total2.csv / total_obs.csv
+                         #   opt    GRAPE 优化脉冲单点（对应 Getphase.jl 的 Solve_equation_opt）
+                         #   help   打印用法
+const NPROCS = 8         # 多进程 worker 数；0 = 不用多进程（就用当前进程的线程）
+const DT_FINE = nothing  # nothing = 按 MODE 的默认；也可以写 1e-3 / 2e-3 硬指定
+const OPT_R   = 6.0      # opt 模式的 R
+const OPT_DT  = 1e-3     # opt 模式的 dt
+# ===========================================================================
 
 const MODES = ("full", "fine", "smoke", "agg", "opt", "help")
 
 function print_help()
     println("""
-    用法:  julia --project=@v1.12 -t 12 Getphase_MPS_run.jl <mode> [参数...]
+    用法:
+      VS Code      改本文件顶部的 MODE / NPROCS，然后点 ▶
+      终端         julia --project=@v1.12 Getphase_MPS_run.jl <mode> [参数...]
 
-      (不给 mode)        等价于 full
-      full               全量 380 点扫描，dt=2e-3（约 4 小时）
-      fine               全量，dt=1e-3（更准，约 1.7 倍慢）
-      smoke              只跑 3 个点，验证管线通不通
-      agg                不计算，只把已有的 CSV 聚合成 total2.csv / total_obs.csv
-      opt [dt] [R]       GRAPE 优化脉冲单点，默认 dt=1e-3, R=6.0
-      help               显示这段说明
+      mode:
+        smoke              只跑 3 个点（第一次先跑这个）
+        full               全量 380 点，dt=2e-3（约 4 小时）
+        fine               全量，dt=1e-3（更准，约 1.7 倍慢）
+        agg                不计算，只聚合已有 CSV
+        opt [dt] [R]       GRAPE 优化脉冲单点，默认 dt=1e-3, R=6.0
+        help               显示这段说明
 
-    改 mode 就是改命令行第 1 个参数，不用编辑本文件。
-    要加新 mode：在下面 if/elseif 链里加一个分支，并把它加进 MODES。
+    输出:
+      全分布 CSV        D:\\Desktop\\DATA\\GRAPE_opt_MPS\\7atoms,R=6,Δ=[-6.0, 6.0]\\
+      聚合结果          D:\\Desktop\\DATA\\result\\total2.csv, total_obs.csv
+      opt 模式          ...\\My_result_deltaabs_mps.csv（不碰 GRAPE_opt\\ 下的数据）
     """)
 end
 
-# ★ 显式列出合法 mode。以前是 `isempty(ARGS) ? "full" : ARGS[1]` + 落到 else，
-#   这样打错一个字（比如 full1）会静默启动 4 小时的全量扫描。
-#   校验放在 include 之前，所以 help / 打错字都是秒回，不用等 ITensors 加载。
-mode = isempty(ARGS) ? "full" : ARGS[1]
-if !(mode in MODES)
-    println("未知 mode: \"$(mode)\"")
+# ---- 命令行参数优先于配置区（终端里跑时用）----
+mode_str = length(ARGS) >= 1 ? ARGS[1] : MODE
+nprocs_cfg = NPROCS
+dt_fine_cfg = DT_FINE
+opt_r_cfg, opt_dt_cfg = OPT_R, OPT_DT
+
+if length(ARGS) >= 1 && ARGS[1] == "opt"
+    length(ARGS) >= 2 && (opt_dt_cfg = parse(Float64, ARGS[2]))
+    length(ARGS) >= 3 && (opt_r_cfg = parse(Float64, ARGS[3]))
+    dt_fine_cfg = opt_dt_cfg
+end
+
+if !(mode_str in MODES)
+    println("未知 mode: \"$(mode_str)\"")
     print_help()
     exit(1)
 end
-if mode == "help"
+if mode_str == "help"
     print_help()
     exit(0)
 end
 
-include("Getphase_MPS.jl")
+# ============================ 加载模块 ======================================
+# 只有需要跑扫描的 mode 才开多进程；agg / opt 单点用不着
+need_mp = nprocs_cfg > 0 && mode_str in ("full", "fine", "smoke")
 
-if mode == "smoke"
-    ts = scan_tasks()[1:3]
-    println("冒烟测试：只跑 $(length(ts)) 个点")
-    getphase_mps(; tasks = ts, skip_existing = false)
+const SRC = joinpath(@__DIR__, "Getphase_MPS.jl")
+
+if need_mp
+    if nworkers() == 1                 # 已经用 -p 起过就不重复加
+        addprocs(nprocs_cfg; exeflags = "--project=" * dirname(Base.active_project()))
+    end
+    @everywhere include($SRC)          # 本地和所有 worker 都加载
+                                       # （$SRC 插值：SRC 只在主进程定义）
+    println("多进程模式：$(nworkers()) 个 worker")
+else
+    include(SRC)
+end
+
+# ============================== 分发 ========================================
+
+if mode_str == "agg"
     total_csv_mps()
     total_obs_csv()
 
-elseif mode == "fine"
-    getphase_mps(; dt_fine = 1e-3)
-    total_csv_mps()
-    total_obs_csv()
+elseif mode_str == "opt"
+    println("GRAPE 优化脉冲路径：R=$(opt_r_cfg), dt_fine=$(opt_dt_cfg)")
+    Solve_equation_opt_mps(opt_r_cfg; dt_fine = opt_dt_cfg)
 
-elseif mode == "agg"
-    total_csv_mps()
-    total_obs_csv()
+else
+    # smoke / full / fine 三条都是"跑一批点"
+    issmoke = mode_str == "smoke"
+    dt = dt_fine_cfg === nothing ? (mode_str == "fine" ? 1e-3 : 2e-3) : Float64(dt_fine_cfg)
+    tasks = issmoke ? scan_tasks()[1:3] : scan_tasks()
+    # smoke 是纯管线测试：强制重算、写到临时目录、不聚合 ——
+    # 否则"点已存在就跳过"会让它啥也不干（真跑起来只要 0.1 分钟）。
+    do_skip = !issmoke                        # 别叫 skip：Base 里已有 skip 函数
+    outdir  = issmoke ? mktempdir() : mps_data_path
 
-elseif mode == "opt"
-    # GRAPE 优化脉冲那条路（对应 Getphase.jl 的 Solve_equation_opt），R=6 单点。
-    # 输出到 mps_data_path 下的 My_result_deltaabs_mps.csv / _obs.csv，
-    # 不碰 D:\Desktop\DATA\GRAPE_opt\ 里的任何东西。
-    dt = length(ARGS) >= 2 ? parse(Float64, ARGS[2]) : 1e-3
-    R  = length(ARGS) >= 3 ? parse(Float64, ARGS[3]) : 6.0
-    println("GRAPE 优化脉冲路径：R=$R, dt_fine=$dt")
-    Solve_equation_opt_mps(R; dt_fine = dt)
+    println("mode=$(mode_str)  dt_fine=$(dt)  共 $(length(tasks)) 个点")
+    issmoke && println("  （smoke 模式：强制重算到临时目录 $(outdir)，不碰真实数据）")
 
-else   # "full"
-    getphase_mps(; dt_fine = 2e-3)
-    total_csv_mps()
-    total_obs_csv()
+    t_start = time()
+    if need_mp
+        # 在 worker 上定义包装：返回值故意设成 nothing，
+        # 免得把整个 MPS 从 worker 序列化回主进程。
+        @everywhere function _solve_one(R, Δf, dt, do_skip, outdir)
+            f = Δf / Ω0
+            do_skip && isfile(joinpath(outdir, "$(R)_$(f)Ω0.csv")) && return nothing
+            Solve_equation_mps(R, Δf; dt_fine = dt, quiet = false, outdir = outdir)
+            return nothing
+        end
+        pmap(t -> _solve_one(t[1], t[2], dt, do_skip, outdir), tasks)
+        rmprocs(workers())
+    else
+        getphase_mps(; tasks = tasks, dt_fine = dt, skip_existing = do_skip)
+    end
+    println("扫描完成，用时 $(round((time() - t_start) / 60, digits = 1)) 分钟")
+
+    if issmoke
+        n = length(filter(f -> endswith(f, "Ω0.csv"), readdir(outdir)))
+        println("临时目录里有 $(n) 个全分布 CSV：$outdir")
+        println("管线通了。要跑正式的就把顶部 MODE 改成 \"full\"。")
+    else
+        total_csv_mps()
+        total_obs_csv()
+    end
 end

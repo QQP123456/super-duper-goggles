@@ -232,7 +232,7 @@ if length(ARGS) >= 1 && ARGS[1] == "7"
 end
 
 if length(ARGS) >= 1 && ARGS[1] in ("4", "5")
-    rule("检查 4/5：与精确解对账（R=$R_TEST, f=$F_TEST）")
+    rule("检查 4/5：与精确解对账（R=$(R_TEST), f=$(F_TEST)）")
     dt_fine = length(ARGS) >= 2 ? parse(Float64, ARGS[2]) : 1e-3
     t_end = length(ARGS) >= 3 ? parse(Float64, ARGS[3]) :
             (ARGS[1] == "4" ? 0.05 : Float64(τ))
