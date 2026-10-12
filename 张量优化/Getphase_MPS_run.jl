@@ -3,10 +3,11 @@
 #  ---------------------------------------------------------------------------
 #  用法（都在 D:\Desktop\code\张量优化\ 目录下）：
 #
-#    julia --project=@v1.12 -t 14 Getphase_MPS_run.jl          # 全量 380 点（dt=2e-3）
-#    julia --project=@v1.12 -t 14 Getphase_MPS_run.jl fine     # 全量，dt=1e-3（更准，约 1.7 倍慢）
-#    julia --project=@v1.12 -t 14 Getphase_MPS_run.jl smoke    # 只跑 3 个点冒烟
-#    julia --project=@v1.12 -t 14 Getphase_MPS_run.jl agg      # 只做聚合
+#    julia --project=@v1.12 -t 12 Getphase_MPS_run.jl help     # 打印所有 mode
+#    julia --project=@v1.12 -t 12 Getphase_MPS_run.jl          # 全量 380 点（dt=2e-3）
+#    julia --project=@v1.12 -t 12 Getphase_MPS_run.jl fine     # 全量，dt=1e-3（更准，约 1.7 倍慢）
+#    julia --project=@v1.12 -t 12 Getphase_MPS_run.jl smoke    # 只跑 3 个点冒烟
+#    julia --project=@v1.12 -t 12 Getphase_MPS_run.jl agg      # 只做聚合
 #    julia --project=@v1.12 Getphase_MPS_run.jl opt            # GRAPE 优化脉冲，R=6 单点
 #    julia --project=@v1.12 Getphase_MPS_run.jl opt 1e-3 6.0   #   ↑ dt 与 R 可覆盖
 #
@@ -30,9 +31,40 @@
 #  不是光滑段的离散化。想更准就改小 dt，但收益递减。
 # =============================================================================
 
-include("Getphase_MPS.jl")
+const MODES = ("full", "fine", "smoke", "agg", "opt", "help")
 
+function print_help()
+    println("""
+    用法:  julia --project=@v1.12 -t 12 Getphase_MPS_run.jl <mode> [参数...]
+
+      (不给 mode)        等价于 full
+      full               全量 380 点扫描，dt=2e-3（约 4 小时）
+      fine               全量，dt=1e-3（更准，约 1.7 倍慢）
+      smoke              只跑 3 个点，验证管线通不通
+      agg                不计算，只把已有的 CSV 聚合成 total2.csv / total_obs.csv
+      opt [dt] [R]       GRAPE 优化脉冲单点，默认 dt=1e-3, R=6.0
+      help               显示这段说明
+
+    改 mode 就是改命令行第 1 个参数，不用编辑本文件。
+    要加新 mode：在下面 if/elseif 链里加一个分支，并把它加进 MODES。
+    """)
+end
+
+# ★ 显式列出合法 mode。以前是 `isempty(ARGS) ? "full" : ARGS[1]` + 落到 else，
+#   这样打错一个字（比如 full1）会静默启动 4 小时的全量扫描。
+#   校验放在 include 之前，所以 help / 打错字都是秒回，不用等 ITensors 加载。
 mode = isempty(ARGS) ? "full" : ARGS[1]
+if !(mode in MODES)
+    println("未知 mode: \"$(mode)\"")
+    print_help()
+    exit(1)
+end
+if mode == "help"
+    print_help()
+    exit(0)
+end
+
+include("Getphase_MPS.jl")
 
 if mode == "smoke"
     ts = scan_tasks()[1:3]
@@ -59,7 +91,7 @@ elseif mode == "opt"
     println("GRAPE 优化脉冲路径：R=$R, dt_fine=$dt")
     Solve_equation_opt_mps(R; dt_fine = dt)
 
-else
+else   # "full"
     getphase_mps(; dt_fine = 2e-3)
     total_csv_mps()
     total_obs_csv()
