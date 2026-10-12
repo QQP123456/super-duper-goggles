@@ -18,6 +18,7 @@
 
 using ITensors, ITensorMPS
 using CSV, DataFrames, LinearAlgebra, Printf
+using DifferentialEquations      # 只为检查 7 里现场算稠密参考
 
 # 把 7 个格点的 MPO 整体缩并成 14 阶张量时会刷一堆 order 警告，静音
 ITensors.disable_warn_order()
@@ -180,6 +181,53 @@ if length(ARGS) >= 1 && ARGS[1] == "6"
             end
             prev = err
         end
+    end
+end
+
+if length(ARGS) >= 1 && ARGS[1] == "7"
+    # GRAPE 优化脉冲那条路：Solve_equation_opt_mps vs 稠密 Solve_equation_opt
+    # 稠密参考在内存里现场算，**不写盘**，免得污染 D:\Desktop\DATA\GRAPE_opt\。
+    rule("检查 7：GRAPE 优化脉冲路径（R=6）")
+    let R = 6.0
+        pd = Ref.get_opt_pulse()                 # 与 Getphase.jl 用同一份脉冲
+        H_int = Ref.precompute_H_int(R)
+        H_buf = zeros(ComplexF64, 2^Ref.Num_atoms, 2^Ref.Num_atoms)
+        function Equation(dpsi, psi, p, t)
+            ω = real(pd.Ω(t)); δ = pd.Δ(t)
+            fill!(H_buf, 0.0)
+            for i in 1:Ref.Num_atoms
+                H_buf .+= ω .* Ref.Ω_bases[i] .+ δ .* Ref.Δ_bases[i]
+            end
+            H_buf .+= H_int
+            dpsi .= -im .* (H_buf * psi)
+        end
+        psi0 = zeros(ComplexF64, 2^Ref.Num_atoms); psi0[1] = 1
+        println("  跑稠密参考（Tsit5, 301 个时刻）...")
+        t0 = time()
+        sol = solve(ODEProblem(Equation, psi0, (0.0, Float64(Ref.τ))), Tsit5();
+                    saveat = 0.01, reltol = 1e-12, abstol = 1e-12)
+        @printf("  稠密参考完成 (%.1fs)\n", time() - t0)
+
+        outdir = mktempdir()
+        dt = length(ARGS) >= 2 ? parse(Float64, ARGS[2]) : 1e-3
+        @printf("  跑 MPS 版 (dt_fine = %.1e) ...\n", dt)
+        t0 = time()
+        Solve_equation_opt_mps(R; dt_fine = dt, outdir = outdir, quiet = true)
+        @printf("  MPS 版完成 (%.1fs)\n", time() - t0)
+
+        df = CSV.read(joinpath(outdir, "My_result_deltaabs_mps.csv"),
+                      DataFrame, header = 1)
+        maxerr = 0.0; tat = 0.0
+        for r in 1:min(nrow(df), length(sol.u))
+            e = maximum(abs, parse.(ComplexF64, Vector(df[r, 2:end])) - sol.u[r])
+            if e > maxerr; maxerr = e; tat = df.timestamp[r]; end
+        end
+        @printf("  比较 %d 个时刻：max|Δψ| = %.4e  (t = %.2f)\n",
+                min(nrow(df), length(sol.u)), maxerr, tat)
+        # 门槛取 1e-3：这是"实现正确"的判据（出 bug 会是 O(1)），
+        # 不是精度指标。dt=1e-3 时实测约 9e-5，与扫描路径同 dt 下的
+        # 误差量级一致，属 TDVP 时间离散化；要更准把 dt_fine 调小。
+        pass(maxerr < 1e-3, "误差 < 1e-3（实现正确；精度另由 dt_fine 控制）")
     end
 end
 

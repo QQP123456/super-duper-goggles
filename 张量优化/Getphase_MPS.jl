@@ -20,7 +20,7 @@
 # =============================================================================
 
 using ITensors, ITensorMPS
-using CSV, DataFrames, LinearAlgebra, Printf
+using CSV, DataFrames, LinearAlgebra, Printf, Interpolations
 using NetworkLayout, Graphs
 
 # ITensors 内部张量收缩与 BLAS 会自己开线程；外层还要用 Threads.@threads
@@ -218,13 +218,17 @@ end
 const print_lock = ReentrantLock()
 
 """
-    Solve_equation_mps(R, Δf; dt_fine, maxdim, cutoff, save_full, outdir, t_end, tag)
+    Solve_equation_mps(R, Δf; dt_fine, maxdim, cutoff, save_full, outdir, t_end,
+                       pulse_ω, pulse_δ, tag, quiet)
 
 对一个 (R, Δf) 点做 MPS/TDVP 含时演化。
 
 - `dt_fine`：细步长（输出网格 TimePoint=0.01 内部再细分）
 - `split_terms`：true = 固定 H_int + 每步重造单点项（快）；false = 每步整体重造
 - `save_full`：是否写与精确解同格式的 2^N 列全分布 CSV
+- `pulse_ω` / `pulse_δ`：脉冲函数 `t -> 值`。默认是解析方波（对应 Getphase.jl 的
+  `Hamiltonian_fast`）；要跑 GRAPE 优化脉冲就传插值出来的那对（见 `Solve_equation_opt_mps`）。
+- `tag`：输出文件名的主干。给了就用它，否则用 `"\$(R)_\$(Δf/Ω0)Ω0"`。
 返回末态 MPS。
 """
 function Solve_equation_mps(R, Δf;
@@ -235,6 +239,9 @@ function Solve_equation_mps(R, Δf;
                             split_terms::Bool = false,
                             outdir::String = mps_data_path,
                             t_end::Float64 = Float64(τ),
+                            pulse_ω = t -> Ωt(t),
+                            pulse_δ = t -> Δt(t, Δf),
+                            tag::Union{Nothing,String} = nothing,
                             quiet::Bool = false)
     t0 = time()
     s = siteinds_mps()
@@ -258,8 +265,8 @@ function Solve_equation_mps(R, Δf;
     for isave in 1:nsaves-1
         for k in 1:K
             tm = t + 0.5 * dt_fine            # 中点法取脉冲，二阶精度
-            ω = Ωt(tm)
-            δ = Δt(tm, Δf)
+            ω = pulse_ω(tm)
+            δ = pulse_δ(tm)
             # split 路径给 tdvp 一个 Vector{MPO}（会走 ProjMPOSum）；
             # 整体路径直接给单个 MPO（走 ProjMPO，更快）。
             Hstep = split_terms ? MPO[H_int_c, build_H1t(s, ω, δ)] :
@@ -276,20 +283,65 @@ function Solve_equation_mps(R, Δf;
         push!(obs, observables(ψ, s))
     end
 
-    f = Δf / Ω0
+    stem = tag === nothing ? "$(R)_$(Δf / Ω0)Ω0" : tag
     if save_full
-        write_full_csv(joinpath(outdir, "$(R)_$(f)Ω0.csv"), times, vecs)
+        write_full_csv(joinpath(outdir, "$(stem).csv"), times, vecs)
     end
-    write_obs_csv(joinpath(outdir, "$(R)_$(f)Ω0_obs.csv"), times, obs)
+    write_obs_csv(joinpath(outdir, "$(stem)_obs.csv"), times, obs)
 
     if !quiet
         lock(print_lock) do
-            println(@sprintf("[Thread %d] Done: R=%.6f Δf=%.4fΩ0  |‖ψ‖-1|=%.2e  maxdim=%d  (%.1fs)",
-                             Threads.threadid(), R, f, abs(norm(ψ) - 1), maxlinkdim(ψ),
+            println(@sprintf("[Thread %d] Done: R=%.6f %s  |‖ψ‖-1|=%.2e  maxdim=%d  (%.1fs)",
+                             Threads.threadid(), R, stem, abs(norm(ψ) - 1), maxlinkdim(ψ),
                              time() - t0))
         end
     end
     return ψ
+end
+
+# =============================================================================
+#  C2. GRAPE 优化脉冲那条路（对应 Getphase.jl 的 Solve_equation_opt）
+#
+#  与相图扫描那条路是完全独立的：
+#    · 扫描路用解析方波 Ωt/Δt，跑 380 个 (R, Δf) 点
+#    · 这条路读 GRAPE 优化出来的 Pause_opt.csv，只在 R=6 跑单点
+#  两者只共用同一个求解器，脉冲互不相干。
+# =============================================================================
+
+"""
+    get_opt_pulse()
+
+读 GRAPE 优化结果 `Pause_opt.csv`（列 `t, omega_opt, delta_opt`），
+返回一对线性插值函数 `(; Ω, Δ)`。与 Getphase.jl:106 的同名函数等价，
+区别是这里只读一次 CSV 并做插值——原版是在 ODE 的每一步里重新 read 一遍，
+380 点扫描时会非常慢。
+"""
+function get_opt_pulse()
+    readin = CSV.read(joinpath(grape_opt_data_path, "Pause_opt.csv"), DataFrame)
+    t = Float64.(readin.t)
+    ϵΩ_re = Float64.(readin.omega_opt)
+    ϵΔ = Float64.(readin.delta_opt)
+    Ω = linear_interpolation(t, ϵΩ_re, extrapolation_bc = Line())
+    Δ = linear_interpolation(t, ϵΔ, extrapolation_bc = Line())
+    return (; Ω, Δ)
+end
+
+"""
+    Solve_equation_opt_mps(R = 6.0; kwargs...)
+
+用 GRAPE 优化脉冲做 MPS/TDVP 演化，对应 Getphase.jl 的 `Solve_equation_opt(R)`。
+
+输出写到 MPS 数据目录下的 `My_result_deltaabs_mps.csv`（全分布）与
+`..._obs.csv`（观测量）。**不会**碰 `D:\\Desktop\\DATA\\GRAPE_opt\\` 下的任何东西。
+"""
+function Solve_equation_opt_mps(R::Float64 = 6.0; kwargs...)
+    p = get_opt_pulse()
+    # 与 Getphase.jl 的 Hamiltonian_fast_opt 一致：ω 取实部
+    return Solve_equation_mps(R, 0.0;
+                              pulse_ω = t -> real(p.Ω(t)),
+                              pulse_δ = t -> p.Δ(t),
+                              tag = "My_result_deltaabs_mps",
+                              kwargs...)
 end
 
 # ---- 通道 1：与精确解逐字节同格式 (timestamp, value1..value128) ----

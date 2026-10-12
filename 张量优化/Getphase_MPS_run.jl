@@ -7,6 +7,8 @@
 #    julia --project=@v1.12 -t 14 Getphase_MPS_run.jl fine     # 全量，dt=1e-3（更准，约 1.7 倍慢）
 #    julia --project=@v1.12 -t 14 Getphase_MPS_run.jl smoke    # 只跑 3 个点冒烟
 #    julia --project=@v1.12 -t 14 Getphase_MPS_run.jl agg      # 只做聚合
+#    julia --project=@v1.12 Getphase_MPS_run.jl opt            # GRAPE 优化脉冲，R=6 单点
+#    julia --project=@v1.12 Getphase_MPS_run.jl opt 1e-3 6.0   #   ↑ dt 与 R 可覆盖
 #
 #  -t 是线程数。这台机器是 i7-14700KF（20 物理核 / 28 逻辑核），
 #  开满 28 线程会因超订 + 内存带宽争抢反而更慢，实测 14 左右最划算。
@@ -39,6 +41,15 @@ elseif mode == "fine"
 elseif mode == "agg"
     total_csv_mps()
     total_obs_csv()
+
+elseif mode == "opt"
+    # GRAPE 优化脉冲那条路（对应 Getphase.jl 的 Solve_equation_opt），R=6 单点。
+    # 输出到 mps_data_path 下的 My_result_deltaabs_mps.csv / _obs.csv，
+    # 不碰 D:\Desktop\DATA\GRAPE_opt\ 里的任何东西。
+    dt = length(ARGS) >= 2 ? parse(Float64, ARGS[2]) : 1e-3
+    R  = length(ARGS) >= 3 ? parse(Float64, ARGS[3]) : 6.0
+    println("GRAPE 优化脉冲路径：R=$R, dt_fine=$dt")
+    Solve_equation_opt_mps(R; dt_fine = dt)
 
 else
     getphase_mps(; dt_fine = 2e-3)
