@@ -43,7 +43,8 @@ end
 
 function main(; dt::Real = DEFAULT_DT)
     tg = dt_tag(dt)
-    obs_file = joinpath(data_path, "total_obs_$(tg).csv")
+    res_dir = joinpath(data_path, GEOM_LABEL)
+    obs_file = joinpath(res_dir, "total_obs_$(tg).csv")
     if !isfile(obs_file)
         println("还没有 $(obs_file)")
         println("先跑 Getphase_MPS_run.jl（或 agg 模式）生成 $(tg) 的聚合结果")
@@ -54,12 +55,13 @@ function main(; dt::Real = DEFAULT_DT)
 
     # 1. 总的里德堡激发数
     p1 = heat(df, "N_total"; title = "Final total Rydberg excitation <sum n_i>")
-    savefig(p1, joinpath(data_path, "phase_Ntotal.png"))
+    isdir(res_dir) || mkpath(res_dir)
+    savefig(p1, joinpath(res_dir, "phase_Ntotal.png"))
 
     # 2. 纠缠熵（中间键 S_3，N=7 时 6 个键里最中间的那个）
     if "S_3" in names(df)
         p2 = heat(df, "S_3"; title = "Final mid-bond entanglement entropy S3")
-        savefig(p2, joinpath(data_path, "phase_entropy.png"))
+        savefig(p2, joinpath(res_dir, "phase_entropy.png"))
     end
 
     # 3. 每个格点的 ⟨n_i⟩ 相图
@@ -67,10 +69,10 @@ function main(; dt::Real = DEFAULT_DT)
     ps = [heat(df, c; title = "Occupation <n$(i)>") for (i, c) in enumerate(site_cols)]
     p3 = plot(ps..., layout = (length(ps), 1), size = (700, 420 * length(ps)),
               left_margin = 6Plots.mm)
-    savefig(p3, joinpath(data_path, "phase_ni.png"))
+    savefig(p3, joinpath(res_dir, "phase_ni.png"))
 
     # 4. 选一个点画末态分布
-    full_file = joinpath(data_path, "total2_$(tg).csv")
+    full_file = joinpath(res_dir, "total2_$(tg).csv")
     if isfile(full_file)
         d2 = CSV.read(full_file, DataFrame)
         # 取激发最充分的点（⟨Σn⟩ 最大）—— 比"分布最尖锐"更有信息量，
@@ -88,10 +90,10 @@ function main(; dt::Real = DEFAULT_DT)
                  ylabel = "probability",
                  title = "Final distribution  X=$(round(row.X, digits=3))  Y=$(round(row.Y, digits=2))",
                  size = (1000, 400), bottom_margin = 8Plots.mm)
-        savefig(p4, joinpath(data_path, "dist_selected.png"))
+        savefig(p4, joinpath(res_dir, "dist_selected.png"))
     end
 
-    println("画好了，都在 $data_path")
+    println("画好了，都在 $(res_dir)")
 end
 
 main(dt = isempty(ARGS) ? DEFAULT_DT : parse(Float64, ARGS[1]))

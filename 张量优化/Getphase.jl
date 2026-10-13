@@ -138,7 +138,9 @@ end
 # 预计算相互作用项（只依赖 R，不依赖 t）
 function precompute_H_int(R)
     points0 = points(R)
-    points0[3] = [-6.4,15.3]
+    # 2026-10-13 删掉了原先的 `points0[3] = [-6.4,15.3]`：
+    # 它在力导向布局收敛之后直接改写 3 号坐标，其他原子毫不知情，
+    # 使 (1,3) 键独占约 99% 的相互作用权重（见 Getphase_MPS.jl 的 GEOM_LABEL 注释）。
     dis(n,m) = norm(points0[n] - points0[m])
     I2 = Float64[1 0;0 1]
     n_op = Float64[0 0;0 1]

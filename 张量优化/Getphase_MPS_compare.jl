@@ -12,10 +12,11 @@ using CSV, DataFrames, Printf, LinearAlgebra, Statistics
 
 include("Getphase_MPS.jl")
 
-function compare_all(; topN::Int = 10, dt::Real = DEFAULT_DT)
-    src = mps_dir(dt)
+function compare_all(; topN::Int = 10, dt::Real = DEFAULT_DT,
+                     geom::String = GEOM_LABEL)
+    src = mps_dir(dt; geom = geom)
     files = filter(f -> endswith(f, "Ω0.csv"), readdir(src))
-    println("MPS 结果目录（$(dt_tag(dt))）里找到 $(length(files)) 个点")
+    println("MPS 结果目录（$(geom) / $(dt_tag(dt))）里找到 $(length(files)) 个点")
 
     rows = NamedTuple{(:R, :f, :maxerr, :t_at),Tuple{Float64,Float64,Float64,Float64}}[]
     skipped = 0

@@ -55,6 +55,24 @@ const mps_root = "D:\\Desktop\\DATA\\GRAPE_opt_MPS"
 const graph_tag = "7atoms,R=6,Δ=[-6.0, 6.0]"
 
 """
+几何标签，写进输出路径的第一层目录。
+
+历史教训：`Getphase.jl` 里原本有一行 `points0[3] = [-6.4, 15.3]`，
+它在力导向布局收敛**之后**直接改写 3 号原子的坐标，其他 6 个原子毫不知情。
+实测后果：R=8.45 时 3 号离 1 号只有 3.05（其余键中位距离 17.4），
+单独一根 (1,3) 键吃掉 **99.1%** 的相互作用权重，系统退化成
+「强束缚二聚体 + 5 个旁观原子」。2026-10-13 决定删掉这行。
+
+旧数据（2026-10-10 那批 380 点 + `GRAPE_opt` 里 375 个精确解）全部产自带
+覆盖的版本，所以路径必须把几何也标出来，否则新旧数据会像当初 full/fine
+那样互相覆盖：
+
+    GRAPE_opt_MPS\\spring+3fixed\\dt=2e-3\\...   ← 旧数据（3 号被硬塞）
+    GRAPE_opt_MPS\\spring\\dt=2e-3\\...          ← 新数据（纯力导向）
+"""
+const GEOM_LABEL = "spring"
+
+"""
     dt_tag(dt) -> String
 
 把时间步长变成目录名的一部分：`2e-3 -> "dt=2e-3"`，`1.0 -> "dt=1"`，
@@ -73,13 +91,16 @@ function dt_tag(dt::Real)
 end
 
 """
-    mps_dir(dt = 2e-3) -> String
+    mps_dir(dt = 2e-3; geom = GEOM_LABEL) -> String
 
-某个 dt 对应的输出目录，不存在就建。目录形如
-`DATA\\GRAPE_opt_MPS\\dt=2e-3\\7atoms,R=6,Δ=[-6.0, 6.0]\\`。
+某个 (几何, dt) 对应的输出目录，不存在就建。目录形如
+`DATA\\GRAPE_opt_MPS\\spring\\dt=2e-3\\7atoms,R=6,Δ=[-6.0, 6.0]\\`。
+
+几何放最外层、dt 放第二层 —— 两者都会改变数值，任何一维都不能省，
+否则不同设置的结果会互相覆盖（见 `GEOM_LABEL` 与 `dt_tag` 的注释）。
 """
-function mps_dir(dt::Real = 2e-3)
-    p = joinpath(mps_root, dt_tag(dt), graph_tag)
+function mps_dir(dt::Real = 2e-3; geom::String = GEOM_LABEL)
+    p = joinpath(mps_root, geom, dt_tag(dt), graph_tag)
     isdir(p) || mkpath(p)
     return p
 end
@@ -151,11 +172,12 @@ function Create_x(n)
     return string1
 end
 
-# 相互作用距离表。★ points0[3] = [-6.4, 15.3] 这个硬编码覆盖必须原样保留，
-# 否则 1/r^6 的权重与精确解对不上。
+# 相互作用距离表。
+# 2026-10-13 删掉了原先的 `pts[3] = [-6.4, 15.3]`：那行在力导向布局收敛**之后**
+# 直接改写 3 号坐标，其他原子完全不知情，导致 (1,3) 键独占 99% 相互作用权重
+# （详见 GEOM_LABEL 的注释）。现在 7 个原子平权，纯力导向布局。
 function interaction_distances(R)
     pts = points(R)
-    pts[3] = [-6.4, 15.3]        # ← 逐字来自 Getphase.jl:141
     d = Dict{Tuple{Int,Int},Float64}()
     for i in 1:Num_atoms
         for j in i+1:Num_atoms
@@ -459,9 +481,12 @@ end
 #  1. 源目录：原代码读 ".../phase2/..."，而 phase2 子目录并不存在 → SystemError
 #  2. 输出文件名带上 dt（total2_dt2e-3.csv），免得不同 dt 的聚合结果互相覆盖
 function total_csv_mps(; Nstep::Int = 20, dt::Real = DEFAULT_DT,
+                       geom::String = GEOM_LABEL,
                        outfile::Union{Nothing,String} = nothing)
-    outfile = outfile === nothing ? joinpath(data_path, "total2_$(dt_tag(dt)).csv") : outfile
-    src = mps_dir(dt)
+    outfile = outfile === nothing ?
+              joinpath(data_path, geom, "total2_$(dt_tag(dt)).csv") : outfile
+    isdir(dirname(outfile)) || mkpath(dirname(outfile))
+    src = mps_dir(dt; geom = geom)
     df = DataFrame()
     nmiss = 0
     for (R, Δf) in scan_tasks(Nstep)
@@ -484,9 +509,12 @@ end
 
 # 可扩展的相图：只存末态观测量，列数与 N 成正比（而不是 2^N）
 function total_obs_csv(; Nstep::Int = 20, dt::Real = DEFAULT_DT,
+                       geom::String = GEOM_LABEL,
                        outfile::Union{Nothing,String} = nothing)
-    outfile = outfile === nothing ? joinpath(data_path, "total_obs_$(dt_tag(dt)).csv") : outfile
-    src = mps_dir(dt)
+    outfile = outfile === nothing ?
+              joinpath(data_path, geom, "total_obs_$(dt_tag(dt)).csv") : outfile
+    isdir(dirname(outfile)) || mkpath(dirname(outfile))
+    src = mps_dir(dt; geom = geom)
     df = DataFrame()
     nmiss = 0
     for (R, Δf) in scan_tasks(Nstep)
