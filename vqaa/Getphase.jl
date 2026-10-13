@@ -178,8 +178,59 @@ end
 if !@isdefined(print_lock)
     const print_lock = ReentrantLock()
 end
+
+# ========== 进度条（不依赖额外包）==========
+# 终端里原地刷新；输出被重定向到文件时自动降级成周期性打印，免得日志里塞满 \r
+function _fmt_dur(s)
+    s = max(0, round(Int, s))
+    s < 60 && return "$(s)s"
+    s < 3600 && return "$(s ÷ 60)m$(lpad(s % 60, 2, '0'))s"
+    return "$(s ÷ 3600)h$(lpad((s % 3600) ÷ 60, 2, '0'))m"
+end
+
+mutable struct TaskProgress
+    total::Int
+    done::Int
+    t0::Float64
+    tty::Bool
+end
+TaskProgress(total::Int) = TaskProgress(total, 0, time(), isa(stdout, Base.TTY))
+
+function _draw_bar(p::TaskProgress)
+    width = 30
+    filled = round(Int, (p.done / p.total) * width)
+    bar = filled >= width ? "="^width :
+          string("="^filled, ">", " "^(width - filled - 1))
+    elapsed = time() - p.t0
+    eta = p.done > 0 ? elapsed * (p.total - p.done) / p.done : 0.0
+    print(stdout, "\r[", bar, "] ",
+          lpad(p.done, length(string(p.total))), "/", p.total,
+          " (", lpad(round(Int, 100 * p.done / p.total), 3), "%)",
+          "  elapsed ", _fmt_dur(elapsed),
+          "  ETA ", _fmt_dur(eta), " ")
+    flush(stdout)
+end
+
+# 每完成一个任务调一次；detail 会打在进度条上方滚动
+function _tick!(p::TaskProgress, detail::Union{Nothing,AbstractString} = nothing)
+    lock(print_lock) do
+        p.done += 1
+        if p.tty
+            print(stdout, "\r\e[K")            # 清掉当前这一行进度条
+            detail !== nothing && println(stdout, detail)
+            _draw_bar(p)
+            p.done == p.total && println(stdout)   # 收尾换行，别和后续输出粘连
+        elseif detail !== nothing
+            step = max(1, p.total ÷ 20)
+            if p.done == p.total || p.done % step == 0
+                println(stdout, detail, "   [", p.done, "/", p.total, "]")
+            end
+        end
+    end
+end
+
 # 不优化
-function Solve_equation(R, Δf)
+function Solve_equation(R, Δf, prog = nothing)
     H_int = precompute_H_int(R)
     H_buf = zeros(2^Num_atoms, 2^Num_atoms)
     function Equation(dpsi, psi, p, t)
@@ -195,8 +246,13 @@ function Solve_equation(R, Δf)
     prob = ODEProblem(Equation,psi0,tspan)
     df = solve(prob,alg;saveat=TimePoint,reltol=1e-12, abstol=1e-12)
     CSV.write("$grape_opt_data_path/$(R)_$(f)Ω0.csv",df)
-    lock(print_lock) do
-        println("[Thread $(Threads.threadid())] Done: R=$(R), Δf=$(f)Ω0  ($(round(time()-t0,digits=1))s)")
+    msg = "[Thread $(Threads.threadid())] Done: R=$(R), Δf=$(f)Ω0  ($(round(time()-t0,digits=1))s)"
+    if prog === nothing
+        lock(print_lock) do          # 单独调用 Solve_equation 时保持原样
+            println(msg)
+        end
+    else
+        _tick!(prog, msg)            # 交给进度条，避免和进度条那行打架
     end
 end
 # 优化版本
@@ -357,9 +413,10 @@ function getphase()
         end
     end
     println("Total tasks: $(length(tasks)), using $(Threads.nthreads()) threads")
+    prog = TaskProgress(length(tasks))
     @time Threads.@threads :greedy for k in eachindex(tasks)
         R, Δf = tasks[k]
-        Solve_equation(R, Δf)
+        Solve_equation(R, Δf, prog)
     end
     println("All done!")
 end
