@@ -10,7 +10,7 @@
 
 using CSV, DataFrames, Printf, LinearAlgebra, Statistics
 
-include("Getphase_MPS.jl")
+include(joinpath(@__DIR__, "Getphase_MPS.jl"))
 
 function compare_all(; topN::Int = 10, dt::Real = DEFAULT_DT,
                      geom::String = GEOM_LABEL)

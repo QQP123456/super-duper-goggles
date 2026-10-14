@@ -14,7 +14,7 @@
 using Plots
 using CSV, DataFrames, Printf
 
-include("Getphase_MPS.jl")
+include(joinpath(@__DIR__, "Getphase_MPS.jl"))
 
 const TARGET_STATES = (43, 86)          # GRAPE 优化的目标：两个 Néel 态
 

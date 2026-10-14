@@ -26,10 +26,10 @@ ITensors.disable_warn_order()
 # 把 Getphase.jl 关进独立模块，只为拿它的稠密 precompute_H_int 当基准，
 # 避免它的全局变量（Num_atoms、data_path 等）和我们冲突。
 module Ref
-include("Getphase.jl")
+include(joinpath(@__DIR__, "..", "稠密与GRAPE", "Getphase.jl"))
 end
 
-include("Getphase_MPS.jl")
+include(joinpath(@__DIR__, "Getphase_MPS.jl"))
 
 const R_TEST = 10.131578947368421
 const F_TEST = -0.7894736842105265

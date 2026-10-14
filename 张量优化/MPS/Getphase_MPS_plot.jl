@@ -19,7 +19,7 @@ using CSV, DataFrames, Statistics
 
 # 直接复用 Getphase_MPS.jl 的 data_path / dt_tag / Num_atoms，
 # 免得两处各写一份、改了这边忘了那边。
-include("Getphase_MPS.jl")
+include(joinpath(@__DIR__, "Getphase_MPS.jl"))
 
 # ---- 把一个 CSV 列按 (X, Y) 网格铺成矩阵 ----
 function grid(df, col)
