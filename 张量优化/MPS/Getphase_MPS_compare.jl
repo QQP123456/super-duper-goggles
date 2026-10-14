@@ -13,8 +13,8 @@ using CSV, DataFrames, Printf, LinearAlgebra, Statistics
 include(joinpath(@__DIR__, "Getphase_MPS.jl"))
 
 function compare_all(; topN::Int = 10, dt::Real = DEFAULT_DT,
-                     geom::String = GEOM_LABEL)
-    src = mps_dir(dt; geom = geom)
+                     geom::String = GRAPH)
+    src = data_dir(geom)
     files = filter(f -> endswith(f, "Ω0.csv"), readdir(src))
     println("MPS 结果目录（$(geom) / $(dt_tag(dt))）里找到 $(length(files)) 个点")
 

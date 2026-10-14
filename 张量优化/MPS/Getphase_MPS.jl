@@ -53,59 +53,21 @@ const TimePoint = 0.01
 const data_path = "D:\\Desktop\\DATA\\result"
 const grape_opt_data_path = "D:\\Desktop\\DATA\\GRAPE_opt\\7atoms,R=6,Δ=[-6.0, 6.0]"
 # ★ MPS 版输出到新目录，绝不覆盖精确解
-const mps_root = "D:\\Desktop\\DATA\\GRAPE_opt_MPS"
-const graph_tag = "7atoms,R=6,Δ=[-6.0, 6.0]"
 
-"""
-几何标签，写进输出路径的第一层目录。
 
-历史教训：`Getphase.jl` 里原本有一行 `points0[3] = [-6.4, 15.3]`，
-它在力导向布局收敛**之后**直接改写 3 号原子的坐标，其他 6 个原子毫不知情。
-实测后果：R=8.45 时 3 号离 1 号只有 3.05（其余键中位距离 17.4），
-单独一根 (1,3) 键吃掉 **99.1%** 的相互作用权重，系统退化成
-「强束缚二聚体 + 5 个旁观原子」。2026-10-13 决定删掉这行。
+"""输出根目录。每个图一个文件夹，里面 `data/` 放数据、`plots/` 放图。"""
+const RESULT_ROOT = "D:\\Desktop\\DATA\\MPSresult"
 
-旧数据（2026-10-10 那批 380 点 + `GRAPE_opt` 里 375 个精确解）全部产自带
-覆盖的版本，所以路径必须把几何也标出来，否则新旧数据会像当初 full/fine
-那样互相覆盖：
-
-    GRAPE_opt_MPS\\spring+3fixed\\dt=2e-3\\...   ← 旧数据（3 号被硬塞）
-    GRAPE_opt_MPS\\spring\\dt=2e-3\\...          ← 新数据（纯力导向）
-"""
-const GEOM_LABEL = "spring"
-
-"""
-    dt_tag(dt) -> String
-
-把时间步长变成目录名的一部分：`2e-3 -> "dt=2e-3"`，`1.0 -> "dt=1"`，
-`dt <= 0 -> "opt"`（GRAPE 优化脉冲那条路）。
-
-**为什么要把 dt 编进路径**：full(dt=2e-3) 和 fine(dt=1e-3) 算的是同一个
-(R, Δf) 网格、文件名也完全一样（`{R}_{f}Ω0.csv`）。如果放同一个目录，
-先跑的会被后跑的直接覆盖，或者被"文件已存在就跳过"逻辑挡掉而变成空操作
-——而且数据里没有任何地方记录它是哪个 dt 算出来的。按 dt 分目录之后，
-两者永不相撞，看路径就知道数据的来路。
-"""
-function dt_tag(dt::Real)
-    dt <= 0 && return "opt"
-    s = replace(@sprintf("%.1e", float(dt)), r"\.0e" => "e")
-    return "dt=" * replace(s, "e-0" => "e-", "e+0" => "e+")
-end
-
-"""
-    mps_dir(dt = 2e-3; geom = GEOM_LABEL) -> String
-
-某个 (几何, dt) 对应的输出目录，不存在就建。目录形如
-`DATA\\GRAPE_opt_MPS\\spring\\dt=2e-3\\7atoms,R=6,Δ=[-6.0, 6.0]\\`。
-
-几何放最外层、dt 放第二层 —— 两者都会改变数值，任何一维都不能省，
-否则不同设置的结果会互相覆盖（见 `GEOM_LABEL` 与 `dt_tag` 的注释）。
-"""
-function mps_dir(dt::Real = 2e-3; geom::String = GEOM_LABEL)
-    p = joinpath(mps_root, geom, dt_tag(dt), graph_tag)
+function _ensure(p::String, what::String)
     isdir(p) || mkpath(p)
     return p
 end
+
+"某个图的数据目录（不存在就建）。"
+data_dir(label::String = GRAPH)  = _ensure(joinpath(RESULT_ROOT, label, "data"),  "data")
+
+"某个图的图片目录（不存在就建）。"
+plots_dir(label::String = GRAPH) = _ensure(joinpath(RESULT_ROOT, label, "plots"), "plots")
 
 # 2e-3 是 full 模式的默认 dt，也是现有那批数据所属的 dt
 const DEFAULT_DT = 2e-3
@@ -163,12 +125,16 @@ end
 #             近邻阻塞强度（旧的 Spring(C=R) 会饱和，最多脱钩 16.6 倍）。
 # =============================================================================
 const GEOM_MODE = :legacy
-const BASE_GRAPH = "7atoms"
+"""
+当前使用的图（`graphs/` 下的名字）。**全库唯一一处定义**——
+`data_dir()` / `plots_dir()` 的默认值都取自它。换图只改这一行。
+"""
+const GRAPH = "7atoms"
 
 const _BASE_CACHE = Ref{Union{Nothing,SiteLayout}}(nothing)
 "基准形状（只在 :scaled 模式下用到）。"
 function base_layout()
-    _BASE_CACHE[] === nothing && (_BASE_CACHE[] = load_graph(BASE_GRAPH))
+    _BASE_CACHE[] === nothing && (_BASE_CACHE[] = load_graph(GRAPH))
     return _BASE_CACHE[]
 end
 
@@ -393,8 +359,26 @@ function evolve_mps(l::SiteLayout, Δf;
     return EvolutionResult(l.N, l.R, Float64(Δf), dt_fine, times, vecs, obs, ψ)
 end
 
-"结果文件名主干。写方与「查重跳过」两处共用，免得格式串各写一遍。"
-result_stem(R, Δf) = "$(R)_$(Δf / Ω0)Ω0"
+"""
+    dt_tag(dt) -> String
+
+把时间步长变成目录名/后缀的一部分：`2e-3 -> "dt=2e-3"`、`1e-2 -> "dt=1e-2"`。
+"""
+function dt_tag(dt::Real)
+    s = replace(@sprintf("%.1e", float(dt)), r"\.0e" => "e")
+    return "dt=" * replace(s, "e-0" => "e-", "e+0" => "e+")
+end
+
+"dt 的文件名后缀。默认 dt 时为空 —— 文件名叫起来干净，临时换 dt 也不会静默覆盖。"
+dt_suffix(dt::Real) = dt == DEFAULT_DT ? "" : "_" * replace(dt_tag(dt), "dt=" => "dt")
+
+"""
+    result_stem(R, Δf; dt = DEFAULT_DT)
+
+输出文件名主干。dt **不进路径**（全库只有一个默认值 2e-3），但非默认 dt
+会加后缀 —— 否则"换个 dt 跑一遍"就会静默吃掉正式数据。
+"""
+result_stem(R, Δf; dt::Real = DEFAULT_DT) = "$(R)_$(Δf / Ω0)Ω0" * dt_suffix(dt)
 
 """
     save_evolution(res; outdir, tag) -> (full_path, obs_path)
@@ -405,7 +389,7 @@ result_stem(R, Δf) = "$(R)_$(Δf / Ω0)Ω0"
 function save_evolution(res::EvolutionResult; outdir::String,
                         tag::Union{Nothing,String} = nothing)
     isdir(outdir) || mkpath(outdir)
-    stem = tag === nothing ? result_stem(res.R, res.Δf) : tag
+    stem = tag === nothing ? result_stem(res.R, res.Δf; dt = res.dt) : tag
     pfull = res.vecs === nothing ? nothing :
             write_full_csv(joinpath(outdir, "$(stem).csv"), res.times, res.vecs, res.N)
     pobs = write_obs_csv(joinpath(outdir, "$(stem)_obs.csv"), res.times, res.obs, res.N)
@@ -417,7 +401,7 @@ end
 
 `evolve_mps` + `save_evolution` 的组合，给「算了就存」的调用方式用。
 
-**`outdir` 默认由 `dt_fine` 推导**（= `mps_dir(dt_fine)`）。
+**`outdir` 默认是 `data_dir()`**，即 `DATA/MPSresult/<图>/data/`。
 这两者本来是同一个概念——「这批数据是什么 dt 算的」——所以不再让它们
 各自默认、靠调用方记得手工对齐。改成推导之后，它们**在结构上无法不一致**。
 
@@ -429,7 +413,7 @@ function Solve_equation_mps(l::SiteLayout, Δf;
                             tag::Union{Nothing,String} = nothing,
                             kwargs...)
     res = evolve_mps(l, Δf; dt_fine = dt_fine, kwargs...)
-    od = outdir === nothing ? mps_dir(dt_fine) : outdir
+    od = outdir === nothing ? data_dir() : outdir
     save_evolution(res; outdir = od, tag = tag)
     return res.ψ
 end
@@ -487,10 +471,10 @@ end
 用 GRAPE 优化脉冲做 MPS/TDVP 演化，对应 Getphase.jl 的 `Solve_equation_opt(R)`。
 
 输出文件名固定为 `My_result_deltaabs_mps.csv`（全分布）与 `..._obs.csv`（观测量），
-目录和扫描路线一样由 `dt_fine` 推导（`mps_dir(dt_fine)`）——所以换了 dt 就换目录，
+输出目录同扫描路线（`data_dir()`）；dt 不进路径，但换 dt 会在文件名加后缀，
 不会互相覆盖。**不会**碰 `D:\\Desktop\\DATA\\GRAPE_opt\\` 下的任何东西。
 """
-const OPT_PULSE_FULL = joinpath(mps_root, "grape_pulse_full.csv")
+const OPT_PULSE_FULL = joinpath(RESULT_ROOT, "grape_pulse_full.csv")
 
 function Solve_equation_opt_mps(R::Float64 = 6.0;
                                 pulse_file::Union{Nothing,String} = nothing,
@@ -574,7 +558,7 @@ function getphase_mps(; Nstep::Int = 20, dt_fine::Float64 = 1e-3,
                       tasks::Union{Nothing,Vector{Tuple{Float64,Float64}}} = nothing,
                       skip_existing::Bool = true)
     ts = tasks === nothing ? scan_tasks(Nstep) : tasks
-    outdir = mps_dir(dt_fine)
+    outdir = data_dir()
     println("Total tasks: $(length(ts)), using $(Threads.nthreads()) threads")
     println("  输出目录: $(outdir)")
     t_start = time()
@@ -596,12 +580,12 @@ end
 #  1. 源目录：原代码读 ".../phase2/..."，而 phase2 子目录并不存在 → SystemError
 #  2. 输出文件名带上 dt（total2_dt2e-3.csv），免得不同 dt 的聚合结果互相覆盖
 function total_csv_mps(; Nstep::Int = 20, dt::Real = DEFAULT_DT,
-                       geom::String = GEOM_LABEL,
+                       geom::String = GRAPH,
                        outfile::Union{Nothing,String} = nothing)
     outfile = outfile === nothing ?
-              joinpath(data_path, geom, "total2_$(dt_tag(dt)).csv") : outfile
+              joinpath(data_dir(geom), "total2$(dt_suffix(dt)).csv") : outfile
     isdir(dirname(outfile)) || mkpath(dirname(outfile))
-    src = mps_dir(dt; geom = geom)
+    src = data_dir(geom)
     df = DataFrame()
     nmiss = 0
     for (R, Δf) in scan_tasks(Nstep)
@@ -624,12 +608,12 @@ end
 
 # 可扩展的相图：只存末态观测量，列数与 N 成正比（而不是 2^N）
 function total_obs_csv(; Nstep::Int = 20, dt::Real = DEFAULT_DT,
-                       geom::String = GEOM_LABEL,
+                       geom::String = GRAPH,
                        outfile::Union{Nothing,String} = nothing)
     outfile = outfile === nothing ?
-              joinpath(data_path, geom, "total_obs_$(dt_tag(dt)).csv") : outfile
+              joinpath(data_dir(geom), "total_obs$(dt_suffix(dt)).csv") : outfile
     isdir(dirname(outfile)) || mkpath(dirname(outfile))
-    src = mps_dir(dt; geom = geom)
+    src = data_dir(geom)
     df = DataFrame()
     nmiss = 0
     for (R, Δf) in scan_tasks(Nstep)

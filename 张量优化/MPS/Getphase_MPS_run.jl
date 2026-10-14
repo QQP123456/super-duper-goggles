@@ -24,7 +24,8 @@ const MODE   = "smoke"   # full | fine | smoke | agg | opt | help
                          #   full   全量 380 点，dt=2e-3     （约 4 小时）
                          #   fine   全量 380 点，dt=1e-3     （更准，约 1.7 倍慢）
                          #   agg    不计算，只把已有 CSV 聚合成 total2.csv / total_obs.csv
-                         #   opt    GRAPE 优化脉冲单点（对应 Getphase.jl 的 Solve_equation_opt）
+                         #   opt    用 GRAPE 脉冲演化 R=6 单点
+                         #   grape  重跑 GRAPE 并导出含虚部的脉冲
                          #   help   打印用法
 const NPROCS = 20        # 多进程 worker 数；0 = 不用多进程（就用当前进程的线程）
                          # 上限由内存定，不是由核数：实测每个 worker 常驻约 1 GB
@@ -36,9 +37,17 @@ const NPROCS = 20        # 多进程 worker 数；0 = 不用多进程（就用�
 const DT_FINE = nothing  # nothing = 按 MODE 的默认；也可以写 1e-3 / 2e-3 硬指定
 const OPT_R   = 6.0      # opt 模式的 R
 const OPT_DT  = nothing  # opt 模式的 dt；nothing = 用 DEFAULT_DT（与扫描同一个默认值）
+
+# GRAPE 的目标态，**位串**（不是整数索引——索引依赖比特顺序约定，位串肉眼可验）。
+# 不一定是 MaxCut 解：想优化到别的态，直接改这里。
+const TARGET_STATES = ["grgrgrg", "rgrgrgr"]
+const GRAPE_ITERS   = 20   # GRAPE 迭代次数；20 次跑不到收敛（J_T≈0.52），加大更准
+
+# 注：图名（GRAPE 用的也是同一张）定在 Getphase_MPS.jl 顶部的 `const GRAPH`,
+# 因为 data_dir()/plots_dir() 的默认值取自它，必须只有一处。
 # ===========================================================================
 
-const MODES = ("full", "fine", "smoke", "agg", "opt", "help")
+const MODES = ("full", "fine", "smoke", "agg", "opt", "grape", "help")
 
 function print_help()
     println("""
@@ -51,7 +60,8 @@ function print_help()
         full               全量 380 点，dt=2e-3（约 4 小时）
         fine               全量，dt=1e-3（更准，约 1.7 倍慢）
         agg                不计算，只聚合已有 CSV
-        opt [dt] [R]       GRAPE 优化脉冲单点，默认 dt=DEFAULT_DT, R=6.0
+        opt [dt] [R]       用 GRAPE 脉冲演化单点，默认 dt=DEFAULT_DT, R=6.0
+        grape [迭代数]     重跑 GRAPE 并完整导出（含 Ω 虚部），默认 20 次
         help               显示这段说明
 
     输出:
@@ -121,7 +131,7 @@ else
     # smoke 是纯管线测试：强制重算、写到临时目录、不聚合 ——
     # 否则"点已存在就跳过"会让它啥也不干（真跑起来只要 0.1 分钟）。
     do_skip = !issmoke                        # 别叫 skip：Base 里已有 skip 函数
-    outdir  = issmoke ? mktempdir() : mps_dir(dt)   # dt 编进路径，full/fine 不会相撞
+    outdir  = issmoke ? mktempdir() : data_dir()   # 非默认 dt 会在文件名加后缀，不会相撞
 
     println("mode=$(mode_str)  dt_fine=$(dt)  共 $(length(tasks)) 个点")
     issmoke && println("  （smoke 模式：强制重算到临时目录 $(outdir)，不碰真实数据）")

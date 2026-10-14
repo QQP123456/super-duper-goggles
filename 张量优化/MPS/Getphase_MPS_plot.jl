@@ -17,7 +17,7 @@
 using Plots
 using CSV, DataFrames, Statistics
 
-# 直接复用 Getphase_MPS.jl 的 data_path / dt_tag / GEOM_LABEL，
+# 直接复用 Getphase_MPS.jl 的 data_dir / plots_dir / dt_suffix，
 # 免得两处各写一份、改了这边忘了那边。
 include(joinpath(@__DIR__, "Getphase_MPS.jl"))
 
@@ -42,15 +42,14 @@ function heat(df, col; title, xlab = "X = C6/(R^6 Ω0)", ylab = "Y = Δf/Ω0")
 end
 
 function main(; dt::Real = DEFAULT_DT)
-    tg = dt_tag(dt)
-    res_dir = joinpath(data_path, GEOM_LABEL)
-    obs_file = joinpath(res_dir, "total_obs_$(tg).csv")
+    obs_file = joinpath(data_dir(), "total_obs$(dt_suffix(dt)).csv")
+    res_dir = plots_dir()
     if !isfile(obs_file)
         println("还没有 $(obs_file)")
-        println("先跑 Getphase_MPS_run.jl（或 agg 模式）生成 $(tg) 的聚合结果")
+        println("先跑 Getphase_MPS_run.jl（或 agg 模式）生成聚合结果")
         return
     end
-    println("画 $(tg) 的相图")
+    println("画 dt=$(dt) 的相图")
     df = CSV.read(obs_file, DataFrame)
 
     # 1. 总的里德堡激发数
@@ -72,7 +71,7 @@ function main(; dt::Real = DEFAULT_DT)
     savefig(p3, joinpath(res_dir, "phase_ni.png"))
 
     # 4. 选一个点画末态分布
-    full_file = joinpath(res_dir, "total2_$(tg).csv")
+    full_file = joinpath(data_dir(), "total2$(dt_suffix(dt)).csv")
     if isfile(full_file)
         d2 = CSV.read(full_file, DataFrame)
         # 取激发最充分的点（⟨Σn⟩ 最大）—— 比"分布最尖锐"更有信息量，

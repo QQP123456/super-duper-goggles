@@ -20,7 +20,7 @@ const TARGET_STATES = (43, 86)          # GRAPE 优化的目标：两个 Néel �
 
 function main(; dt::Real = 1e-3, R::Float64 = 6.0,
                 tag::String = "My_result_grape_full")
-    od = mps_dir(dt)
+    od = data_dir()
     f_full = joinpath(od, "$(tag).csv")
     f_obs  = joinpath(od, "$(tag)_obs.csv")
     if !isfile(f_full)

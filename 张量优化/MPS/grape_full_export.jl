@@ -30,6 +30,8 @@ using QuantumPropagators.Amplitudes: ShapedAmplitude
 using QuantumPropagators.Shapes: flattop
 using Interpolations, LinearAlgebra, Printf, CSV, DataFrames
 using NetworkLayout, Graphs
+
+include(joinpath(@__DIR__, "Geometry.jl"))   # bitstring_to_index
 import Zygote
 
 const τ = 3.0
@@ -93,7 +95,8 @@ function H_G(; ϵ_re, ϵ_im, ϵ_Δ, H0, HΩ_re, HΩ_im, HΔ, Ω_shape, Δ_shape)
     end
 end
 
-function main(; opt_step::Int = 20)
+function grape_full_export(; targets::Vector{String} = ["grgrgrg", "rgrgrgr"],
+                             opt_step::Int = 20)
     pts = Create_graph(; Num_atoms = Num_atoms, R = R)
     basis = create_basis(Num_atoms)
     Start_state = basis[1]
@@ -121,8 +124,10 @@ function main(; opt_step::Int = 20)
     H_guess = H_G(; ϵ_re = Ω0, ϵ_im = 0.0, ϵ_Δ = ϵ_Δ, H0 = H0,
                     HΩ_re = HΩ_re, HΩ_im = HΩ_im, HΔ = HΔ,
                     Ω_shape = Ω_shape, Δ_shape = Δ_shape)
+    # 位串 -> 1 起索引（与 Create_x 同一约定）
+    tgt = [bitstring_to_index(t) for t in targets]
     traj = [GRAPE.Trajectory(initial_state = Start_state, generator = H_guess,
-                             target_state = basis[k]) for k in target_state]
+                             target_state = basis[k]) for k in tgt]
 
     n = length(tlist)
     po = Dict(:Ω_re  => Dict(:upper_bounds => fill(2π*80, n), :lower_bounds => fill(0.0, n)),
@@ -162,4 +167,7 @@ function main(; opt_step::Int = 20)
     println("\n  已写出: $(OUT)")
 end
 
-main(opt_step = isempty(ARGS) ? 20 : parse(Int, ARGS[1]))
+# 直接跑本文件时给一个默认行为；由 run.jl include 时不执行。
+if abspath(PROGRAM_FILE) == @__FILE__
+    grape_full_export(opt_step = isempty(ARGS) ? 20 : parse(Int, ARGS[1]))
+end
