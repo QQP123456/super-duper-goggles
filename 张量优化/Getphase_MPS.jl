@@ -273,39 +273,50 @@ end
 const print_lock = ReentrantLock()
 
 """
-    Solve_equation_mps(R, Δf; dt_fine, maxdim, cutoff, save_full, outdir, t_end,
-                       pulse_ω, pulse_δ, tag, quiet)
+    EvolutionResult
 
-对一个 (R, Δf) 点做 MPS/TDVP 含时演化。
-
-- `dt_fine`：细步长（输出网格 TimePoint=0.01 内部再细分）
-- `split_terms`：true = 固定 H_int + 每步重造单点项（快）；false = 每步整体重造
-- `save_full`：是否写与精确解同格式的 2^N 列全分布 CSV
-- `pulse_ω` / `pulse_δ`：脉冲函数 `t -> 值`。默认是解析方波（对应 Getphase.jl 的
-  `Hamiltonian_fast`）；要跑 GRAPE 优化脉冲就传插值出来的那对（见 `Solve_equation_opt_mps`）。
-- `tag`：输出文件名的主干。给了就用它，否则用 `"\$(R)_\$(Δf/Ω0)Ω0"`。
-返回末态 MPS。
+一次含时演化的**结果值**。刻意不含任何路径或文件名——落盘是另一件事。
 """
-function Solve_equation_mps(R, Δf;
-                            dt_fine::Float64 = 1e-3,
-                            maxdim::Int = 2^Num_atoms,
-                            # cutoff 默认 0.0 = 不截断。这不是随意取的：
-                            # 实测（R=10.13, f=-0.789, dt=1e-3, t=0.6）
-                            #   cutoff=0.0   -> max|Δψ| = 5.71e-9   (30 s)
-                            #   cutoff=1e-14 -> max|Δψ| = 3.19e-6   (27 s)
-                            # 差 560 倍且不多花时间——N=7 时 MPS 本来就能精确表示
-                            # （maxdim=128 >> 实际需要的 8），任何截断都只是白丢精度。
-                            # ★ 要放到大 N 必须自己给正的 cutoff 和一个 maxdim 上限，
-                            #   否则键维会一路涨到 2^(N/2) 把内存吃光。
-                            cutoff::Float64 = 0.0,
-                            save_full::Bool = true,
-                            split_terms::Bool = false,
-                            outdir::String = mps_dir(DEFAULT_DT),
-                            t_end::Float64 = Float64(τ),
-                            pulse_ω = t -> Ωt(t),
-                            pulse_δ = t -> Δt(t, Δf),
-                            tag::Union{Nothing,String} = nothing,
-                            quiet::Bool = false)
+struct EvolutionResult
+    R     :: Float64
+    Δf    :: Float64
+    dt    :: Float64
+    times :: Vector{Float64}
+    vecs  :: Union{Nothing,Vector{Vector{ComplexF64}}}   # save_full=false 时为 nothing
+    obs   :: Vector{Vector{Float64}}
+    ψ     :: MPS
+end
+
+"""
+    evolve_mps(R, Δf; kwargs...) -> EvolutionResult
+
+**只做演化**：不写盘、不建目录、不打印（除非 `quiet=false`）。
+返回的 `vecs` / `obs` 可以直接拿来断言、拟合或画图——
+验证脚本因此不必再 `mktempdir` 写盘再读回来。
+
+- `dt_fine`：细步长（输出网格 `TimePoint = 0.01` 内部再细分），默认 `DEFAULT_DT`
+- `split_terms`：**纯实现选择**，两条分支数值逐位相同（实测），不要当物理参数用
+- `save_full`：是否收集完整态向量。大 N 时关掉，只留观测量
+- `pulse_ω` / `pulse_δ`：脉冲函数 `t -> 值`，默认是解析方波
+"""
+function evolve_mps(R, Δf;
+                    dt_fine::Float64 = DEFAULT_DT,
+                    maxdim::Int = 2^Num_atoms,
+                    # cutoff 默认 0.0 = 不截断。这不是随意取的：
+                    # 实测（R=10.13, f=-0.789, dt=1e-3, t=0.6）
+                    #   cutoff=0.0   -> max|Δψ| = 5.71e-9   (30 s)
+                    #   cutoff=1e-14 -> max|Δψ| = 3.19e-6   (27 s)
+                    # 差 560 倍且不多花时间——N=7 时 MPS 本来就能精确表示
+                    # （maxdim=128 >> 实际需要的 8），任何截断都只是白丢精度。
+                    # ★ 要放到大 N 必须自己给正的 cutoff 和一个 maxdim 上限，
+                    #   否则键维会一路涨到 2^(N/2) 把内存吃光。
+                    cutoff::Float64 = 0.0,
+                    save_full::Bool = true,
+                    split_terms::Bool = false,
+                    t_end::Float64 = Float64(τ),
+                    pulse_ω = t -> Ωt(t),
+                    pulse_δ = t -> Δt(t, Δf),
+                    quiet::Bool = false)
     t0 = time()
     s = siteinds_mps()
     d = interaction_distances(R)
@@ -317,11 +328,9 @@ function Solve_equation_mps(R, Δf;
     dt_out = Float64(TimePoint)
     K = max(1, round(Int, dt_out / dt_fine))
 
-    vecs = Vector{Vector{ComplexF64}}()
+    vecs = save_full ? Vector{Vector{ComplexF64}}() : nothing
     obs = Vector{Vector{Float64}}()
-    if save_full
-        push!(vecs, mps_to_vector(ψ, s))
-    end
+    save_full && push!(vecs, mps_to_vector(ψ, s))
     push!(obs, observables(ψ, s))
 
     t = 0.0
@@ -340,26 +349,59 @@ function Solve_equation_mps(R, Δf;
             t += dt_fine
         end
         t = isave * dt_out
-        if save_full
-            push!(vecs, mps_to_vector(ψ, s))
-        end
+        save_full && push!(vecs, mps_to_vector(ψ, s))
         push!(obs, observables(ψ, s))
     end
 
-    stem = tag === nothing ? "$(R)_$(Δf / Ω0)Ω0" : tag
-    if save_full
-        write_full_csv(joinpath(outdir, "$(stem).csv"), times, vecs)
-    end
-    write_obs_csv(joinpath(outdir, "$(stem)_obs.csv"), times, obs)
-
     if !quiet
         lock(print_lock) do
-            println(@sprintf("[Thread %d] Done: R=%.6f %s  |‖ψ‖-1|=%.2e  maxdim=%d  (%.1fs)",
-                             Threads.threadid(), R, stem, abs(norm(ψ) - 1), maxlinkdim(ψ),
-                             time() - t0))
+            println(@sprintf("[Thread %d] Done: R=%.6f Δf=%.4fΩ0  |‖ψ‖-1|=%.2e  maxdim=%d  (%.1fs)",
+                             Threads.threadid(), R, Δf / Ω0, abs(norm(ψ) - 1),
+                             maxlinkdim(ψ), time() - t0))
         end
     end
-    return ψ
+    return EvolutionResult(Float64(R), Float64(Δf), dt_fine, times, vecs, obs, ψ)
+end
+
+"结果文件名主干。写方与「查重跳过」两处共用，免得格式串各写一遍。"
+result_stem(R, Δf) = "$(R)_$(Δf / Ω0)Ω0"
+
+"""
+    save_evolution(res; outdir, tag) -> (full_path, obs_path)
+
+把 `evolve_mps` 的结果落盘（目录不存在会建）。
+`tag` 给了就用它当文件名主干，否则用 `result_stem(res.R, res.Δf)`。
+"""
+function save_evolution(res::EvolutionResult; outdir::String,
+                        tag::Union{Nothing,String} = nothing)
+    isdir(outdir) || mkpath(outdir)
+    stem = tag === nothing ? result_stem(res.R, res.Δf) : tag
+    pfull = res.vecs === nothing ? nothing :
+            write_full_csv(joinpath(outdir, "$(stem).csv"), res.times, res.vecs)
+    pobs = write_obs_csv(joinpath(outdir, "$(stem)_obs.csv"), res.times, res.obs)
+    return (pfull, pobs)
+end
+
+"""
+    Solve_equation_mps(R, Δf; outdir, tag, kwargs...) -> MPS
+
+`evolve_mps` + `save_evolution` 的组合，给「算了就存」的调用方式用。
+
+**`outdir` 默认由 `dt_fine` 推导**（= `mps_dir(dt_fine)`）。
+这两者本来是同一个概念——「这批数据是什么 dt 算的」——所以不再让它们
+各自默认、靠调用方记得手工对齐。改成推导之后，它们**在结构上无法不一致**。
+
+真要把结果写到别处，显式传 `outdir` 即可。
+"""
+function Solve_equation_mps(R, Δf;
+                            dt_fine::Float64 = DEFAULT_DT,
+                            outdir::Union{Nothing,String} = nothing,
+                            tag::Union{Nothing,String} = nothing,
+                            kwargs...)
+    res = evolve_mps(R, Δf; dt_fine = dt_fine, kwargs...)
+    od = outdir === nothing ? mps_dir(dt_fine) : outdir
+    save_evolution(res; outdir = od, tag = tag)
+    return res.ψ
 end
 
 # =============================================================================
@@ -394,9 +436,9 @@ end
 
 用 GRAPE 优化脉冲做 MPS/TDVP 演化，对应 Getphase.jl 的 `Solve_equation_opt(R)`。
 
-输出写到 `DATA\\GRAPE_opt_MPS\\opt\\` 下的 `My_result_deltaabs_mps.csv`（全分布）
-与 `..._obs.csv`（观测量）。**不会**碰 `D:\\Desktop\\DATA\\GRAPE_opt\\` 下的任何东西，
-也不会和扫描路线的输出混在一起。
+输出文件名固定为 `My_result_deltaabs_mps.csv`（全分布）与 `..._obs.csv`（观测量），
+目录和扫描路线一样由 `dt_fine` 推导（`mps_dir(dt_fine)`）——所以换了 dt 就换目录，
+不会互相覆盖。**不会**碰 `D:\\Desktop\\DATA\\GRAPE_opt\\` 下的任何东西。
 """
 function Solve_equation_opt_mps(R::Float64 = 6.0; kwargs...)
     p = get_opt_pulse()
@@ -405,7 +447,6 @@ function Solve_equation_opt_mps(R::Float64 = 6.0; kwargs...)
                               pulse_ω = t -> real(p.Ω(t)),
                               pulse_δ = t -> p.Δ(t),
                               tag = "My_result_deltaabs_mps",
-                              outdir = mps_dir(0.0),   # dt_tag(0) == "opt"
                               kwargs...)
 end
 
@@ -466,8 +507,7 @@ function getphase_mps(; Nstep::Int = 20, dt_fine::Float64 = 1e-3,
     t_start = time()
     Threads.@threads for k in eachindex(ts)
         R, Δf = ts[k]
-        f = Δf / Ω0
-        if skip_existing && isfile(joinpath(outdir, "$(R)_$(f)Ω0.csv"))
+        if skip_existing && isfile(joinpath(outdir, "$(result_stem(R, Δf)).csv"))
             continue
         end
         Solve_equation_mps(R, Δf; dt_fine = dt_fine, save_full = save_full,
@@ -491,7 +531,7 @@ function total_csv_mps(; Nstep::Int = 20, dt::Real = DEFAULT_DT,
     nmiss = 0
     for (R, Δf) in scan_tasks(Nstep)
         f = Δf / Ω0
-        path = joinpath(src, "$(R)_$(f)Ω0.csv")
+        path = joinpath(src, "$(result_stem(R, Δf)).csv")
         if !isfile(path)
             nmiss += 1
             continue
@@ -519,7 +559,7 @@ function total_obs_csv(; Nstep::Int = 20, dt::Real = DEFAULT_DT,
     nmiss = 0
     for (R, Δf) in scan_tasks(Nstep)
         f = Δf / Ω0
-        path = joinpath(src, "$(R)_$(f)Ω0_obs.csv")
+        path = joinpath(src, "$(result_stem(R, Δf))_obs.csv")
         if !isfile(path)
             nmiss += 1
             continue

@@ -33,7 +33,6 @@ include("Getphase_MPS.jl")
 
 const R_TEST = 10.131578947368421
 const F_TEST = -0.7894736842105265
-const REF_CSV = joinpath(grape_opt_data_path, "$(R_TEST)_$(F_TEST)Ω0.csv")
 
 pass(ok, msg) = println((ok ? "  ✓ " : "  ✗ ") * msg)
 rule(t) = println("\n" * "="^72 * "\n" * t * "\n" * "="^72)
@@ -138,29 +137,27 @@ end
 """
 跑一个 (R, Δf) 点并与参考 CSV 逐时刻逐分量比对，返回 max|Δψ|。
 """
-function compare_point(R, Δf; dt_fine = 1e-3, t_end = Float64(τ),
-                       verbose = false, split_terms = true)
-    outdir = mktempdir()
-    f = Δf / Ω0
+function compare_point(R, Δf; dt_fine = DEFAULT_DT, t_end = Float64(τ),
+                       split_terms = false)      # 默认跟生产一致，别再验非默认分支
     @printf("  dt_fine = %.2e, 演化到 t = %.2f ...\n", dt_fine, t_end)
     t0 = time()
-    Solve_equation_mps(R, Δf; dt_fine = dt_fine, t_end = t_end,
-                       outdir = outdir, quiet = true, split_terms = split_terms)
+    # 直接拿返回值比对 —— 不写盘、不建临时目录
+    res = evolve_mps(R, Δf; dt_fine = dt_fine, t_end = t_end,
+                     split_terms = split_terms, quiet = true)
     elapsed = time() - t0
 
-    df = CSV.read(joinpath(outdir, "$(R)_$(f)Ω0.csv"), DataFrame, header = 1)
-    ref = CSV.read(joinpath(grape_opt_data_path, "$(R)_$(f)Ω0.csv"), DataFrame, header = 1)
-    nrows = nrow(df)
+    ref = CSV.read(joinpath(grape_opt_data_path, "$(result_stem(R, Δf)).csv"),
+                   DataFrame, header = 1)
+    nrows = min(length(res.vecs), nrow(ref))
 
     maxerr = 0.0
     maxerr_at = 0.0
     for r in 1:nrows
-        v = parse.(ComplexF64, Vector(df[r, 2:end]))
         w = parse.(ComplexF64, Vector(ref[r, 2:end]))
-        e = maximum(abs, v - w)
+        e = maximum(abs, res.vecs[r] - w)
         if e > maxerr
             maxerr = e
-            maxerr_at = df.timestamp[r]
+            maxerr_at = res.times[r]
         end
     end
     @printf("  比较 %d 个时刻：max|Δψ| = %.4e  （t = %.2f）  [%.1fs]\n",
@@ -208,22 +205,22 @@ if length(ARGS) >= 1 && ARGS[1] == "7"
                     saveat = 0.01, reltol = 1e-12, abstol = 1e-12)
         @printf("  稠密参考完成 (%.1fs)\n", time() - t0)
 
-        outdir = mktempdir()
         dt = length(ARGS) >= 2 ? parse(Float64, ARGS[2]) : 1e-3
         @printf("  跑 MPS 版 (dt_fine = %.1e) ...\n", dt)
         t0 = time()
-        Solve_equation_opt_mps(R; dt_fine = dt, outdir = outdir, quiet = true)
+        # 同一个 GRAPE 脉冲，但只演化、不落盘 —— 直接拿返回值比
+        res = evolve_mps(R, 0.0; dt_fine = dt, quiet = true,
+                         pulse_ω = t -> real(pd.Ω(t)),
+                         pulse_δ = t -> pd.Δ(t))
         @printf("  MPS 版完成 (%.1fs)\n", time() - t0)
 
-        df = CSV.read(joinpath(outdir, "My_result_deltaabs_mps.csv"),
-                      DataFrame, header = 1)
+        nr = min(length(res.vecs), length(sol.u))
         maxerr = 0.0; tat = 0.0
-        for r in 1:min(nrow(df), length(sol.u))
-            e = maximum(abs, parse.(ComplexF64, Vector(df[r, 2:end])) - sol.u[r])
-            if e > maxerr; maxerr = e; tat = df.timestamp[r]; end
+        for r in 1:nr
+            e = maximum(abs, res.vecs[r] - sol.u[r])
+            if e > maxerr; maxerr = e; tat = res.times[r]; end
         end
-        @printf("  比较 %d 个时刻：max|Δψ| = %.4e  (t = %.2f)\n",
-                min(nrow(df), length(sol.u)), maxerr, tat)
+        @printf("  比较 %d 个时刻：max|Δψ| = %.4e  (t = %.2f)\n", nr, maxerr, tat)
         # 门槛取 1e-3：这是"实现正确"的判据（出 bug 会是 O(1)），
         # 不是精度指标。dt=1e-3 时实测约 9e-5，与扫描路径同 dt 下的
         # 误差量级一致，属 TDVP 时间离散化；要更准把 dt_fine 调小。

@@ -124,8 +124,7 @@ else
         # 在 worker 上定义包装：返回值故意设成 nothing，
         # 免得把整个 MPS 从 worker 序列化回主进程。
         @everywhere function _solve_one(R, Δf, dt, do_skip, outdir)
-            f = Δf / Ω0
-            do_skip && isfile(joinpath(outdir, "$(R)_$(f)Ω0.csv")) && return nothing
+            do_skip && isfile(joinpath(outdir, "$(result_stem(R, Δf)).csv")) && return nothing
             Solve_equation_mps(R, Δf; dt_fine = dt, quiet = false, outdir = outdir)
             return nothing
         end
