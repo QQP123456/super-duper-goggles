@@ -35,7 +35,7 @@ const NPROCS = 20        # 多进程 worker 数；0 = 不用多进程（就用�
                          # 进程各有独立堆，所以"线程加到 20 没收益"不能套到进程上。
 const DT_FINE = nothing  # nothing = 按 MODE 的默认；也可以写 1e-3 / 2e-3 硬指定
 const OPT_R   = 6.0      # opt 模式的 R
-const OPT_DT  = 1e-3     # opt 模式的 dt
+const OPT_DT  = nothing  # opt 模式的 dt；nothing = 用 DEFAULT_DT（与扫描同一个默认值）
 # ===========================================================================
 
 const MODES = ("full", "fine", "smoke", "agg", "opt", "help")
@@ -51,7 +51,7 @@ function print_help()
         full               全量 380 点，dt=2e-3（约 4 小时）
         fine               全量，dt=1e-3（更准，约 1.7 倍慢）
         agg                不计算，只聚合已有 CSV
-        opt [dt] [R]       GRAPE 优化脉冲单点，默认 dt=1e-3, R=6.0
+        opt [dt] [R]       GRAPE 优化脉冲单点，默认 dt=DEFAULT_DT, R=6.0
         help               显示这段说明
 
     输出:
@@ -109,8 +109,12 @@ if mode_str == "agg"
     total_obs_csv(dt = dt_agg)
 
 elseif mode_str == "opt"
-    println("GRAPE 优化脉冲路径：R=$(opt_r_cfg), dt_fine=$(opt_dt_cfg)")
-    Solve_equation_opt_mps(opt_r_cfg; dt_fine = opt_dt_cfg)
+    # dt 只有一个默认值来源：DEFAULT_DT。
+    # 实测 dt=1e-3 与 2e-3 的保真度差 0.03%（0.952830 vs 0.952566），
+    # 而耗时差 1.7 倍 —— 所以没理由单独给 opt 一条更细的默认值。
+    dt_opt = opt_dt_cfg === nothing ? DEFAULT_DT : Float64(opt_dt_cfg)
+    println("GRAPE 优化脉冲路径：R=$(opt_r_cfg), dt_fine=$(dt_opt)")
+    Solve_equation_opt_mps(opt_r_cfg; dt_fine = dt_opt)
 
 else
     # smoke / full / fine 三条都是"跑一批点"
