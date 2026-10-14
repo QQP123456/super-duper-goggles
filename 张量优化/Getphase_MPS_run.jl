@@ -26,7 +26,13 @@ const MODE   = "smoke"   # full | fine | smoke | agg | opt | help
                          #   agg    不计算，只把已有 CSV 聚合成 total2.csv / total_obs.csv
                          #   opt    GRAPE 优化脉冲单点（对应 Getphase.jl 的 Solve_equation_opt）
                          #   help   打印用法
-const NPROCS = 8         # 多进程 worker 数；0 = 不用多进程（就用当前进程的线程）
+const NPROCS = 20        # 多进程 worker 数；0 = 不用多进程（就用当前进程的线程）
+                         # 上限由内存定，不是由核数：实测每个 worker 常驻约 1 GB
+                         # （主要是 ITensors 那套包的加载成本）。本机 31.8 GB 总量、
+                         # 25 GB 可用 → 20 个 worker ≈ 20 GB，留约 5 GB 余量，可以。
+                         # 28 个就是 ~28 GB > 可用，会换页，反而更慢。
+                         # 注：worker 数是**进程**不是线程。线程共享堆、GC 会互相卡，
+                         # 进程各有独立堆，所以"线程加到 20 没收益"不能套到进程上。
 const DT_FINE = nothing  # nothing = 按 MODE 的默认；也可以写 1e-3 / 2e-3 硬指定
 const OPT_R   = 6.0      # opt 模式的 R
 const OPT_DT  = 1e-3     # opt 模式的 dt
