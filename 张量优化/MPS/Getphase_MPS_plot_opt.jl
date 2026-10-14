@@ -32,7 +32,8 @@ function main(; dt::Real = 1e-3, R::Float64 = 6.0,
     # ---- 末态布居 ----
     d = CSV.read(f_full, DataFrame, header = 1)
     probs = abs2.(parse.(ComplexF64, Vector(d[end, 2:end])))
-    labels = Create_x(Num_atoms)
+    nA = round(Int, log2(length(probs)))    # N 从数据推
+    labels = Create_x(nA)
 
     # ---- 观测量时间序列 ----
     o = CSV.read(f_obs, DataFrame)

@@ -39,7 +39,7 @@ const c6 = 5517711.009961534
 const Ω0 = 27pi / 7
 const tlist = collect(range(0, τ, step = 0.01))
 const Δ_value = [-6, 6] .* 2π
-const target_state = [43, 86]              # 两个 Néel 态 grgrgrg / rgrgrgr
+const target_state = [43, 86]    
 const OUT = "D:\\Desktop\\DATA\\GRAPE_opt_MPS\\grape_pulse_full.csv"
 
 # ---- 几何：与 Create_graph 逐字相同 ----
@@ -156,14 +156,6 @@ function main(; opt_step::Int = 20)
               Ω_shape = Ω_shape, Δ_shape = Δ_shape),
         tlist; method = Cheby, storage = true)[:, end])
     @printf("  GRAPE 自己传播          P(43)+P(86) = %.6f\n", p1[43] + p1[86])
-
-    # 对照：只用实部（= 旧 Pause_opt.csv 里的东西）
-    p2 = abs2.(propagate(Start_state,
-        H_G(; ϵ_re = Ωre, ϵ_im = zero(Ωim), ϵ_Δ = Δopt, H0 = H0,
-              HΩ_re = HΩ_re, HΩ_im = HΩ_im, HΔ = HΔ,
-              Ω_shape = Ω_shape, Δ_shape = Δ_shape),
-        tlist; method = Cheby, storage = true)[:, end])
-    @printf("  只用实部（旧导出格式）  P(43)+P(86) = %.6f\n", p2[43] + p2[86])
 
     isdir(dirname(OUT)) || mkpath(dirname(OUT))
     CSV.write(OUT, DataFrame(t = tlist, omega_re = Ωre, omega_im = Ωim, delta = Δopt))

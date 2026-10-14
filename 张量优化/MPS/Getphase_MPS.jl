@@ -23,6 +23,9 @@ using ITensors, ITensorMPS
 using CSV, DataFrames, LinearAlgebra, Printf, Interpolations
 using NetworkLayout, Graphs
 
+# 几何的唯一入口。siteinds / 距离表 / 坐标都从这里来。
+include(joinpath(@__DIR__, "Geometry.jl"))
+
 # ITensors 内部张量收缩与 BLAS 会自己开线程；外层还要用 Threads.@threads
 # 跑 380 个点，不限制就会过度订阅。
 BLAS.set_num_threads(1)
@@ -46,7 +49,6 @@ const tf3 = τ
 const Ω0 = 27pi / 7
 const c6 = 5517711.009961534
 const TimePoint = 0.01
-const Num_atoms = 7
 
 const data_path = "D:\\Desktop\\DATA\\result"
 const grape_opt_data_path = "D:\\Desktop\\DATA\\GRAPE_opt\\7atoms,R=6,Δ=[-6.0, 6.0]"
@@ -112,30 +114,7 @@ isdir(data_path) || mkpath(data_path)
 
 # ---- 以下三个函数与 Getphase.jl 逐字相同 ----
 
-function Create_graph(; Num_atoms, R)
-    g = SimpleGraph(Num_atoms)
-    edge_list = [(1,2),(2,3),(2,5),(4,5),(5,6),(3,6),(6,7)]
-    for (u, v) in edge_list
-        add_edge!(g, u, v)
-    end
-    layout = Spring(
-        C = R,
-        initialtemp = 2.0,
-        pin = Dict(5 => (0.0, 0.0)),
-        initialpos = Dict(
-            1 => (0.0, 10.0),
-            2 => (0.0, 5.0),
-            3 => (5.0, 5.0),
-            4 => (-5.0, 0.0),
-            5 => (0.0, 0.0),
-            6 => (5.0, 0.0),
-            7 => (10.0, 0.0),
-        ),
-    )
-    layout(g)
-    return layout(g)
-end
-points(R) = Create_graph(; Num_atoms, R = R)
+# 几何（Create_graph / points）已移入 Geometry.jl 的 layout_legacy。
 
 function Δt(t, Δf)
     Δi = 2pi * -6
@@ -172,20 +151,30 @@ function Create_x(n)
     return string1
 end
 
-# 相互作用距离表。
-# 2026-10-13 删掉了原先的 `pts[3] = [-6.4, 15.3]`：那行在力导向布局收敛**之后**
-# 直接改写 3 号坐标，其他原子完全不知情，导致 (1,3) 键独占 99% 相互作用权重
-# （详见 GEOM_LABEL 的注释）。现在 7 个原子平权，纯力导向布局。
-function interaction_distances(R)
-    pts = points(R)
-    d = Dict{Tuple{Int,Int},Float64}()
-    for i in 1:Num_atoms
-        for j in i+1:Num_atoms
-            d[(i, j)] = norm(pts[i] - pts[j])
-        end
-    end
-    return d
+# 距离表由 Geometry.pair_distances(l) 提供。
+
+# =============================================================================
+#  A2. 几何切换（两步走）
+#
+#  :legacy —— 结构拆分阶段。用 layout_legacy(R)，逐字复现改动前的行为，
+#             数值必须与旧版**逐位相同**（smoke 对账卡这一条）。
+#  :scaled —— 切到"R 就是物理边长"。基准形状取 graphs/7atoms，
+#             缩放使 d_mean = R 严格成立，于是 X = c6/(R⁶Ω0) 等于真实
+#             近邻阻塞强度（旧的 Spring(C=R) 会饱和，最多脱钩 16.6 倍）。
+# =============================================================================
+const GEOM_MODE = :legacy
+const BASE_GRAPH = "7atoms"
+
+const _BASE_CACHE = Ref{Union{Nothing,SiteLayout}}(nothing)
+"基准形状（只在 :scaled 模式下用到）。"
+function base_layout()
+    _BASE_CACHE[] === nothing && (_BASE_CACHE[] = load_graph(BASE_GRAPH))
+    return _BASE_CACHE[]
 end
+
+"给定扫描变量 R，返回该点要用的几何。"
+geometry_for(R::Real) = GEOM_MODE === :legacy ? layout_legacy(R) :
+                                                 layout_for_R(base_layout(), R)
 
 # =============================================================================
 #  B. 格点 / MPO / MPS -> 向量
@@ -196,13 +185,13 @@ end
 #   于是  n = |r><r| = "ProjDn"，σx/2 = "Sx"
 #   这样 MPS 稠密展开的 index 1 恰好是全 g，与 Create_x 的大端约定一致，
 #   **不需要任何比特翻转**。
-siteinds_mps() = siteinds("Qubit", Num_atoms)
+siteinds_mps(n::Int) = siteinds("Qubit", n)
 
 # 固定的 -i·H_int = -i·Σ_{i<j} (c6/d^6) n_i n_j
 function build_Hint(d, s)
     os = OpSum()
-    for i in 1:Num_atoms
-        for j in i+1:Num_atoms
+    for i in 1:length(s)
+        for j in i+1:length(s)
             os += (-1im * c6 / d[(i, j)]^6), "ProjDn", i, "ProjDn", j
         end
     end
@@ -214,7 +203,7 @@ end
 # 对 Qubit 格点会去调 has_fermion_string(::ITensor, ::Index) 而报 MethodError。
 function build_H1t(s, ω, δ)
     os = OpSum()
-    for i in 1:Num_atoms
+    for i in 1:length(s)
         os += (-1im * ω), "Sx", i
         os += (1im * δ),  "ProjDn", i      # -i·(-δ·n) = +i·δ·n
     end
@@ -241,13 +230,13 @@ GRAPE 自己的 Cheby 传播是 0.9621，差 1%（脉冲插值与传播子差异
 """
 function build_Ht_opt(d, s, Ω_re, Ω_im, Δ)
     os = OpSum()
-    for i in 1:Num_atoms
+    for i in 1:length(s)
         os += (-1im * Ω_re), "Sx", i        # −i·Ω_re·σx/2
         os += (1im * Ω_im),  "Sy", i        # −i·Ω_im·(−σy/2) = +i·Ω_im·σy/2
         os += (-1im * Δ),    "ProjDn", i    # −i·Δ·n（注意与解析路径反号）
     end
-    for i in 1:Num_atoms
-        for j in i+1:Num_atoms
+    for i in 1:length(s)
+        for j in i+1:length(s)
             os += (-1im * c6 / d[(i, j)]^6), "ProjDn", i, "ProjDn", j
         end
     end
@@ -257,12 +246,12 @@ end
 # 备选：整体重造 -i·H(t)（慢但绝不踩接口坑），split_terms=false 时用
 function build_Ht_full(d, s, ω, δ)
     os = OpSum()
-    for i in 1:Num_atoms
+    for i in 1:length(s)
         os += (-1im * ω), "Sx", i
         os += (1im * δ),  "ProjDn", i
     end
-    for i in 1:Num_atoms
-        for j in i+1:Num_atoms
+    for i in 1:length(s)
+        for j in i+1:length(s)
             os += (-1im * c6 / d[(i, j)]^6), "ProjDn", i, "ProjDn", j
         end
     end
@@ -295,7 +284,7 @@ end
 # 观测量：[n_1..n_N, S_1..S_{N-1}, N_total]
 function observables(ψ::MPS, s)
     n = real.(expect(ψ, "ProjDn"))
-    S = [entropy_at_bond(ψ, b) for b in 1:Num_atoms-1]
+    S = [entropy_at_bond(ψ, b) for b in 1:length(s)-1]
     return vcat(n, S, sum(n))
 end
 
@@ -311,6 +300,7 @@ const print_lock = ReentrantLock()
 一次含时演化的**结果值**。刻意不含任何路径或文件名——落盘是另一件事。
 """
 struct EvolutionResult
+    N     :: Int
     R     :: Float64
     Δf    :: Float64
     dt    :: Float64
@@ -332,9 +322,9 @@ end
 - `save_full`：是否收集完整态向量。大 N 时关掉，只留观测量
 - `pulse_ω` / `pulse_δ`：脉冲函数 `t -> 值`，默认是解析方波
 """
-function evolve_mps(R, Δf;
+function evolve_mps(l::SiteLayout, Δf;
                     dt_fine::Float64 = DEFAULT_DT,
-                    maxdim::Int = 2^Num_atoms,
+                    maxdim::Int = 2^l.N,
                     # cutoff 默认 0.0 = 不截断。这不是随意取的：
                     # 实测（R=10.13, f=-0.789, dt=1e-3, t=0.6）
                     #   cutoff=0.0   -> max|Δψ| = 5.71e-9   (30 s)
@@ -354,8 +344,8 @@ function evolve_mps(R, Δf;
                     pulse_ω_im = nothing,
                     quiet::Bool = false)
     t0 = time()
-    s = siteinds_mps()
-    d = interaction_distances(R)
+    s = siteinds_mps(l.N)
+    d = pair_distances(l)
     H_int_c = split_terms ? build_Hint(d, s) : nothing   # split 路径才需要预建
 
     ψ = MPS(s, "0")                       # 全 |g>，对应原代码 psi0[1] = 1
@@ -396,11 +386,11 @@ function evolve_mps(R, Δf;
     if !quiet
         lock(print_lock) do
             println(@sprintf("[Thread %d] Done: R=%.6f Δf=%.4fΩ0  |‖ψ‖-1|=%.2e  maxdim=%d  (%.1fs)",
-                             Threads.threadid(), R, Δf / Ω0, abs(norm(ψ) - 1),
+                             Threads.threadid(), l.R, Δf / Ω0, abs(norm(ψ) - 1),
                              maxlinkdim(ψ), time() - t0))
         end
     end
-    return EvolutionResult(Float64(R), Float64(Δf), dt_fine, times, vecs, obs, ψ)
+    return EvolutionResult(l.N, l.R, Float64(Δf), dt_fine, times, vecs, obs, ψ)
 end
 
 "结果文件名主干。写方与「查重跳过」两处共用，免得格式串各写一遍。"
@@ -417,8 +407,8 @@ function save_evolution(res::EvolutionResult; outdir::String,
     isdir(outdir) || mkpath(outdir)
     stem = tag === nothing ? result_stem(res.R, res.Δf) : tag
     pfull = res.vecs === nothing ? nothing :
-            write_full_csv(joinpath(outdir, "$(stem).csv"), res.times, res.vecs)
-    pobs = write_obs_csv(joinpath(outdir, "$(stem)_obs.csv"), res.times, res.obs)
+            write_full_csv(joinpath(outdir, "$(stem).csv"), res.times, res.vecs, res.N)
+    pobs = write_obs_csv(joinpath(outdir, "$(stem)_obs.csv"), res.times, res.obs, res.N)
     return (pfull, pobs)
 end
 
@@ -433,12 +423,12 @@ end
 
 真要把结果写到别处，显式传 `outdir` 即可。
 """
-function Solve_equation_mps(R, Δf;
+function Solve_equation_mps(l::SiteLayout, Δf;
                             dt_fine::Float64 = DEFAULT_DT,
                             outdir::Union{Nothing,String} = nothing,
                             tag::Union{Nothing,String} = nothing,
                             kwargs...)
-    res = evolve_mps(R, Δf; dt_fine = dt_fine, kwargs...)
+    res = evolve_mps(l, Δf; dt_fine = dt_fine, kwargs...)
     od = outdir === nothing ? mps_dir(dt_fine) : outdir
     save_evolution(res; outdir = od, tag = tag)
     return res.ψ
@@ -506,12 +496,13 @@ function Solve_equation_opt_mps(R::Float64 = 6.0;
                                 pulse_file::Union{Nothing,String} = nothing,
                                 kwargs...)
     f = pulse_file === nothing ? OPT_PULSE_FULL : pulse_file
+    l = geometry_for(R)
 
     # 首选：含虚部的完整脉冲 -> 走 GRAPE 约定（σy 项 + 失谐反号）
     if isfile(f)
         p = get_opt_pulse_full(f)
         if p.Ω_im !== nothing
-            return Solve_equation_mps(R, 0.0;
+            return Solve_equation_mps(l, 0.0;
                                       pulse_ω    = t -> p.Ω(t),
                                       pulse_δ    = t -> p.Δ(t),
                                       pulse_ω_im = t -> p.Ω_im(t),
@@ -524,7 +515,7 @@ function Solve_equation_opt_mps(R::Float64 = 6.0;
     # ★ 这条路复现不了 GRAPE 的 96%（实测只有 20%），因为导出时丢了虚部。
     @warn "没有找到含虚部的脉冲文件 $(f)，退回旧的 Pause_opt.csv（只有实部）——这份脉冲复现不了 GRAPE 的结果"
     p = get_opt_pulse()
-    return Solve_equation_mps(R, 0.0;
+    return Solve_equation_mps(l, 0.0;
                               pulse_ω = t -> real(p.Ω(t)),
                               pulse_δ = t -> p.Δ(t),
                               tag = "My_result_deltaabs_mps",
@@ -532,8 +523,8 @@ function Solve_equation_opt_mps(R::Float64 = 6.0;
 end
 
 # ---- 通道 1：与精确解逐字节同格式 (timestamp, value1..value128) ----
-function write_full_csv(path, times, vecs)
-    D = 2^Num_atoms
+function write_full_csv(path, times, vecs, n::Int)
+    D = 2^n
     df = DataFrame()
     df[!, "timestamp"] = Float64.(times)
     for i in 1:D
@@ -548,9 +539,9 @@ function write_full_csv(path, times, vecs)
 end
 
 # ---- 通道 2：可观测量 (timestamp, n_1..n_N, S_1..S_{N-1}, N_total) ----
-function write_obs_csv(path, times, obs)
-    names = vcat(["n_$(i)" for i in 1:Num_atoms],
-                 ["S_$(b)" for b in 1:Num_atoms-1],
+function write_obs_csv(path, times, obs, n::Int)
+    names = vcat(["n_$(i)" for i in 1:n],
+                 ["S_$(b)" for b in 1:n-1],
                  ["N_total"])
     df = DataFrame("timestamp" => Float64.(times))
     for (c, nm) in enumerate(names)
@@ -578,7 +569,8 @@ function scan_tasks(Nstep::Int = 20)
 end
 
 function getphase_mps(; Nstep::Int = 20, dt_fine::Float64 = 1e-3,
-                      save_full::Bool = true, maxdim::Int = 2^Num_atoms,
+                      save_full::Bool = true,
+                      maxdim::Union{Nothing,Int} = nothing,
                       tasks::Union{Nothing,Vector{Tuple{Float64,Float64}}} = nothing,
                       skip_existing::Bool = true)
     ts = tasks === nothing ? scan_tasks(Nstep) : tasks
@@ -591,8 +583,10 @@ function getphase_mps(; Nstep::Int = 20, dt_fine::Float64 = 1e-3,
         if skip_existing && isfile(joinpath(outdir, "$(result_stem(R, Δf)).csv"))
             continue
         end
-        Solve_equation_mps(R, Δf; dt_fine = dt_fine, save_full = save_full,
-                           maxdim = maxdim, outdir = outdir)
+        l = geometry_for(R)
+        md = maxdim === nothing ? 2^l.N : maxdim
+        Solve_equation_mps(l, Δf; dt_fine = dt_fine, save_full = save_full,
+                           maxdim = md, outdir = outdir)
     end
     println("All done! 总耗时 $(round((time() - t_start) / 60, digits = 1)) 分钟")
 end

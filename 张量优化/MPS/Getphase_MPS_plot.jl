@@ -17,7 +17,7 @@
 using Plots
 using CSV, DataFrames, Statistics
 
-# 直接复用 Getphase_MPS.jl 的 data_path / dt_tag / Num_atoms，
+# 直接复用 Getphase_MPS.jl 的 data_path / dt_tag / GEOM_LABEL，
 # 免得两处各写一份、改了这边忘了那边。
 include(joinpath(@__DIR__, "Getphase_MPS.jl"))
 
@@ -81,9 +81,12 @@ function main(; dt::Real = DEFAULT_DT)
         X0, Y0 = df.X[kobs], df.Y[kobs]
         k = argmin(abs.(d2.X .- X0) .+ abs.(d2.Y .- Y0))
         row = d2[k, :]
-        probs = [row["prob_$j"] for j in 1:2^Num_atoms]
+        # N 从数据本身推出来（total2.csv 里有 prob_1..prob_2^N 共 2^N 列）
+        D = count(c -> startswith(c, "prob_"), names(d2))
+        nA = round(Int, log2(D))
+        probs = [row["prob_$j"] for j in 1:D]
         keep = findall(>(0.01), probs)
-        labels = [replace(lpad(string(i - 1, base = 2), Num_atoms, '0'),
+        labels = [replace(lpad(string(i - 1, base = 2), nA, '0'),
                           '0' => 'g', '1' => 'r') for i in keep]
         p4 = bar(1:length(keep), probs[keep], legend = false, xrotation = 60,
                  xticks = (1:length(keep), labels),

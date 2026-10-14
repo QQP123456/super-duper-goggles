@@ -25,13 +25,15 @@ ITensors.disable_warn_order()
 
 # 把 Getphase.jl 关进独立模块，只为拿它的稠密 precompute_H_int 当基准，
 # 避免它的全局变量（Num_atoms、data_path 等）和我们冲突。
-module Ref
+module DenseRef
 include(joinpath(@__DIR__, "..", "稠密与GRAPE", "Getphase.jl"))
 end
 
 include(joinpath(@__DIR__, "Getphase_MPS.jl"))
 
 const R_TEST = 10.131578947368421
+# 测试点用的几何，N 从它来（不再有全局 L_TEST.N）
+const L_TEST = geometry_for(R_TEST)
 const F_TEST = -0.7894736842105265
 
 pass(ok, msg) = println((ok ? "  ✓ " : "  ✗ ") * msg)
@@ -40,10 +42,10 @@ rule(t) = println("\n" * "="^72 * "\n" * t * "\n" * "="^72)
 # -----------------------------------------------------------------------------
 rule("检查 1：初态与归一")
 let
-    s = siteinds_mps()
+    s = siteinds_mps(L_TEST.N)
     ψ = MPS(s, "0")
     v = mps_to_vector(ψ, s)
-    pass(length(v) == 2^Num_atoms, "长度 = 2^$Num_atoms = $(length(v))")
+    pass(length(v) == 2^L_TEST.N, "长度 = 2^$(L_TEST.N) = $(length(v))")
     pass(abs(v[1] - 1) < 1e-14, "v[1] ≈ 1  （实际 $(v[1])）")
     pass(maximum(abs, v[2:end]) < 1e-14, "其余分量 ≈ 0 （max = $(maximum(abs, v[2:end]))）")
     pass(abs(norm(v) - 1) < 1e-14, "归一 （‖v‖ = $(norm(v))）")
@@ -52,7 +54,7 @@ end
 # -----------------------------------------------------------------------------
 rule("检查 2：MPS -> 向量的索引约定")
 let
-    s = siteinds_mps()
+    s = siteinds_mps(L_TEST.N)
     ψ = random_mps(s; linkdims = 4)
     ψ = ψ / norm(ψ)
     v = mps_to_vector(ψ, s)
@@ -60,15 +62,15 @@ let
     # 对全部 128 个基矢，用 inner 独立算分量，和 mps_to_vector 比
     maxdiff = 0.0
     worst = ""
-    for idx in 0:2^Num_atoms-1
-        bits = [parse(Int, c) for c in lpad(string(idx, base = 2), Num_atoms, '0')]
+    for idx in 0:2^L_TEST.N-1
+        bits = [parse(Int, c) for c in lpad(string(idx, base = 2), L_TEST.N, '0')]
         # 原子 1 是最高位 -> 索引 = Σ bits[k] * 2^(N-k)
-        lin = 1 + sum(bits[k] * 2^(Num_atoms - k) for k in 1:Num_atoms)
+        lin = 1 + sum(bits[k] * 2^(L_TEST.N - k) for k in 1:L_TEST.N)
         φ = MPS(s, [b == 0 ? "0" : "1" for b in bits])
         d = abs(inner(φ, ψ) - v[lin])
         if d > maxdiff
             maxdiff = d
-            worst = Create_x(Num_atoms)[idx + 1]
+            worst = Create_x(L_TEST.N)[idx + 1]
         end
     end
     pass(maxdiff < 1e-12, "128 个基矢分量全部吻合（max 差 = $(maxdiff)，最差态 = $(worst)）")
@@ -83,13 +85,13 @@ function mpo_to_matrix(H::MPO, s)
     sp = prime.(s)
     T = ITensors.contract(H)
     return reshape(ITensors.array(T, reverse(sp)..., reverse(s)...),
-                   2^Num_atoms, 2^Num_atoms)
+                   2^L_TEST.N, 2^L_TEST.N)
 end
 
 let
-    s = siteinds_mps()
-    d = interaction_distances(R_TEST)
-    Hd = Ref.precompute_H_int(R_TEST)          # 精确基准（含原子 3 的硬编码覆盖）
+    s = siteinds_mps(L_TEST.N)
+    d = pair_distances(L_TEST)
+    Hd = DenseRef.precompute_H_int(R_TEST)          # 精确基准（含原子 3 的硬编码覆盖）
 
     # --- H_int ---
     Hm = mpo_to_matrix(build_Hint(d, s), s)
@@ -100,12 +102,12 @@ let
     I2 = [1.0 0; 0 1]
     σx_half = [0.0 0.5; 0.5 0.0]
     n_op = [0.0 0; 0 1.0]
-    Ad = zeros(ComplexF64, 2^Num_atoms, 2^Num_atoms)
-    Bd = zeros(ComplexF64, 2^Num_atoms, 2^Num_atoms)
-    for i in 1:Num_atoms
-        t1 = fill(I2, Num_atoms); t1[i] = σx_half
+    Ad = zeros(ComplexF64, 2^L_TEST.N, 2^L_TEST.N)
+    Bd = zeros(ComplexF64, 2^L_TEST.N, 2^L_TEST.N)
+    for i in 1:L_TEST.N
+        t1 = fill(I2, L_TEST.N); t1[i] = σx_half
         Ad .+= reduce(kron, t1)
-        t2 = fill(I2, Num_atoms); t2[i] = n_op
+        t2 = fill(I2, L_TEST.N); t2[i] = n_op
         Bd .+= reduce(kron, t2)
     end
 
@@ -186,22 +188,22 @@ if length(ARGS) >= 1 && ARGS[1] == "7"
     # 稠密参考在内存里现场算，**不写盘**，免得污染 D:\Desktop\DATA\GRAPE_opt\。
     rule("检查 7：GRAPE 优化脉冲路径（R=6）")
     let R = 6.0
-        pd = Ref.get_opt_pulse()                 # 与 Getphase.jl 用同一份脉冲
-        H_int = Ref.precompute_H_int(R)
-        H_buf = zeros(ComplexF64, 2^Ref.Num_atoms, 2^Ref.Num_atoms)
+        pd = DenseRef.get_opt_pulse()                 # 与 Getphase.jl 用同一份脉冲
+        H_int = DenseRef.precompute_H_int(R)
+        H_buf = zeros(ComplexF64, 2^DenseRef.Num_atoms, 2^DenseRef.Num_atoms)
         function Equation(dpsi, psi, p, t)
             ω = real(pd.Ω(t)); δ = pd.Δ(t)
             fill!(H_buf, 0.0)
-            for i in 1:Ref.Num_atoms
-                H_buf .+= ω .* Ref.Ω_bases[i] .+ δ .* Ref.Δ_bases[i]
+            for i in 1:DenseRef.Num_atoms
+                H_buf .+= ω .* DenseRef.Ω_bases[i] .+ δ .* DenseRef.Δ_bases[i]
             end
             H_buf .+= H_int
             dpsi .= -im .* (H_buf * psi)
         end
-        psi0 = zeros(ComplexF64, 2^Ref.Num_atoms); psi0[1] = 1
+        psi0 = zeros(ComplexF64, 2^DenseRef.Num_atoms); psi0[1] = 1
         println("  跑稠密参考（Tsit5, 301 个时刻）...")
         t0 = time()
-        sol = solve(ODEProblem(Equation, psi0, (0.0, Float64(Ref.τ))), Tsit5();
+        sol = solve(ODEProblem(Equation, psi0, (0.0, Float64(DenseRef.τ))), Tsit5();
                     saveat = 0.01, reltol = 1e-12, abstol = 1e-12)
         @printf("  稠密参考完成 (%.1fs)\n", time() - t0)
 

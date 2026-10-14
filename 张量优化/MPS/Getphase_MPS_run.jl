@@ -109,9 +109,6 @@ if mode_str == "agg"
     total_obs_csv(dt = dt_agg)
 
 elseif mode_str == "opt"
-    # dt 只有一个默认值来源：DEFAULT_DT。
-    # 实测 dt=1e-3 与 2e-3 的保真度差 0.03%（0.952830 vs 0.952566），
-    # 而耗时差 1.7 倍 —— 所以没理由单独给 opt 一条更细的默认值。
     dt_opt = opt_dt_cfg === nothing ? DEFAULT_DT : Float64(opt_dt_cfg)
     println("GRAPE 优化脉冲路径：R=$(opt_r_cfg), dt_fine=$(dt_opt)")
     Solve_equation_opt_mps(opt_r_cfg; dt_fine = dt_opt)
@@ -135,7 +132,8 @@ else
         # 免得把整个 MPS 从 worker 序列化回主进程。
         @everywhere function _solve_one(R, Δf, dt, do_skip, outdir)
             do_skip && isfile(joinpath(outdir, "$(result_stem(R, Δf)).csv")) && return nothing
-            Solve_equation_mps(R, Δf; dt_fine = dt, quiet = false, outdir = outdir)
+            Solve_equation_mps(geometry_for(R), Δf;
+                               dt_fine = dt, quiet = false, outdir = outdir)
             return nothing
         end
         pmap(t -> _solve_one(t[1], t[2], dt, do_skip, outdir), tasks)
