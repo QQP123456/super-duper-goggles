@@ -221,6 +221,39 @@ function build_H1t(s, ω, δ)
     return MPO(os, s)
 end
 
+"""
+    build_Ht_opt(d, s, Ω_re, Ω_im, Δ) -> MPO
+
+**GRAPE 约定**下的 −i·H(t)，供复数优化脉冲用：
+
+    H = H_int + Ω_re·Σ(σx/2) + Ω_im·Σ(−σy/2) + Δ·Σn
+
+与 `build_Ht_full`（解析方波那条路）有两处**必须分清**的差别：
+
+1. 多了 `Ω_im·Σ(−σy/2)` 这一项。GRAPE 的优化里有 **两个独立的拉比控制**
+   （Ω_re 和 Ω_im），只应用实部会把保真度砍掉一半——实测 0.962 → 0.494。
+2. 失谐是 **+Δ·Σn**，而解析路径用的是 −δ·Σn。两边符号相反。
+
+2026-10-14 才发现这两处：原来的 `Pause_opt.csv` 只存了 `real.(Ω_opt)`，
+且 Getphase 按自己的符号约定应用，导致同一条脉冲在 GRAPE 那边是 96%、
+在这边只有 20%。用本函数 + 含虚部的新脉冲文件后，稠密演化给出 0.9529，
+GRAPE 自己的 Cheby 传播是 0.9621，差 1%（脉冲插值与传播子差异）。
+"""
+function build_Ht_opt(d, s, Ω_re, Ω_im, Δ)
+    os = OpSum()
+    for i in 1:Num_atoms
+        os += (-1im * Ω_re), "Sx", i        # −i·Ω_re·σx/2
+        os += (1im * Ω_im),  "Sy", i        # −i·Ω_im·(−σy/2) = +i·Ω_im·σy/2
+        os += (-1im * Δ),    "ProjDn", i    # −i·Δ·n（注意与解析路径反号）
+    end
+    for i in 1:Num_atoms
+        for j in i+1:Num_atoms
+            os += (-1im * c6 / d[(i, j)]^6), "ProjDn", i, "ProjDn", j
+        end
+    end
+    return MPO(os, s)
+end
+
 # 备选：整体重造 -i·H(t)（慢但绝不踩接口坑），split_terms=false 时用
 function build_Ht_full(d, s, ω, δ)
     os = OpSum()
@@ -316,6 +349,9 @@ function evolve_mps(R, Δf;
                     t_end::Float64 = Float64(τ),
                     pulse_ω = t -> Ωt(t),
                     pulse_δ = t -> Δt(t, Δf),
+                    # 给了它就走 GRAPE 约定（含 σy 项 + 失谐反号），见 build_Ht_opt。
+                    # 为 nothing 时走解析方波那条路，行为与以前完全一致。
+                    pulse_ω_im = nothing,
                     quiet::Bool = false)
     t0 = time()
     s = siteinds_mps()
@@ -339,10 +375,14 @@ function evolve_mps(R, Δf;
             tm = t + 0.5 * dt_fine            # 中点法取脉冲，二阶精度
             ω = pulse_ω(tm)
             δ = pulse_δ(tm)
-            # split 路径给 tdvp 一个 Vector{MPO}（会走 ProjMPOSum）；
-            # 整体路径直接给单个 MPO（走 ProjMPO，更快）。
-            Hstep = split_terms ? MPO[H_int_c, build_H1t(s, ω, δ)] :
-                                  build_Ht_full(d, s, ω, δ)
+            # 三条路径：
+            #   GRAPE 复数脉冲 -> build_Ht_opt（含 σy 项，失谐反号）
+            #   split          -> Vector{MPO}（走 ProjMPOSum）
+            #   整体           -> 单个 MPO（走 ProjMPO，更快）
+            Hstep = pulse_ω_im === nothing ?
+                    (split_terms ? MPO[H_int_c, build_H1t(s, ω, δ)] :
+                                   build_Ht_full(d, s, ω, δ)) :
+                    build_Ht_opt(d, s, ω, pulse_ω_im(tm), δ)
             ψ = tdvp(Hstep, dt_fine, ψ;
                      time_step = dt_fine, maxdim = maxdim, cutoff = cutoff,
                      normalize = false, outputlevel = 0)
@@ -423,12 +463,32 @@ end
 """
 function get_opt_pulse()
     readin = CSV.read(joinpath(grape_opt_data_path, "Pause_opt.csv"), DataFrame)
+    return _interp_pulse(readin)
+end
+
+"""
+    get_opt_pulse_full(path) -> (; Ω, Ω_im, Δ)
+
+读**含虚部**的 GRAPE 脉冲文件（列名 `t, omega_re, omega_im, delta`）。
+没有虚部列时 `Ω_im` 返回 `nothing`，调用方据此决定走不走 GRAPE 约定。
+"""
+function get_opt_pulse_full(path::String)
+    readin = CSV.read(path, DataFrame)
+    return _interp_pulse(readin)
+end
+
+"把脉冲 DataFrame 转成插值函数。兼容旧的两列格式（omega_opt / delta_opt）。"
+function _interp_pulse(readin::DataFrame)
     t = Float64.(readin.t)
-    ϵΩ_re = Float64.(readin.omega_opt)
-    ϵΔ = Float64.(readin.delta_opt)
+    nm = names(readin)
+    ϵΩ_re = Float64.(readin[!, "omega_re" in nm ? "omega_re" : "omega_opt"])
     Ω = linear_interpolation(t, ϵΩ_re, extrapolation_bc = Line())
+    Ω_im = "omega_im" in nm ?
+           linear_interpolation(t, Float64.(readin.omega_im), extrapolation_bc = Line()) :
+           nothing
+    ϵΔ = Float64.(readin[!, "delta" in nm ? "delta" : "delta_opt"])
     Δ = linear_interpolation(t, ϵΔ, extrapolation_bc = Line())
-    return (; Ω, Δ)
+    return (; Ω, Ω_im, Δ)
 end
 
 """
@@ -440,9 +500,30 @@ end
 目录和扫描路线一样由 `dt_fine` 推导（`mps_dir(dt_fine)`）——所以换了 dt 就换目录，
 不会互相覆盖。**不会**碰 `D:\\Desktop\\DATA\\GRAPE_opt\\` 下的任何东西。
 """
-function Solve_equation_opt_mps(R::Float64 = 6.0; kwargs...)
+const OPT_PULSE_FULL = joinpath(mps_root, "grape_pulse_full.csv")
+
+function Solve_equation_opt_mps(R::Float64 = 6.0;
+                                pulse_file::Union{Nothing,String} = nothing,
+                                kwargs...)
+    f = pulse_file === nothing ? OPT_PULSE_FULL : pulse_file
+
+    # 首选：含虚部的完整脉冲 -> 走 GRAPE 约定（σy 项 + 失谐反号）
+    if isfile(f)
+        p = get_opt_pulse_full(f)
+        if p.Ω_im !== nothing
+            return Solve_equation_mps(R, 0.0;
+                                      pulse_ω    = t -> p.Ω(t),
+                                      pulse_δ    = t -> p.Δ(t),
+                                      pulse_ω_im = t -> p.Ω_im(t),
+                                      tag = "My_result_grape_full",
+                                      kwargs...)
+        end
+    end
+
+    # 退回旧的 Pause_opt.csv：只有实部，且沿用 Getphase 的符号约定。
+    # ★ 这条路复现不了 GRAPE 的 96%（实测只有 20%），因为导出时丢了虚部。
+    @warn "没有找到含虚部的脉冲文件 $(f)，退回旧的 Pause_opt.csv（只有实部）——这份脉冲复现不了 GRAPE 的结果"
     p = get_opt_pulse()
-    # 与 Getphase.jl 的 Hamiltonian_fast_opt 一致：ω 取实部
     return Solve_equation_mps(R, 0.0;
                               pulse_ω = t -> real(p.Ω(t)),
                               pulse_δ = t -> p.Δ(t),
