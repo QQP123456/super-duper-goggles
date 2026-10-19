@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPS 代码地图与用法 — 2026-10-19</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1d2129; --line:#2a2f3a;
+    --fg:#e6e8ee; --dim:#9aa3b2; --dim2:#6b7484;
+    --red:#ff6b6b; --amber:#ffb454; --green:#4ec9a0; --blue:#6ea8fe; --violet:#b18cff;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:48px 28px 96px}
+  header{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:34px}
+  h1{font-size:30px;line-height:1.3;margin:0 0 10px;letter-spacing:-.01em}
+  .sub{color:var(--dim);font-size:14px}
+  h2{font-size:20px;margin:54px 0 18px;padding-left:12px;border-left:3px solid var(--blue)}
+  h3{font-size:16.5px;margin:26px 0 8px}
+  p{margin:10px 0}
+  code{font-family:var(--mono);font-size:.87em;background:var(--panel2);
+       padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:#d7dcea}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.65;background:var(--panel);
+      border:1px solid var(--line);border-radius:10px;padding:15px 17px;overflow-x:auto;
+      margin:14px 0;color:#cfd6e4}
+  pre .c{color:var(--dim2)}
+  pre .k{color:var(--violet)}
+  .tblwrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+  th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--panel2);color:var(--dim);font-weight:600;font-size:12.5px;
+     letter-spacing:.04em;text-transform:uppercase}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#1b1f26}
+  td.n{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+  td.d{color:var(--dim)}
+
+  .callout{background:linear-gradient(180deg,rgba(110,168,254,.07),rgba(110,168,254,.02));
+           border:1px solid rgba(110,168,254,.25);border-radius:10px;padding:15px 19px;margin:18px 0}
+  .callout .t{font-weight:600;color:var(--blue);margin-bottom:5px;font-size:13.5px}
+  .warnbox{background:linear-gradient(180deg,rgba(255,180,84,.08),rgba(255,180,84,.02));
+           border:1px solid rgba(255,180,84,.3);border-radius:10px;padding:15px 19px;margin:18px 0}
+  .warnbox .t{font-weight:600;color:var(--amber);margin-bottom:5px;font-size:13.5px}
+  .okbox{background:linear-gradient(180deg,rgba(78,201,160,.08),rgba(78,201,160,.02));
+         border:1px solid rgba(78,201,160,.3);border-radius:10px;padding:15px 19px;margin:18px 0}
+  .okbox .t{font-weight:600;color:var(--green);margin-bottom:5px;font-size:13.5px}
+
+  .map{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+  @media(max-width:760px){.map{grid-template-columns:1fr}}
+  .fcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+         padding:14px 16px;border-top:3px solid var(--blue)}
+  .fcard.core{border-top-color:var(--green)}
+  .fcard.entry{border-top-color:var(--amber)}
+  .fcard.tool{border-top-color:var(--violet)}
+  .fcard .fn{font-family:var(--mono);font-size:13px;font-weight:600;margin-bottom:4px}
+  .fcard .fl{font-size:11.5px;color:var(--dim2);font-family:var(--mono);margin-bottom:6px}
+  .fcard .fd{font-size:13px;color:var(--dim);line-height:1.55}
+
+  .flow{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+        padding:18px 20px;margin:16px 0;font-family:var(--mono);font-size:12.5px;
+        line-height:2;color:#cfd6e4;overflow-x:auto}
+  .flow .stage{color:var(--blue)}
+  .flow .art{color:var(--green)}
+  .flow .cfg{color:var(--amber)}
+  .flow .note{color:var(--dim2)}
+
+  ul{padding-left:22px;margin:10px 0} li{margin:6px 0}
+  .bad{color:var(--red)} .good{color:var(--green)} .warn{color:var(--amber)}
+  .mini{font-size:13.5px;color:var(--dim)}
+  footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);
+         color:var(--dim2);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>MPS 代码地图与用法</h1>
+  <div class="sub">
+    2026-10-19 &nbsp;·&nbsp; <code>D:\Desktop\code\张量优化\MPS\</code>
+    &nbsp;·&nbsp; 结构审查后的版本（C1–C6 已改）
+  </div>
+</header>
+
+<h2>1. 这套代码在算什么</h2>
+
+<p>一个里德堡原子阵列的含时薛定谔方程：</p>
+
+<pre>iħ d|ψ⟩/dt = H(t)|ψ⟩ ，  ħ = 1
+
+H(t) = Σ_{i&lt;j} (c6 / r_ij⁶) n_i n_j + Ω(t)/2 · Σ_i σx_i − Δ(t) · Σ_i n_i
+n_i = |r⟩⟨r|</pre>
+
+<p>初态 <code>|gg…g⟩</code>，失谐从 −12π 斜坡扫到 Δf，拉比频率在
+<code>0.3 ≤ t ≤ 2.25</code> 打开，演化到 τ = 3 µs。
+态用 <strong>MPS</strong> 表示，哈密顿量用 <strong>MPO</strong>，时间演化用 <strong>TDVP</strong>。</p>
+
+<p>有两类任务共用同一个求解器：</p>
+
+<table>
+  <thead><tr><th style="width:130px">任务</th><th>做什么</th><th>入口</th></tr></thead>
+  <tbody>
+    <tr><td><strong>相图扫描</strong></td><td>在 19×20 = 380 个 (R, Δf) 点上各演化一次，拼成相图</td><td class="n">MODE = "full"</td></tr>
+    <tr><td><strong>脉冲优化</strong></td><td>GRAPE 找一条脉冲，使末态在任务哈密顿量下能量最低</td><td class="n">MODE = "grape"</td></tr>
+    <tr><td><strong>脉冲回放</strong></td><td>把优化出的脉冲用 MPS/TDVP 跑一遍，看效果</td><td class="n">MODE = "opt"</td></tr>
+  </tbody>
+</table>
+
+<h2>2. 文件地图</h2>
+
+<div class="map">
+  <div class="fcard">
+    <div class="fn">Geometry.jl</div>
+    <div class="fl">~250 行 · 基础</div>
+    <div class="fd">把「图」变成 <code>SiteLayout</code>。坐标、边表、缩放、距离表、位串转换。求解器只认它。</div>
+  </div>
+  <div class="fcard">
+    <div class="fn">TaskHamiltonian.jl</div>
+    <div class="fl">~85 行 · 基础</div>
+    <div class="fd">任务哈密顿量的计算基对角元。<code>maxcut</code> / <code>mwis</code> / <code>custom</code>。GRAPE 的目标函数靠它。</div>
+  </div>
+  <div class="fcard core">
+    <div class="fn">Getphase_MPS.jl</div>
+    <div class="fl">~700 行 · 核心</div>
+    <div class="fd">常量、脉冲、MPO、TDVP、观测量、落盘、脉冲产物、扫描、聚合。所有其它文件都 include 它。</div>
+  </div>
+  <div class="fcard entry">
+    <div class="fn">Getphase_MPS_run.jl</div>
+    <div class="fl">~190 行 · 入口</div>
+    <div class="fd">唯一配置面 + 模式分发。VS Code 点运行键跑的就是它。</div>
+  </div>
+  <div class="fcard tool">
+    <div class="fn">grape_full_export.jl</div>
+    <div class="fl">~250 行 · 优化器</div>
+    <div class="fd">target-free GRAPE。收一个 <code>SiteLayout</code>，写出脉冲 CSV + 自描述 sidecar。</div>
+  </div>
+  <div class="fcard tool">
+    <div class="fn">Getphase_MPS_verify.jl</div>
+    <div class="fl">244 行 · 验证</div>
+    <div class="fd">7 项检查：初态、索引约定、MPO、收敛、与精确解对账、GRAPE 路径。</div>
+  </div>
+  <div class="fcard tool">
+    <div class="fn">Getphase_MPS_compare.jl</div>
+    <div class="fl">65 行 · 验证</div>
+    <div class="fd">把扫描结果与精确解逐点逐个分量比，报误差分布。</div>
+  </div>
+  <div class="fcard tool">
+    <div class="fn">Getphase_MPS_plot.jl</div>
+    <div class="fl">101 行 · 出图</div>
+    <div class="fd">相图：⟨Σn⟩、纠缠熵、各格点占据、末态分布。</div>
+  </div>
+  <div class="fcard tool">
+    <div class="fn">Getphase_MPS_plot_opt.jl</div>
+    <div class="fl">~95 行 · 出图</div>
+    <div class="fd">脉冲回放的单点图。任务类型从 sidecar 读，不再硬编码。</div>
+  </div>
+</div>
+
+<h2>3. 依赖关系</h2>
+
+<pre>                       <span class="k">Geometry.jl</span>          <span class="k">TaskHamiltonian.jl</span>
+                            │                       │
+                            └───────────┬───────────┘
+                                        ▼
+                              <span class="k">Getphase_MPS.jl</span>   <span class="c">核心 · includes both</span>
+                                        │
+        ┌───────────────┬───────────────┼────────────────┬──────────────────┐
+        ▼               ▼               ▼                ▼                  ▼
+ <span class="k">Getphase_MPS_run</span>  <span class="k">grape_full_export</span>  <span class="k">verify</span>          <span class="k">compare</span>          <span class="k">plot / plot_opt</span>
+   <span class="c">配置+分发</span>        <span class="c">优化器</span>          <span class="c">对账</span>           <span class="c">对账</span>            <span class="c">出图</span>
+        │               │
+        └───────┬───────┘
+                ▼
+        <span class="art">geometry_for(R)</span>   <span class="c">← 全库唯一的 R → 几何 映射</span></pre>
+
+<p>依赖方向严格单向：消费者 → 核心 → 基础。核心不反向依赖任何消费者。
+<code>grape_full_export.jl</code> 现在也是<strong>顶层文件</strong>（不再是 module），
+独立运行时自己 include 核心，被 <code>run.jl</code> include 时靠
+<code>@isdefined(SiteLayout)</code> 跳过重复加载。</p>
+
+<h2>4. 四条数据流</h2>
+
+<h3>4.1 相图扫描（<code>MODE = "full"</code>）</h3>
+
+<div class="flow">
+<span class="cfg">graphs/7atoms.csv + 7atoms_coords.csv</span>
+   │ <span class="stage">load_graph</span>
+   ▼
+<span class="art">SiteLayout</span> ── <span class="stage">layout_for_R(base, R)</span> ──► d_mean = R
+   │ <span class="stage">pair_distances</span>
+   ▼
+Dict{(i,j), r_ij}
+   │ <span class="stage">build_Ht_full</span>（解析方波路径）
+   ▼
+MPO(t) ── <span class="stage">tdvp</span>（固定步长 dt，输出网格 0.01）──► <span class="art">EvolutionResult</span>
+   │ <span class="stage">save_evolution</span>
+   ▼
+<span class="art">{R}_{f}Ω0.csv</span> + <span class="art">_obs.csv</span>
+   │ <span class="stage">total_csv_mps / total_obs_csv</span>
+   ▼
+<span class="art">total2.csv / total_obs.csv</span> ── <span class="stage">plot</span> ──► PNG
+</div>
+
+<h3>4.2 脉冲优化（<code>MODE = "grape"</code>）</h3>
+
+<div class="flow">
+<span class="cfg">TASK = maxcut | mwis | custom</span> + <span class="cfg">OPT_R</span>
+   │
+   ▼
+<span class="stage">geometry_for(OPT_R)</span> ──► <span class="art">SiteLayout</span>
+   │ <span class="stage">task_cost_diag(l, task)</span>
+   ▼
+E_s（长度 2^N 的对角代价）
+   │ <span class="stage">GRAPE.optimize</span>  J_T = Σ_s |ψ_s(T)|² E_s
+   ▼
+<span class="art">grape_pulse_full.csv</span>   t, omega_re, omega_im, delta
+<span class="art">grape_task.txt</span>          task / graph / R / N / delta_convention / best_bitstring
+</div>
+
+<h3>4.3 脉冲回放（<code>MODE = "opt"</code>）</h3>
+
+<div class="flow">
+<span class="stage">read_pulse_meta</span> ──► 校验图名与 R 是否一致
+   │
+   ▼
+<span class="art">grape_pulse_full.csv</span> ── <span class="stage">get_opt_pulse_full</span> ──► (Ω_re, Ω_im, Δ)
+   │
+   ▼
+<span class="stage">evolve_mps(..., pulse_ω_im = ...)</span>
+   │                               └─► <span class="stage">build_Ht_opt</span>：+Δ·Σn，含 −σy 项
+   ▼
+<span class="art">My_result_grape_full.csv</span> + <span class="art">_obs.csv</span>
+</div>
+
+<h3>4.4 出图</h3>
+
+<div class="flow">
+<span class="art">total_obs.csv</span> ──► <span class="stage">phase_Ntotal.png</span> / <span class="stage">phase_entropy.png</span> / <span class="stage">phase_ni.png</span> / <span class="stage">dist_selected.png</span>
+<span class="art">My_result_grape_full.csv</span> + <span class="art">grape_task.txt</span> ──► <span class="stage">opt_result.png</span>
+</div>
+
+<h2>5. 三个核心抽象</h2>
+
+<h3>5.1 <code>SiteLayout</code> —— 求解器唯一需要的输入</h3>
+
+<pre>struct SiteLayout
+    N         :: Int                        <span class="c"># 原子数（从图里来，不再有全局 Num_atoms）</span>
+    positions :: Vector{Vector{Float64}}    <span class="c"># 坐标，按原子序号</span>
+    edges     :: Vector{Tuple{Int,Int}}     <span class="c"># 边表</span>
+    label     :: String                     <span class="c"># 图名，写进日志与 sidecar</span>
+    R0        :: Float64                    <span class="c"># 各条边的平均长度（归一化基准）</span>
+    R         :: Float64                    <span class="c"># 标称边长（文件名用，避免浮点尾差）</span>
+end</pre>
+
+<p>求解器不知道 R 是怎么来的、不知道 Spring、也不读全局原子数。
+<code>geometry_for(R; graph)</code> 是<strong>全库唯一</strong>把 R 映射成几何的地方——
+<code>grape</code> 和 <code>opt</code> 都从这里取，所以两者不可能各用一套坐标。</p>
+
+<h3>5.2 <code>EvolutionResult</code> —— 结果值，不含路径</h3>
+
+<pre>struct EvolutionResult
+    N, R, Δf, dt
+    times :: Vector{Float64}
+    vecs  :: Union{Nothing,Vector{Vector{ComplexF64}}}   <span class="c"># save_full=false 时 nothing</span>
+    obs   :: Vector{Vector{Float64}}                     <span class="c"># [⟨n_i⟩, S_b, Σn]</span>
+    ψ     :: MPS
+end</pre>
+
+<p><code>evolve_mps</code> 只返回值，不写盘；<code>save_evolution</code> 才落盘。
+验证脚本因此可以直接断言，不必 <code>mktempdir</code> 再读回来。</p>
+
+<h3>5.3 脉冲产物 —— 一个自描述的二元组</h3>
+
+<pre><span class="art">grape_pulse_full.csv</span>     t, omega_re, omega_im, delta
+<span class="art">grape_task.txt</span>            task, task_lambda, graph, R, N,
+                          delta_convention = +n, omega_components = re+im,
+                          opt_step, min_task_cost, expected_task_cost,
+                          best_index, best_bitstring, best_probability</pre>
+
+<p><code>read_pulse_meta()</code> 把 sidecar 读成 NamedTuple。
+<code>plot_opt.jl</code> 用它决定高亮哪些基态，<code>Solve_equation_opt_mps</code> 用它校验
+图名和 R —— <strong>不再靠三处各自硬编码</strong>。</p>
+
+<h2>6. 怎么用</h2>
+
+<h3>6.1 VS Code 点运行键（推荐）</h3>
+
+<p>打开 <code>MPS/Getphase_MPS_run.jl</code>，改顶部配置区，点 ▶。</p>
+
+<pre>const MODE   = "smoke"        <span class="c"># full | fine | smoke | agg | opt | grape | help</span>
+const NPROCS = 20             <span class="c"># 多进程 worker 数；0 = 不用多进程</span>
+const DT_FINE = nothing       <span class="c"># nothing = 用 DEFAULT_DT（2e-3）</span>
+const OPT_R   = 6.0           <span class="c"># opt / grape 用的 R</span>
+const OPT_DT  = nothing
+
+const TASK        = "maxcut"  <span class="c"># maxcut | mwis | custom</span>
+const TASK_LAMBDA = 2.0       <span class="c"># 仅 mwis</span>
+const TASK_DIAG   = Float64[] <span class="c"># 仅 custom；长度必须是 2^N</span>
+const GRAPE_ITERS = 20</pre>
+
+<table>
+  <thead><tr><th style="width:90px">MODE</th><th>做什么</th><th style="width:110px">耗时</th></tr></thead>
+  <tbody>
+    <tr><td class="n">smoke</td><td>只跑 3 个点，写临时目录。第一次先跑这个</td><td class="n">~4 分钟</td></tr>
+    <tr><td class="n">full</td><td>380 点全量相图，dt = 2e-3</td><td class="n">~4 小时</td></tr>
+    <tr><td class="n">fine</td><td>同上，dt = 1e-3</td><td class="n">~7 小时</td></tr>
+    <tr><td class="n">agg</td><td>不计算，只聚合已有 CSV</td><td class="n">秒</td></tr>
+    <tr><td class="n">opt</td><td>用已有脉冲演化 R 单点</td><td class="n">~4 分钟</td></tr>
+    <tr><td class="n">grape</td><td>target-free GRAPE，导出脉冲 + sidecar</td><td class="n">~3 分钟</td></tr>
+    <tr><td class="n">help</td><td>打印用法</td><td class="n">秒</td></tr>
+  </tbody>
+</table>
+
+<h3>6.2 终端</h3>
+
+<pre>cd "D:/Desktop/code/张量优化/MPS"
+
+julia --project=@v1.12 Getphase_MPS_run.jl help
+julia --project=@v1.12 Getphase_MPS_run.jl smoke
+julia --project=@v1.12 Getphase_MPS_run.jl grape 20
+julia --project=@v1.12 Getphase_MPS_run.jl opt 2e-3 6.0
+
+julia --project=@v1.12 Getphase_MPS_plot.jl          <span class="c"># 相图</span>
+julia --project=@v1.12 Getphase_MPS_plot_opt.jl      <span class="c"># 脉冲结果图</span>
+julia --project=@v1.12 Getphase_MPS_verify.jl        <span class="c"># 检查 1-3</span>
+julia --project=@v1.12 Getphase_MPS_compare.jl       <span class="c"># 全量对账</span>
+
+<span class="c"># 优化器也可以单独跑</span>
+julia --project=@v1.12 grape_full_export.jl 20 maxcut 2.0 7atoms 6.0</pre>
+
+<h2>7. 常见修改任务</h2>
+
+<table>
+  <thead><tr><th style="width:150px">想做什么</th><th>改哪里</th></tr></thead>
+  <tbody>
+    <tr><td><strong>换一张图</strong></td>
+        <td>写 <code>graphs/&lt;名&gt;.csv</code>（<code>source;target</code>，0 起）和
+            <code>graphs/&lt;名&gt;_coords.csv</code>（<code>id;x;y</code>），
+            改 <code>Getphase_MPS.jl</code> 的 <code>const GRAPH = "&lt;名&gt;"</code>。
+            <code>load_graph</code> 会跑 <code>check_layout</code> 近简并守卫。</td></tr>
+    <tr><td><strong>换优化任务</strong></td>
+        <td>改 <code>run.jl</code> 的 <code>TASK</code>。可选 <code>maxcut</code> /
+            <code>mwis</code> / <code>custom</code>。<code>custom</code> 要先给
+            <code>TASK_DIAG</code>（长度 2^N）。画图会自动跟着 sidecar 走。</td></tr>
+    <tr><td><strong>换扫描的 R 网格</strong></td>
+        <td><code>Getphase_MPS.jl</code> 的 <code>scan_tasks(Nstep)</code>。</td></tr>
+    <tr><td><strong>换 dt</strong></td>
+        <td><code>DT_FINE</code> 或命令行第二个参数。非默认 dt 会自动加文件名后缀，
+            不会覆盖正式数据。</td></tr>
+    <tr><td><strong>加一个观测量</strong></td>
+        <td>三处同步：<code>observables</code> 的返回值、<code>write_obs_csv</code> 的列名、
+            <code>Getphase_MPS_plot.jl</code> 挑列的地方。<strong>位置式接口，追加到末尾</strong>。</td></tr>
+    <tr><td><strong>换归一化基准</strong></td>
+        <td><code>Geometry._mean_edge</code> 决定 <code>R0</code> 的含义。当前是各条边的平均长度。</td></tr>
+  </tbody>
+</table>
+
+<h2>8. 约定与陷阱</h2>
+
+<div class="warnbox">
+  <div class="t">Δ 的符号：两套约定，别混</div>
+  <p><strong>解析扫描路径</strong>：<code>H = … − Δ·Σn</code>（<code>build_Ht_full</code>）。<br>
+     <strong>GRAPE 路径</strong>：<code>H = … + Δ·Σn</code>，外加 <code>−Ω_im·Σσy/2</code>（<code>build_Ht_opt</code>）。</p>
+  <p>脉冲文件现在会在 <code>grape_task.txt</code> 里写明 <code>delta_convention = +n</code>。
+     旧的 <code>Pause_opt.csv</code> 是另一套约定，<strong>不要和新脉冲混用</strong>。</p>
+</div>
+
+<div class="warnbox">
+  <div class="t">位串：两种字母表</div>
+  <p><code>index_to_bitstring(k, N)</code> 默认 <code>0/1</code>，加
+     <code>alphabet = :gr</code> 得到 <code>g/r</code>。
+     <code>bitstring_to_index</code> 两种都吃，但<strong>一次调用里不能混用</strong>。
+     约定统一是最左字符 = 原子 1，全 g 是索引 1。</p>
+</div>
+
+<div class="callout">
+  <div class="t">数值约定</div>
+  <ul>
+    <li>时间 µs，能量 rad/µs，长度 µm；<code>c6 = 5517711.009961534</code>，<code>Ω0 = 27π/7</code>。</li>
+    <li><code>cutoff = 0.0</code> 表示不截断。N = 7 时 MPS 本来就能精确表示（实际键维 8）。</li>
+    <li>大 N 必须自己给正的 <code>cutoff</code> 和 <code>maxdim</code>，否则键维会一路涨。</li>
+    <li>误差随 dt 约按 <code>dt^1.3</code> 下降（不是 dt²），因为主要来自 Ω(t) 在 t = 0.3 的阶跃。</li>
+    <li><code>NPROCS</code> 是<strong>进程</strong>不是线程。每个 worker 常驻约 1 GB。</li>
+  </ul>
+</div>
+
+<div class="warnbox">
+  <div class="t">mps_to_vector 的 siteinds 必须来自 ψ</div>
+  <p><code>mps_to_vector(ψ, s)</code> 里的 <code>s</code> 必须是 <code>ψ</code> 自带的那套指数。
+     新建一组 <code>siteinds_mps(N)</code> 会得到不同的 Index id，报
+     <code>permute</code> 不匹配。正确写法：<code>mps_to_vector(ψ, siteinds(ψ))</code>。</p>
+</div>
+
+<h2>9. 验证现状</h2>
+
+<table>
+  <thead><tr><th style="width:100px">检查</th><th>内容</th><th style="width:120px">状态</th></tr></thead>
+  <tbody>
+    <tr><td class="n">1</td><td>初态与归一</td><td class="good">✓ 通过</td></tr>
+    <tr><td class="n">2</td><td>MPS → 向量索引约定（128 个基矢逐一核对）</td><td class="good">✓ 通过（差 0.0）</td></tr>
+    <tr><td class="n">3</td><td>MPO vs <code>稠密与GRAPE/Getphase.jl</code> 的稠密矩阵</td><td class="bad">✗ 失败（几何不同）</td></tr>
+    <tr><td class="n">4/5</td><td>与精确解逐时刻对账</td><td class="warn">可运行，但基准已过期</td></tr>
+    <tr><td class="n">6</td><td>dt 收敛性</td><td class="warn">可运行</td></tr>
+    <tr><td class="n">7</td><td>GRAPE 脉冲路径 vs 稠密</td><td class="warn">可运行</td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <div class="t">为什么 3 和 4/5 是红的</div>
+  <p><strong>3</strong>：MPS 侧走 <code>:scaled</code>（<code>layout_for_R</code>，d_mean = R），
+     稠密侧仍走 <code>Spring(C = R)</code>。实测 R_test 处 <code>max|Δ| = 7.645</code>，
+     基准范数 39.54——两边算的不是同一个几何。</p>
+  <p><strong>4/5</strong>：<code>DATA/GRAPE_opt/</code> 下 373 个精确解生成于 2026-09-09/10，
+     当时 <code>points0[3] = [-6.4, 15.3]</code> 的硬编码还在；那行已于 10-13 删除。
+     实测当前几何与基准在 τ 时刻差 <code>8.78e-01</code>，把覆盖加回去则差 <code>3.9e-10</code>。</p>
+  <p>结论：<strong>对账基准需要重新生成</strong>，或者承认它只覆盖旧几何。</p>
+</div>
+
+<h2>10. 这次改了什么（2026-10-19）</h2>
+
+<table>
+  <thead><tr><th style="width:70px">编号</th><th>改动</th></tr></thead>
+  <tbody>
+    <tr><td class="n">C1</td><td><code>grape_full_export</code> 改收 <code>SiteLayout</code>，删掉第二个几何入口 <code>grape_layout</code>；<code>run.jl</code> 传 <code>geometry_for(OPT_R)</code>。</td></tr>
+    <tr><td class="n">C2</td><td><code>grape_task.txt</code> 变成读写接口：新增 <code>read_pulse_meta</code> / <code>write_pulse_meta</code> / <code>check_pulse_meta</code>；<code>plot_opt</code> 不再硬编码 <code>TASK</code>。</td></tr>
+    <tr><td class="n">C3</td><td>脉冲产物自描述：写入 <code>delta_convention</code>、<code>omega_components</code>、<code>graph</code>、<code>R</code>、<code>N</code>；回放前校验图名与 R。</td></tr>
+    <tr><td class="n">C4</td><td>新增 <code>evolve_mps(R::Real, Δf)</code> 重载，验证脚本的检查 4/5/6/7 不再是 <code>MethodError</code>。</td></tr>
+    <tr><td class="n">C5</td><td><code>grape_full_export.jl</code> 去掉 <code>module</code>，与其余文件统一为顶层 include；删除重复的 <code>SiteLayout</code>、<code>Num_atoms</code>、<code>const R</code>、<code>Create_graph</code>；修掉 sidecar 里写死 <code>N = 7</code> 的 bug。</td></tr>
+    <tr><td class="n">C6</td><td>位串统一到 <code>index_to_bitstring(k, N; alphabet = :binary | :gr)</code>；<code>task_bitstring</code> 变成薄封装；<code>bitstring_to_index</code> 两种字母表都接受。</td></tr>
+    <tr><td class="n">—</td><td><code>getphase_mps</code> 的默认 <code>dt_fine</code> 统一到 <code>DEFAULT_DT</code>；<code>run.jl</code> 帮助文本里的旧路径更新。</td></tr>
+  </tbody>
+</table>
+
+<div class="okbox">
+  <div class="t">改完后的自检</div>
+  <ul>
+    <li><code>Getphase_MPS.jl</code> + <code>grape_full_export.jl</code> 顶层加载通过，<code>SiteLayout</code> 只有一份。</li>
+    <li>位串双向转换、<code>task_cost_diag</code>（MaxCut 基态 = 43, 86）、sidecar 读写往返均通过。</li>
+    <li><code>verify</code> 检查 1/2 通过；检查 4 可运行（t &lt; 0.3 时态不演化，误差 0）。</li>
+    <li><code>opt</code> 路径短程演化通过，<code>‖ψ‖−1 = 7.9e-14</code>，<code>maxdim = 8</code>。</li>
+  </ul>
+</div>
+
+<footer>
+  生成于 2026-10-19 · 张量优化 / MPS · 本文件描述的是 C1–C6 改动之后的代码。
+</footer>
+
+</div>
+</body>
+</html>

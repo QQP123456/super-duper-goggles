@@ -199,20 +199,45 @@ end
 # ---- 目标态 ---------------------------------------------------------------
 
 """
+    index_to_bitstring(k, N; alphabet = :binary) -> String
+
+1 起索引 → 长度 N 的串。约定与 `Create_x` 一致：**最左字符 = 原子 1**。
+
+- `alphabet = :binary` → `"0101010"`（任务哈密顿量、打印用）
+- `alphabet = :gr`     → `"grgrgrg"`（态标签、文件名用）
+
+两种字母表**只在这里实现一次**。此前 `task_bitstring` 与 `Create_x` 各写了一遍
+`lpad(string(k-1, base=2), N, '0')`，靠文档提醒"不要混用"。
+"""
+function index_to_bitstring(k::Integer, N::Integer; alphabet::Symbol = :binary)
+    1 <= k <= 2^N || error("索引 $k 超出 1..$(2^N)")
+    s = lpad(string(k - 1, base = 2), N, '0')
+    alphabet === :binary && return s
+    alphabet === :gr     && return replace(s, '0' => 'g', '1' => 'r')
+    error("未知 alphabet = :$(alphabet)；可选 :binary / :gr")
+end
+
+"""
     bitstring_to_index(s) -> Int
 
-`"grgrgrg"` → Julia 的 1 起索引。约定与 `Create_x` 一致：
-最左字符 = 原子 1，`'0'→g`、`'1'→r`，全 g 是索引 1。
+`"grgrgrg"` 或 `"0101010"` → Julia 的 1 起索引。约定与 `Create_x` 一致：
+最左字符 = 原子 1，`'g'/'0' → 0`、`'r'/'1' → 1`，全 g 是索引 1。
 
+两种字母表都接受，但**一次调用里不能混用**（`"g1gr"` 会报错）。
 用位串而不是整数索引：索引依赖比特顺序约定，换约定就失效；
 位串肉眼可验，且与 `Create_x` 的输出直接对照。
 """
 function bitstring_to_index(s::AbstractString)
     idx = 0
+    α = nothing
     for ch in s
-        idx = 2idx + (ch == 'g' ? 0 :
-                      ch == 'r' ? 1 :
-                      error("目标态位串只能含 g / r，收到 '$ch'"))
+        v = ch == 'g' || ch == '0' ? 0 :
+            ch == 'r' || ch == '1' ? 1 :
+            error("位串只能含 g/r 或 0/1，收到 '$ch'")
+        a = ch in ('g', 'r') ? :gr : :binary
+        α === nothing && (α = a)
+        α == a || error("位串混用了 g/r 与 0/1：\"$s\"")
+        idx = 2idx + v
     end
     return idx + 1
 end

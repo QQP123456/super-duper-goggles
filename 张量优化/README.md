@@ -4,6 +4,10 @@
 斜坡扫到 Δf、拉比频率 Ω 在 `t ∈ [0.3, 2.25]` 打开，演化到 τ = 3 µs，
 在每个 (R, Δf) 点上记录 301 个时刻，最后拼成相图。
 
+> **2026-10-19 变更**：MPS 的 GRAPE 已改成 target-free（任务哈密顿量），
+> 顶部配置从 `TARGET_STATES` 变成 `TASK`。详细改动、验证命令和已知坑见
+> [`MPS/CHANGES-target-free.md`](MPS/CHANGES-target-free.md)。
+
 区别只在**中间那一步「怎么表示态、怎么积分」**：
 
 | | 稠密版（手搓的原件） | MPS 版（张量网络） |
@@ -30,7 +34,7 @@
 │   ├── Getphase_MPS.jl           核心：脉冲、MPO、TDVP、输出、聚合、扫描
 │   ├── Getphase_MPS_run.jl       ★ 唯一入口 + 唯一配置面
 │   ├── Getphase_MPS_verify.jl    7 项验证
-│   ├── Getphase_MPS_compare.jl   与 375 个精确解逐点对账
+│   ├── Getphase_MPS_compare.jl   与 373 个精确解逐点对账
 │   ├── Getphase_MPS_plot.jl      相图
 │   ├── Getphase_MPS_plot_opt.jl  GRAPE 脉冲单点的结果图
 │   └── grape_full_export.jl      重跑 GRAPE 并完整导出（Ω 实部+虚部）
@@ -45,7 +49,7 @@
 
 ```
 D:\Desktop\DATA\
-├── GRAPE_opt\7atoms,R=6,Δ=[-6.0, 6.0]\   375 个精确解（对账基准，只读）
+├── GRAPE_opt\7atoms,R=6,Δ=[-6.0, 6.0]\   373 个精确解（对账基准，只读）
 └── MPSresult\
     ├── grape_pulse_full.csv               GRAPE 脉冲（含虚部）
     └── <图名>\
@@ -70,7 +74,10 @@ const MODE   = "smoke"   # full | fine | smoke | agg | opt | grape | help
 const NPROCS = 20        # 多进程 worker 数；上限由内存定（约 1 GB/worker）
 const DT_FINE = nothing  # nothing = 用 DEFAULT_DT（2e-3）
 const GRAPH   = "7atoms" # graphs/ 下的图名
-const TARGET_STATES = ["grgrgrg", "rgrgrgr"]   # GRAPE 的目标态，位串
+const TASK = "maxcut"    # 任务哈密顿量：maxcut | mwis | custom
+const TASK_LAMBDA = 2.0  # 仅 mwis
+const TASK_DIAG = Float64[]  # 仅 custom；长度必须是 2^N
+const GRAPE_ITERS = 20
 ```
 
 | MODE | 干什么 | 耗时 |
@@ -80,7 +87,7 @@ const TARGET_STATES = ["grgrgrg", "rgrgrgr"]   # GRAPE 的目标态，位串
 | `"fine"` | 同上，dt=1e-3（更准，收益递减，见下） | ~7 小时 |
 | `"agg"` | 不计算，只聚合已有 CSV | 秒 |
 | `"opt"` | 用 GRAPE 脉冲演化 R=6 单点 | ~4 分钟 |
-| `"grape"` | 重跑 GRAPE，导出含虚部的脉冲 | ~3 分钟 |
+| `"grape"` | 按 `TASK` 任务哈密顿量跑 target-free GRAPE，导出脉冲 | ~3 分钟 |
 | `"help"` | 打印用法 | 秒 |
 
 ### 终端
@@ -151,13 +158,22 @@ H = H_int + Ω_re·Σ(σx/2) + Ω_im·Σ(−σy/2) + Δ·Σn
 实测虚部占幅度的 **13.2%**，丢掉它保真度从 **0.962 掉到 0.494**。再加上失谐符号
 在 GRAPE 侧是 `+Δ·Σn`、在 Getphase 侧是 `−δ·Σn`，两边合起来让旧 CSV 只给 **0.198**。
 
-**修法**：跑 `MODE = "grape"`（即 `MPS/grape_full_export.jl`），它写出
-`DATA\MPSresult\grape_pulse_full.csv`（含 `omega_im`）。MPS 侧会自动优先读它。修好后：
+**修法**：跑 `MODE = "grape"`（即 `MPS/grape_full_export.jl`）。新版是
+**target-free**：`J_T = <psi(T)|H_task|psi(T)>`，任务由顶部的 `TASK`
+（`maxcut` / `mwis` / `custom`）决定，**不再填 `TARGET_STATES`**。
+它写出 `DATA\MPSresult\grape_pulse_full.csv`（含 `omega_im`）
+和 `grape_task.txt`；MPS 侧会自动优先读它。修好后：
 
 | | P(43)+P(86) |
 |---|---|
 | MPS dt=2e-3 | 0.952566 |
 | 稠密 Tsit5 | 0.952917 |
+
+> 上表是**旧版 oracle 目标态** [43,86] 的结果。新版 target-free（`TASK="maxcut"`，
+> `:scaled` 几何）不需要目标态，MPS `opt` 给出
+> **P(43)+P(86)=0.9983**（最大态 `rgrgrgr` P=0.951），
+> GRAPE 自己的期望任务代价为 **-6.996/7**。
+> `grape` 和 `opt` 现在使用同一套 `geometry_for(R)` 坐标。
 | GRAPE 自己的传播 | 0.962080 |
 
 （GRAPE 自己也没到 100%——它 20 次迭代就停了，`J_T ≈ 0.52`，没跑到收敛。想更准
@@ -210,7 +226,7 @@ julia --project=@v1.12 Getphase_MPS_compare.jl    # 全部点对账
   它是独立的对账基准；但它也硬编码着那张图。换图之后没有独立基准，
   对账降级为「同一几何、两种表示」（检查 3 那种：MPO 矩阵 vs 现场搭的稠密矩阵）。
 - **`GEOM_MODE` 已切到 `:scaled`**（2026-10-14），数值按预期变了。所有旧产物
-  随之作废：`DATA/GRAPE_opt` 下 375 个精确解是旧几何算的，`MPSresult/7atoms/data`
+  随之作废：`DATA/GRAPE_opt` 下 373 个精确解是旧几何算的，`MPSresult/7atoms/data`
   下的 opt 结果也是。**要用新几何就得重跑一遍**（稠密参考 ~40 分钟，
   380 点扫描 ~4 小时），否则对账基准对不上。
   开关本身是两步走的临时脚手架，验证完成后 `GEOM_MODE` 与 `layout_legacy`

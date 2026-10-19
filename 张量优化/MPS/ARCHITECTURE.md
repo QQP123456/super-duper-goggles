@@ -2,6 +2,10 @@
 
 面向在本目录下工作的人与 agent。描述模块职责、数据结构、接口、约定与扩展点。
 
+> **2026-10-19 变更**：GRAPE 已从「目标态」改成「任务哈密顿量」
+> （target-free）。详细改动、验证方法和已知坑见
+> [`CHANGES-target-free.md`](CHANGES-target-free.md)。
+
 ---
 
 ## 1. 定位
@@ -23,22 +27,25 @@ iħ d|ψ⟩/dt = H(t)|ψ⟩ ，  ħ = 1
 ## 2. 模块与依赖
 
 ```
-Geometry.jl ──────────────┐
-  图 → SiteLayout          │
-                           ▼
+Geometry.jl ──────────────┐        图 → SiteLayout、位串、距离表
+TaskHamiltonian.jl ───────┤        任务哈密顿量 → 计算基对角元
+                          ▼
 Getphase_MPS.jl  ◄── 核心：脉冲、MPO、TDVP、观测量、I/O、聚合、扫描
-   │
+   │                   （include Geometry + TaskHamiltonian）
    ├── Getphase_MPS_run.jl        入口。配置区 + 模式分发 + 多进程调度
    ├── Getphase_MPS_verify.jl     7 项验证（静态对账 / 收敛 / 与精确解对账）
    ├── Getphase_MPS_compare.jl    全量对账
    ├── Getphase_MPS_plot.jl       相图
-   ├── Getphase_MPS_plot_opt.jl   GRAPE 脉冲单点的结果图
-   └── grape_full_export.jl       重跑 GRAPE 并完整导出脉冲
+   ├── Getphase_MPS_plot_opt.jl   GRAPE 脉冲单点的结果图（任务类型读 sidecar）
+   └── grape_full_export.jl       target-free GRAPE，收 SiteLayout，写脉冲 + sidecar
 
 ../稠密与GRAPE/Getphase.jl        稠密参考实现（只被 verify 读，不修改）
 ```
 
-依赖方向单向：消费者 `include` 核心，核心 `include` 几何。核心不反向依赖任何消费者。
+依赖方向单向：消费者 `include` 核心，核心 `include` 几何与任务哈密顿量。
+核心不反向依赖任何消费者。**所有文件都是顶层 `include`**，没有 submodule——
+`grape_full_export.jl` 独立运行时自己加载核心，被 `run.jl` include 时靠
+`@isdefined(SiteLayout)` 跳过重复加载。
 
 `Getphase_MPS_run.jl` 是唯一配置面；其余文件都是它或用户的直接调用目标。
 
@@ -190,6 +197,25 @@ total_obs_csv(; Nstep = 20, dt = DEFAULT_DT, geom = GRAPH, outfile = nothing)
 | `result_stem(R, Δf; dt) -> String` | 文件名主干 |
 | `data_dir(label = GRAPH) / plots_dir(label = GRAPH)` | 输出目录（不存在则建） |
 
+**脉冲产物（自描述）**
+
+| 签名 | 语义 |
+|---|---|
+| `OPT_PULSE_FULL` | `DATA/MPSresult/grape_pulse_full.csv` |
+| `pulse_meta_path() -> String` | `DATA/MPSresult/grape_task.txt` |
+| `read_pulse_meta(path) -> NamedTuple or nothing` | 读 task / graph / R / N / delta_convention / best_* |
+| `write_pulse_meta(path, k => v, ...)` | 写同一种格式 |
+| `check_pulse_meta(meta, l)` | 图名或 R 不一致时告警 |
+
+**几何**
+
+| 签名 | 语义 |
+|---|---|
+| `geometry_for(R; graph = GRAPH)` | **全库唯一** R → 几何映射。`grape` 与 `opt` 共用 |
+| `base_layout(name = GRAPH)` | 基准形状，按图名缓存 |
+| `index_to_bitstring(k, N; alphabet = :binary / :gr)` | 索引 → 位串（两种字母表唯一实现） |
+| `bitstring_to_index(s)` | 位串 → 索引，g/r 与 0/1 都接受，不可混用 |
+
 **观测量**
 
 | 签名 | 语义 |
@@ -260,7 +286,9 @@ H(t) = H_int + Ω_re(t)·Σ_i (σx_i/2) + Ω_im(t)·Σ_i (−σy_i/2) + Δ(t)·�
 | `NPROCS` | 多进程 worker 数。0 表示不使用多进程 |
 | `DT_FINE` | `nothing` 表示用 `DEFAULT_DT` |
 | `OPT_R` / `OPT_DT` | `opt` 模式的 R 与 dt |
-| `TARGET_STATES` | GRAPE 目标态，**位串**列表 |
+| `TASK` | GRAPE 的任务哈密顿量：`"maxcut"` / `"mwis"` / `"custom"` |
+| `TASK_LAMBDA` | `mwis` 的边惩罚系数（>1） |
+| `TASK_DIAG` | `custom` 的 2^N 个对角元 |
 | `GRAPE_ITERS` | GRAPE 迭代次数 |
 
 `Getphase_MPS.jl` 顶部另有三个全局常量：
@@ -317,10 +345,12 @@ graphs/<名>_coords.csv   id;x;y             坐标，分号分隔，0 起
 2. 改 `Getphase_MPS.jl` 的 `const GRAPH = "<新名>"`
 3. 确认 `load_graph` 内的 `check_layout` 通过（近简并检查）
 
-**换 GRAPE 目标态**
+**换 GRAPE 任务哈密顿量**
 
-改 `run.jl` 的 `TARGET_STATES`（位串列表），跑 `MODE = "grape"` 重新导出脉冲，
-再跑 `MODE = "opt"`。
+改 `run.jl` 的 `TASK`（`maxcut` / `mwis` / `custom`；`custom` 还要填
+`TASK_DIAG`），跑 `MODE = "grape"` 重新导出脉冲，再跑 `MODE = "opt"`。
+`grape` 和 `opt` 现在都用 `geometry_for(R)` 的 `:scaled` 几何，坐标一致；
+任务代价对角元在 `TaskHamiltonian.jl` 里定义。
 
 **加一个观测量**
 

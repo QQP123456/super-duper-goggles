@@ -25,7 +25,7 @@ const MODE   = "smoke"   # full | fine | smoke | agg | opt | help
                          #   fine   全量 380 点，dt=1e-3     （更准，约 1.7 倍慢）
                          #   agg    不计算，只把已有 CSV 聚合成 total2.csv / total_obs.csv
                          #   opt    用 GRAPE 脉冲演化 R=6 单点
-                         #   grape  重跑 GRAPE 并导出含虚部的脉冲
+                         #   grape  按 TASK 任务哈密顿量跑 target-free GRAPE
                          #   help   打印用法
 const NPROCS = 20        # 多进程 worker 数；0 = 不用多进程（就用当前进程的线程）
                          # 上限由内存定，不是由核数：实测每个 worker 常驻约 1 GB
@@ -38,10 +38,15 @@ const DT_FINE = nothing  # nothing = 按 MODE 的默认；也可以写 1e-3 / 2e
 const OPT_R   = 6.0      # opt 模式的 R
 const OPT_DT  = nothing  # opt 模式的 dt；nothing = 用 DEFAULT_DT（与扫描同一个默认值）
 
-# GRAPE 的目标态，**位串**（不是整数索引——索引依赖比特顺序约定，位串肉眼可验）。
-# 不一定是 MaxCut 解：想优化到别的态，直接改这里。
-const TARGET_STATES = ["grgrgrg", "rgrgrgr"]
-const GRAPE_ITERS   = 20   # GRAPE 迭代次数；20 次跑不到收敛（J_T≈0.52），加大更准
+# ===== GRAPE 的任务哈密顿量（不再填目标态）=====
+# 优化是 target-free 的：J_T = <psi(T)| H_task |psi(T)>，不需要预先知道解。
+#   "maxcut" : H = -Σ_{(i,j)∈E} (1 - Z_i Z_j)/2
+#   "mwis"   : H = -Σ_i n_i + λ Σ_{(i,j)∈E} n_i n_j   (λ > 1，基态是 MWIS)
+#   "custom" : 用 TASK_DIAG 直接给 2^N 个对角元
+const TASK        = "maxcut"
+const TASK_LAMBDA = 2.0
+const TASK_DIAG   = Float64[]     # 仅 "custom" 用；长度必须是 2^N
+const GRAPE_ITERS = 20            # GRAPE 迭代次数（target-free 通常 20–50）
 
 # 注：图名（GRAPE 用的也是同一张）定在 Getphase_MPS.jl 顶部的 `const GRAPH`,
 # 因为 data_dir()/plots_dir() 的默认值取自它，必须只有一处。
@@ -61,13 +66,16 @@ function print_help()
         fine               全量，dt=1e-3（更准，约 1.7 倍慢）
         agg                不计算，只聚合已有 CSV
         opt [dt] [R]       用 GRAPE 脉冲演化单点，默认 dt=DEFAULT_DT, R=6.0
-        grape [迭代数]     重跑 GRAPE 并完整导出（含 Ω 虚部），默认 20 次
+        grape [迭代数]     按 TASK 任务哈密顿量跑 target-free GRAPE，导出脉冲
+                           TASK = maxcut | mwis | custom（见文件顶部配置区）
         help               显示这段说明
 
-    输出:
-      全分布 CSV        D:\\Desktop\\DATA\\GRAPE_opt_MPS\\7atoms,R=6,Δ=[-6.0, 6.0]\\
-      聚合结果          D:\\Desktop\\DATA\\result\\total2.csv, total_obs.csv
-      opt 模式          ...\\My_result_deltaabs_mps.csv（不碰 GRAPE_opt\\ 下的数据）
+    输出（都在 DATA\\MPSresult\\ 下）:
+      扫描数据          <图名>\\data\\{R}_{f}Ω0.csv 与 _obs.csv
+      聚合结果          <图名>\\data\\total2.csv, total_obs.csv
+      图                <图名>\\plots\\*.png
+      grape 脉冲        grape_pulse_full.csv + grape_task.txt
+      opt 结果          <图名>\\data\\My_result_grape_full.csv
     """)
 end
 
@@ -123,10 +131,22 @@ elseif mode_str == "opt"
     println("GRAPE 优化脉冲路径：R=$(opt_r_cfg), dt_fine=$(dt_opt)")
     Solve_equation_opt_mps(opt_r_cfg; dt_fine = dt_opt)
 
+elseif mode_str == "grape"
+    iters = length(ARGS) >= 2 ? parse(Int, ARGS[2]) : GRAPE_ITERS
+    println("target-free GRAPE：TASK=$(TASK), iters=$(iters), R=$(OPT_R)")
+    include(joinpath(@__DIR__, "grape_full_export.jl"))
+    # 几何只从 geometry_for 来 —— 与 opt 模式同一个入口
+    grape_full_export(geometry_for(OPT_R);
+                      opt_step = iters,
+                      task = TASK,
+                      task_lambda = TASK_LAMBDA,
+                      task_diag = TASK_DIAG)
+
 else
     # smoke / full / fine 三条都是"跑一批点"
     issmoke = mode_str == "smoke"
-    dt = dt_fine_cfg === nothing ? (mode_str == "fine" ? 1e-3 : 2e-3) : Float64(dt_fine_cfg)
+    dt = dt_fine_cfg === nothing ?
+         (mode_str == "fine" ? 1e-3 : DEFAULT_DT) : Float64(dt_fine_cfg)
     tasks = issmoke ? scan_tasks()[1:3] : scan_tasks()
     # smoke 是纯管线测试：强制重算、写到临时目录、不聚合 ——
     # 否则"点已存在就跳过"会让它啥也不干（真跑起来只要 0.1 分钟）。

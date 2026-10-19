@@ -25,6 +25,7 @@ using NetworkLayout, Graphs
 
 # 几何的唯一入口。siteinds / 距离表 / 坐标都从这里来。
 include(joinpath(@__DIR__, "Geometry.jl"))
+include(joinpath(@__DIR__, "TaskHamiltonian.jl"))
 
 # ITensors 内部张量收缩与 BLAS 会自己开线程；外层还要用 Threads.@threads
 # 跑 380 个点，不限制就会过度订阅。
@@ -131,16 +132,27 @@ const GEOM_MODE = :scaled
 """
 const GRAPH = "7atoms"
 
-const _BASE_CACHE = Ref{Union{Nothing,SiteLayout}}(nothing)
-"基准形状（只在 :scaled 模式下用到）。"
-function base_layout()
-    _BASE_CACHE[] === nothing && (_BASE_CACHE[] = load_graph(GRAPH))
-    return _BASE_CACHE[]
+const _BASE_CACHE = Dict{String,SiteLayout}()
+"基准形状（只在 :scaled 模式下用到）。按图名缓存，换图不会读到旧缓存。"
+function base_layout(name::AbstractString = GRAPH)
+    return get!(_BASE_CACHE, String(name)) do
+        load_graph(String(name))
+    end
 end
 
-"给定扫描变量 R，返回该点要用的几何。"
-geometry_for(R::Real) = GEOM_MODE === :legacy ? layout_legacy(R) :
-                                                 layout_for_R(base_layout(), R)
+"""
+    geometry_for(R; graph = GRAPH) -> SiteLayout
+
+**全库唯一一处**把扫描变量 R 映射成几何的地方。
+
+`MODE="grape"`（优化脉冲）和 `MODE="opt"`（回放脉冲）都从这里取布局，
+所以两者在结构上不可能各用一套坐标。此前 `grape_full_export.jl` 自带一个
+`grape_layout(name, R)` 又拼了一遍 `layout_for_R`，等于第二个入口。
+"""
+function geometry_for(R::Real; graph::AbstractString = GRAPH)
+    return GEOM_MODE === :legacy ? layout_legacy(R) :
+                                   layout_for_R(base_layout(graph), R)
+end
 
 # =============================================================================
 #  B. 格点 / MPO / MPS -> 向量
@@ -277,7 +289,8 @@ struct EvolutionResult
 end
 
 """
-    evolve_mps(R, Δf; kwargs...) -> EvolutionResult
+    evolve_mps(l::SiteLayout, Δf; kwargs...) -> EvolutionResult
+    evolve_mps(R::Real, Δf; kwargs...) -> EvolutionResult
 
 **只做演化**：不写盘、不建目录、不打印（除非 `quiet=false`）。
 返回的 `vecs` / `obs` 可以直接拿来断言、拟合或画图——
@@ -358,6 +371,15 @@ function evolve_mps(l::SiteLayout, Δf;
     end
     return EvolutionResult(l.N, l.R, Float64(Δf), dt_fine, times, vecs, obs, ψ)
 end
+
+"""
+    evolve_mps(R::Real, Δf; kwargs...) -> EvolutionResult
+
+便捷重载：`R` → `geometry_for(R)` → `evolve_mps(::SiteLayout, …)`。
+存在的唯一理由是让验证脚本用 `R` 就能调，不必自己拼布局——
+**callers 与 tests 因此穿过同一个 seam**。
+"""
+evolve_mps(R::Real, Δf; kwargs...) = evolve_mps(geometry_for(R), Δf; kwargs...)
 
 """
     dt_tag(dt) -> String
@@ -476,13 +498,82 @@ end
 """
 const OPT_PULSE_FULL = joinpath(RESULT_ROOT, "grape_pulse_full.csv")
 
+"GRAPE 脉冲产物的 sidecar。与脉冲 CSV 一起构成自描述的产物。"
+pulse_meta_path() = joinpath(RESULT_ROOT, "grape_task.txt")
+
+"""
+    read_pulse_meta(path = pulse_meta_path()) -> NamedTuple or nothing
+
+读 `grape_task.txt`（`key = value` 每行一条）。**这是「这条脉冲是什么」的唯一事实来源**：
+任务类型、图、R、N、Δ 的符号约定都记录在这里，而不是散落在各个脚本的常量里。
+
+文件不存在时返回 `nothing`，调用方自己决定回退到哪个默认值。
+"""
+function read_pulse_meta(path::AbstractString = pulse_meta_path())
+    isfile(path) || return nothing
+    d = Dict{String,String}()
+    for line in eachline(path)
+        i = findfirst('=', line)
+        i === nothing && continue
+        d[strip(line[1:prevind(line, i)])] = strip(line[nextind(line, i):end])
+    end
+    g(k) = get(d, k, "")
+    num(k, default) = haskey(d, k) && !isempty(d[k]) ?
+                      something(tryparse(Float64, d[k]), default) : default
+    int(k, default) = haskey(d, k) && !isempty(d[k]) ?
+                      something(tryparse(Int, d[k]), default) : default
+    return (; task        = g("task"),
+              task_lambda = num("task_lambda", 2.0),
+              graph       = g("graph"),
+              R           = something(num("R", nothing), NaN),
+              N           = int("N", -1),
+              delta_convention = g("delta_convention"),
+              opt_step    = int("opt_step", -1),
+              best_index  = int("best_index", -1),
+              best_bitstring = g("best_bitstring"),
+              best_probability = num("best_probability", NaN),
+              expected_task_cost = num("expected_task_cost", NaN),
+              min_task_cost = num("min_task_cost", NaN))
+end
+
+"把 `NamedTuple`/关键字对写成 `grape_task.txt` 的同一种格式。"
+function write_pulse_meta(path::AbstractString, pairs::Vararg{Pair})
+    isdir(dirname(path)) || mkpath(dirname(path))
+    open(path, "w") do io
+        for (k, v) in pairs
+            println(io, "$(k) = $(v)")
+        end
+    end
+    return path
+end
+
+"""
+    check_pulse_meta(meta, l) -> nothing
+
+脉冲与将要回放它的几何是否一致。不一致时**告警**（不是静默算错）。
+"""
+function check_pulse_meta(meta, l::SiteLayout)
+    meta === nothing && return nothing
+    if !isempty(meta.graph) && meta.graph != l.label
+        @warn "脉冲是在图 $(meta.graph) 上优化的，当前几何是 $(l.label)"
+    end
+    if isfinite(meta.R) && abs(meta.R - l.R) > 1e-9
+        @warn "脉冲是在 R=$(meta.R) 上优化的，当前 R=$(l.R)"
+    end
+    return nothing
+end
+
 function Solve_equation_opt_mps(R::Float64 = 6.0;
                                 pulse_file::Union{Nothing,String} = nothing,
+                                meta_file::Union{Nothing,String} = nothing,
                                 kwargs...)
     f = pulse_file === nothing ? OPT_PULSE_FULL : pulse_file
     l = geometry_for(R)
+    meta = read_pulse_meta(meta_file === nothing ? pulse_meta_path() : meta_file)
+    check_pulse_meta(meta, l)
 
-    # 首选：含虚部的完整脉冲 -> 走 GRAPE 约定（σy 项 + 失谐反号）
+    # 首选：含虚部的完整脉冲 -> 走 grape_full 约定（σy 项 + HΔ=+Σn；
+    # 与 build_Ht_opt 的 -iΔ·n 一致，不需要再 flip Δ）
     if isfile(f)
         p = get_opt_pulse_full(f)
         if p.Ω_im !== nothing
@@ -552,7 +643,7 @@ function scan_tasks(Nstep::Int = 20)
     return tasks
 end
 
-function getphase_mps(; Nstep::Int = 20, dt_fine::Float64 = 1e-3,
+function getphase_mps(; Nstep::Int = 20, dt_fine::Float64 = DEFAULT_DT,
                       save_full::Bool = true,
                       maxdim::Union{Nothing,Int} = nothing,
                       tasks::Union{Nothing,Vector{Tuple{Float64,Float64}}} = nothing,
