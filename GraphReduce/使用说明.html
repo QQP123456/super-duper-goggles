@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="UDG Windows 工具离线说明：生成图、保几何缩减、接入 MPS、恢复原图解。">
+<title>UDG Windows · 使用说明</title>
+<style>
+:root{--ink:#172d42;--muted:#5c6f7d;--line:#dbe4e9;--paper:#fff;--bg:#f3f6f8;--blue:#176caa;--teal:#087b70;--light:#eaf5f3;--amber:#986315;--radius:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #65b8de;outline-offset:3px}code,pre{font-family:Consolas,"Cascadia Mono",monospace}code{background:#eef2f5;padding:2px 5px;border-radius:5px;overflow-wrap:anywhere}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.8}pre code{background:none;padding:0}.layout{max-width:1360px;margin:auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:38px;padding:30px 36px 70px}.sidebar{position:sticky;top:26px;align-self:start}.brand{font-size:19px;font-weight:750;letter-spacing:-.4px}.brand small{display:block;color:var(--muted);font-size:12px;font-weight:400;letter-spacing:1px;margin:4px 0 20px}.sidebar nav{display:grid;gap:3px}.sidebar nav a{padding:7px 11px;color:var(--muted);font-size:14px;border-left:2px solid transparent}.sidebar nav a:hover{background:#e5eef3;border-left-color:var(--blue);color:var(--ink);text-decoration:none}.sidebar .links{margin-top:25px;border-top:1px solid var(--line);padding-top:17px;display:grid;gap:7px;font-size:13px}.version{font-size:12px;color:var(--muted);margin-top:20px}main{min-width:0}.hero{padding:35px 38px;background:linear-gradient(120deg,#123b55,#176567);color:white;border-radius:22px}.eyebrow{font-size:12px;letter-spacing:2px;color:#b4dfe0}.hero h1{font-size:clamp(28px,3.2vw,43px);line-height:1.28;letter-spacing:-1px;margin:12px 0 15px}.hero p{color:#d9ecec;max-width:650px;margin:0}.badges{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 0}.badge{font-size:12px;padding:3px 10px;border:1px solid #ffffff45;border-radius:30px}.intro{margin:20px 0 28px;color:var(--muted);font-size:14px}.intro strong{color:var(--ink)}section{margin:28px 0;padding:28px 30px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}section h2{font-size:23px;letter-spacing:-.5px;margin:0 0 12px;line-height:1.5}section h2 .num{font:13px Consolas,monospace;color:var(--teal);margin-right:12px}h3{font-size:17px;margin:22px 0 9px}p{margin:9px 0 14px}.muted{color:var(--muted)}.small{font-size:13px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}.card{padding:18px;border:1px solid var(--line);border-radius:12px;background:#fafcfd}.card strong{display:block;font-size:17px;margin-bottom:5px}.card .number{font-size:12px;letter-spacing:1px;color:var(--teal);margin-bottom:7px}.callout{padding:14px 18px;border-left:4px solid var(--teal);border-radius:0 9px 9px 0;background:var(--light);margin:17px 0;font-size:14px}.callout.warn{background:#fff7e8;border-left-color:#c48d32}.steps{padding-left:23px;margin:15px 0}.steps li{padding:5px 0 10px 5px}.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:20px 0}.flow div{padding:15px 7px;background:#edf5f8;border-radius:10px;text-align:center;font-size:13px}.flow span{display:block;font:11px Consolas;color:var(--teal);margin-bottom:5px}.flow b{display:block}.flow small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:18px 0}.tab{padding:9px 14px;border:0;background:none;color:var(--muted);border-bottom:3px solid transparent}.tab[aria-selected=true]{border-color:var(--teal);color:var(--teal);font-weight:700}[hidden]{display:none!important}.codebox{position:relative;background:#142d40;color:#e1eef5;border-radius:11px;padding:37px 17px 16px;margin:13px 0}.copy{position:absolute;right:10px;top:8px;background:#ffffff13;color:#cce3ed;border:1px solid #ffffff30;border-radius:6px;font-size:11px;padding:2px 9px}.codebox code{color:inherit}.table-wrap{overflow:auto;margin:15px 0}table{width:100%;border-collapse:collapse;font-size:14px}th{background:#eef4f6;text-align:left;font-weight:650}th,td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:550}td code{font-size:12px}.tree{background:#f6f8fa;border:1px solid var(--line);padding:17px;border-radius:10px;color:#3b5265;font-size:12px}.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:18px 0}label{display:block;font-size:13px;color:var(--muted)}input,select{width:100%;padding:8px 10px;border:1px solid #cbd8df;border-radius:7px;background:white;color:var(--ink);margin-top:4px}input:invalid{border-color:#c37558}.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}.result{background:#eef7f6;border:1px solid #c6e1dc;border-radius:11px;padding:18px}.result .big{font-size:32px;font-weight:750;line-height:1.3;color:#087164}.result .label{font-size:13px;color:var(--muted)}details{border-bottom:1px solid var(--line);padding:13px 0}details:last-child{border:0}summary{cursor:pointer;font-weight:650;font-size:15px}details p{color:var(--muted);font-size:14px;margin:9px 0 5px}.footer{color:var(--muted);font-size:12px;padding:10px 4px 20px}.error{color:#a34232;font-size:13px;min-height:24px}.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.buttonlink{display:inline-block;padding:8px 15px;border:1px solid #b4c9d4;border-radius:8px;font-size:13px}.print{border:1px solid #b4c9d4;background:white;color:var(--ink);border-radius:8px;padding:7px 15px;font-size:13px}
+@media(max-width:980px){.layout{grid-template-columns:1fr;padding:20px;gap:15px}.sidebar{position:static}.sidebar nav{display:flex;flex-wrap:wrap;gap:3px}.sidebar nav a{padding:4px 9px;border:0}.sidebar .links,.sidebar .version{display:none}.brand small{margin:0 0 10px}.hero{padding:28px}.cards{grid-template-columns:1fr}.card strong{font-size:16px}.flow{grid-template-columns:repeat(5,minmax(0,1fr))}section{padding:23px}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){body{font-size:15px}.layout{padding:12px}.hero{padding:24px}.hero h1{font-size:29px}.flow{grid-template-columns:1fr}.flow div{text-align:left;padding:9px 13px}.flow span,.flow b,.flow small{display:inline;margin-right:8px}.pair,.formgrid{grid-template-columns:1fr}.tabs{gap:0}.tab{padding:9px 10px}section{padding:20px 17px}th,td{padding:9px;font-size:12px}}
+@media print{body{background:white;color:black;font-size:11pt}.layout{display:block;max-width:none;padding:0}.sidebar,.copy,.print,.formgrid,#builder-error{display:none}.hero{background:none;color:black;border:1px solid #888;padding:18px}.hero p,.eyebrow{color:#444}.badges .badge{border-color:#aaa;color:#444}section{break-inside:auto;margin:15px 0;padding:18px;border-color:#bbb}.cards,.flow,.pair{break-inside:avoid}.codebox{background:#f1f1f1;color:black;border:1px solid #bbb;padding:14px}a{color:black}h2,h3{break-after:avoid}.footer{font-size:9pt}@page{margin:16mm}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand">UDG Windows<small>使用说明 · 2026.10.29</small></div>
+ <nav aria-label="说明目录">
+  <a href="#start">01　从这里开始</a><a href="#workflow">02　完整流程</a>
+  <a href="#commands">03　命令行操作</a><a href="#generator">04　配置生成器</a>
+  <a href="#mps">05　接入你的 MPS</a><a href="#output">06　结果看哪里</a>
+  <a href="#restore">07　恢复与窗口</a><a href="#tested">08　已验证的结果</a>
+  <a href="#faq">09　常见问题</a>
+ </nav>
+ <div class="links"><a href="PROJECT.md">完整项目描述 · Markdown ↗</a><a href="README.md">简短 README ↗</a><a href="VALIDATION.md">验收记录 ↗</a></div>
+ <div class="version">离线页面 · 无外部资源<br>Windows x64 + Python 3.10+</div>
+</aside>
+<main>
+<header class="hero">
+ <div class="eyebrow">中性原子图优化 · 本地工具</div>
+ <h1>把图缩小，交给 MPS，<br>再还原成原图的解。</h1>
+ <p>生成图、保几何缩减和原图解恢复，已整合为 Windows 直接运行工具。你只需提供 MPS 对核图的选择结果。</p>
+ <div class="badges"><span class="badge">无需 Linux / WSL</span><span class="badge">完整保护规则集</span><span class="badge">自动恢复与校验</span></div>
+</header>
+<p class="intro"><strong>先记住：</strong>双击 <code>run.cmd</code> 打开菜单，想先试一遍就双击 <code>demo.cmd</code>。使用本机的 <code>python</code>，不需要安装额外 Python 库。</p>
+
+<section id="start">
+ <h2><span class="num">01</span>第一次使用</h2>
+ <div class="cards">
+  <div class="card"><div class="number">先试跑</div><strong>双击 demo.cmd</strong><span class="muted small">自动生成400点图，完成缩减、演示求解和恢复。先确认整套工具能运行。</span></div>
+  <div class="card"><div class="number">生成自己的图</div><strong>run.cmd → 选 2</strong><span class="muted small">输入顶点数、距离阈值和种子。输出图、坐标和参数文件。</span></div>
+  <div class="card"><div class="number">接你的求解器</div><strong>run.cmd → 选 3</strong><span class="muted small">粘贴生成的 .metis 路径。缩减后会显示等待解的位置，接着运行你的 MPS。</span></div>
+ </div>
+ <div class="callout">工具已经带有 <code>bin/reduce_and_lift.exe</code>。你不用另开 Linux，也不用手动启动 LearnAndReduce。</div>
+ <p class="small muted">本页与两个 .cmd 文件在同一个文件夹。请在资源管理器中双击它们；网页不会替你执行本地程序。整个文件夹可以一起复制或解压到别处使用。</p>
+</section>
+
+<section id="workflow">
+ <h2><span class="num">02</span>谁做哪一步</h2>
+ <div class="flow" role="img" aria-label="生成UDG、完整规则缩减、MPS求解、原图恢复、校验输出">
+  <div><span>1</span><b>生成 UDG</b><small>本工具</small></div><div><span>2</span><b>缩减成核</b><small>Windows 引擎</small></div><div><span>3</span><b>解核图</b><small>你的 MPS</small></div><div><span>4</span><b>恢复原图解</b><small>完整恢复记录</small></div><div><span>5</span><b>校验并输出</b><small>本工具</small></div>
+ </div>
+ <p>“核”就是缩减后留下的图。保护模式保留剩余顶点的原坐标和原有连边，因此输入本来是 UDG 时，核仍是同一个距离阈值下的 UDG。部分规则会改写权重，并记录相应恢复操作。</p>
+ <p>MPS 不必和缩减器用同一种语言。它读核图，输出一个合法的 0/1 向量，控制端就能继续恢复。</p>
+</section>
+
+<section id="commands">
+ <h2><span class="num">03</span>菜单操作或命令行，选一种就行</h2>
+ <div class="tabs" role="tablist" aria-label="操作方式">
+  <button class="tab" id="tab-menu" role="tab" aria-selected="true" aria-controls="panel-menu">菜单操作</button>
+  <button class="tab" id="tab-cli" role="tab" aria-selected="false" aria-controls="panel-cli">命令行操作</button>
+ </div>
+ <div id="panel-menu" role="tabpanel" aria-labelledby="tab-menu">
+  <ol class="steps">
+   <li>双击 <code>run.cmd</code>，选 <strong>2</strong>。生成结束后记下 <code>data/graph_….metis</code> 的位置。</li>
+   <li>再次打开 <code>run.cmd</code>，选 <strong>3</strong>，粘贴刚才的图路径。<strong>这次窗口保留打开。</strong></li>
+   <li>找到窗口提示的 <code>runs/mps_…/</code> 目录，把其中的核图交给 MPS。</li>
+   <li>MPS 将结果写成同目录的 <code>kernel_solution.txt</code>。工具自动继续，输出 <code>lifted.sol</code>。</li>
+  </ol>
+ </div>
+ <div id="panel-cli" role="tabpanel" aria-labelledby="tab-cli" hidden>
+  <p>在 PowerShell 或 cmd 中先进入本工具目录。每条命令单独运行，保持为一整行。</p>
+  <div class="codebox"><button class="copy" type="button">复制</button><pre><code>cd D:\Desktop\code\ARIS-lab\mwis-reduction\UDG-Windows</code></pre></div>
+  <h3>① 生成图</h3>
+  <div class="codebox"><button class="copy" type="button">复制</button><pre><code>python udg.py generate --mode poisson --n 400 --density 1 --rb 2 --seed 1 --weights uniform --wmax 10 --out data/mygraph</code></pre></div>
+  <h3>② 缩减并等待 MPS</h3>
+  <div class="codebox"><button class="copy" type="button">复制</button><pre><code>python udg.py reduce --graph data/mygraph.metis --out-dir runs/myrun --wait-seconds 86400</code></pre></div>
+  <p class="small muted">本例等待一天。输出目录必须是新目录或空目录；下次运行改成 myrun2 等新名字。</p>
+  <h3>③ 完成后，再检查一次</h3>
+  <div class="codebox"><button class="copy" type="button">复制</button><pre><code>python udg.py verify --run-dir runs/myrun --rb 2</code></pre></div>
+ </div>
+</section>
+
+<section id="generator">
+ <h2><span class="num">04</span>怎样生成不排成方格的图</h2>
+ <p>选 <code>poisson</code> 模式，就是固定点数的均匀随机撒点。<code>rb</code> 是连边距离阈值：两点距离不超过它就连边。阈值和坐标使用同一长度单位。</p>
+ <h3>按你的参数生成命令</h3>
+ <form id="builder" novalidate>
+  <div class="formgrid">
+   <label>顶点数 n<input id="param-n" type="number" min="1" step="1" value="400"></label>
+   <label>点密度<input id="param-density" type="number" min="0.0001" step="any" value="1"></label>
+   <label>连边阈值 rb<input id="param-rb" type="number" min="0.0001" step="any" value="2"></label>
+   <label>随机种子<input id="param-seed" type="number" step="1" value="1"></label>
+   <label>权重方式<select id="param-weights"><option value="uniform">随机整数权重</option><option value="unit">全1：无权图</option></select></label>
+   <label>最大随机权重<input id="param-wmax" type="number" min="1" step="1" value="10"></label>
+  </div>
+  <p id="builder-error" class="error" aria-live="polite"></p>
+  <div class="codebox"><button class="copy" type="button">复制</button><pre><code id="generated-command">python udg.py generate --mode poisson --n 400 --density 1 --rb 2 --seed 1 --weights uniform --wmax 10 --out data/mygraph</code></pre></div>
+ </form>
+ <p class="small muted">这里只生成命令，不执行程序。将命令粘贴到工具目录的终端运行。新图会写入 data/mygraph 前缀；要保留不同图，请换输出名字。</p>
+ <div class="table-wrap"><table><thead><tr><th>模式</th><th>作用</th><th>示例参数</th></tr></thead><tbody>
+  <tr><td>poisson</td><td>随机撒点</td><td><code>--n 400 --density 1</code></td></tr>
+  <tr><td>lattice</td><td>方格，按概率保留格点</td><td><code>--L 20 --rho 0.9</code></td></tr>
+  <tr><td>jitter</td><td>方格加坐标抖动</td><td><code>--L 20 --rho 0.9 --jitter 0.15</code></td></tr>
+ </tbody></table></div>
+ <p class="small muted">随机模式可增加 <code>--min-dist</code> 限制最小间距。限制过严时可能放不满目标点数，要检查实际输出 n。不同排布生成的是不同输入图，不能把已有问题换一种连边后仍当作原问题。</p>
+</section>
+
+<section id="mps">
+ <h2><span class="num">05</span>MPS 只需要遵守这个接口</h2>
+ <div class="pair">
+  <div class="card"><strong>读取</strong><p class="small"><code>kernel.kernel_graph</code><br>图的边与缩减后的权重。</p><p class="small"><code>kernel.coords.tsv</code><br>核顶点在原坐标系中的位置。</p></div>
+  <div class="card"><strong>写回</strong><p class="small"><code>kernel_solution.txt</code><br>按核顶点顺序，每行一个0或1，写到本轮运行目录。</p><p class="small muted">1表示选中，0表示不选。</p></div>
+ </div>
+ <div class="callout warn"><strong>权重要用对：</strong>必须使用 <code>kernel.kernel_graph</code> 中的新权重。坐标表的 <code>original_weight</code> 是原始权重，不能拿来解核。</div>
+ <h3>0/1 文件的样子</h3>
+ <p class="small muted">以下只举一个4点核的格式例子。实际应有恰好 k 行，k 是本轮核顶点数。</p>
+ <div class="codebox"><button class="copy" type="button">复制</button><pre><code>0
+1
+0
+1</code></pre></div>
+ <p>如果 MPS 为降低计算量重新排列了站点，写结果时要先换回核图的原顺序。MPS的波函数、占据概率或期望值不能直接填进这个文件；先得到一个经典0/1独立集。</p>
+ <p>建议先写 <code>kernel_solution.txt.tmp</code>，完成后再改名替换最终文件，避免工具读到未写完的结果。</p>
+ <details><summary>我用 Julia，怎样保存向量？</summary><p>假设 bits 已是按核顺序排列的合法0/1向量。路径替换为本轮实际输出路径。</p><div class="codebox"><button class="copy" type="button">复制</button><pre><code>using DelimitedFiles
+target = "D:/Desktop/code/ARIS-lab/mwis-reduction/UDG-Windows/runs/myrun/kernel_solution.txt"
+tmp = target * ".tmp"
+@assert all(x -&gt; x == 0 || x == 1, bits)
+writedlm(tmp, Int.(bits))
+mv(tmp, target; force=true)</code></pre></div></details>
+ <p class="small muted">编号不要混用：METIS邻居从1开始；核坐标表编号从0开始；0/1解文件只按行顺序对应顶点，不写编号。完整编号表在 PROJECT.md 第7节。</p>
+</section>
+
+<section id="output">
+ <h2><span class="num">06</span>最后看哪些结果</h2>
+ <div class="table-wrap"><table><thead><tr><th>你想看什么</th><th>打开这个文件</th><th>怎么理解</th></tr></thead><tbody>
+  <tr><td>原图最终选了哪些顶点</td><td><code>lifted.sol</code></td><td>按原图顶点顺序的0/1向量</td></tr>
+  <tr><td>本轮是否成功</td><td><code>result.json</code></td><td><code>status: "ok"</code>，检查项通过</td></tr>
+  <tr><td>最终总权重</td><td><code>result.json</code></td><td><code>lifted.weight_original</code></td></tr>
+  <tr><td>再次独立核验</td><td><code>verify.json</code></td><td>执行verify命令后，看 <code>verified</code></td></tr>
+  <tr><td>为什么出错</td><td><code>bridge.log</code> / <code>child.log</code></td><td>控制端与引擎的运行日志</td></tr>
+ </tbody></table></div>
+ <pre class="tree">runs/myrun/
+  input.metis                  原图副本
+  kernel.kernel_graph          给MPS的核图和新权重
+  kernel.coords.tsv            核坐标
+  kernel.ready.json            核已生成的标记
+  kernel_solution.txt          MPS写回的解
+  lifted.sol                   原图的解
+  result.json                  结果与校验
+  bridge.log / child.log       运行日志</pre>
+ <div class="callout"><strong>成功 ≠ 已证明最优。</strong>控制端验证解合法和恢复关系正确；外部MPS解统一标记为 <code>optimality_proven: false</code>。</div>
+</section>
+
+<section id="restore">
+ <h2><span class="num">07</span>为什么求解时还要保留窗口</h2>
+ <p>完整缩减可能改写权重，恢复时某个被删顶点是否补回来，要看 MPS 最后选了什么。引擎会保存一串有顺序的恢复记录，再按核解执行。</p>
+ <p>这些记录目前保存在<strong>正在运行的 Windows 引擎内存中</strong>。所以 MPS 可以在另一个窗口、另一个程序求解，但控制窗口需要保持打开。关闭后，只有mapping和offset不足以继续恢复。</p>
+ <div class="callout warn">目前支持“把核交给外部MPS，再恢复”，尚不支持“关闭所有程序，过几天只靠文件继续恢复”。</div>
+ <p>如果想取消，按 <code>Ctrl+C</code>，或在本轮运行目录创建名为 <code>CANCEL</code> 的空文件。取消后若要重试，使用新目录重新缩减。</p>
+</section>
+
+<section id="tested">
+ <h2><span class="num">08</span>哪些已经实际跑过</h2>
+ <div class="pair">
+  <div class="result"><div class="label">一键演示 · 400点 / 随机种子1 / 权重1–10</div><div class="big">400 → 128</div><div class="small muted">这是一个实测例子，不是任意输入都能达到的保证。</div></div>
+  <div class="result"><div class="label">核解恢复后的原图权重</div><div class="big">553 = 285 + 268</div><div class="small muted">原图权重 = offset + 核解权重。演示使用贪心，不证明最优。</div></div>
+ </div>
+ <p>Windows原生引擎回归、12张独立小图精确答案对照、13项桥接单元测试均通过。正常解、错误解、等待超时、旧文件检测、主动取消、中文/空格路径以及目录迁移也做过实际验证。</p>
+ <p class="small muted">MPS算法本身仍由你提供；目前验证的是文件对接与恢复链路。真实硬件还要检查最小间距、失谐范围及相互作用模型。完整记录见 <a href="VALIDATION.md">VALIDATION.md</a>，规则和边界见 <a href="PROJECT.md">PROJECT.md</a>。</p>
+</section>
+
+<section id="faq">
+ <h2><span class="num">09</span>常见问题</h2>
+ <details><summary>我还要开 Linux、启动 LearnAndReduce 吗？</summary><p>不需要。Windows入口直接启动本地 bin/reduce_and_lift.exe，不会自动调用WSL。仅需已安装的Python，无需pip依赖。</p></details>
+ <details><summary>缩减完窗口一直不退出，是卡住了吗？</summary><p>先看是否已生成 kernel.ready.json。若核已生成，它通常在等MPS把0/1解写到提示的位置。这是正常行为；检查目录和文件名是否是本轮的。</p></details>
+ <details><summary>我想等 MPS 很久，怎么设置？</summary><p>命令行增加 --wait-seconds 86400，表示最多等一天。菜单第3项已经使用这个值。--time-limit限制缩减阶段，不是MPS等待时间。</p></details>
+ <details><summary>输出目录被拒绝，为什么？</summary><p>目录必须新建或为空，防止拿到上一轮的核与解。更换 --out-dir 名字，不要把多个任务混在一个目录。</p></details>
+ <details><summary>MPS输出了向量，程序说不合法。</summary><p>检查是否恰好k个0/1、站点排列是否已换回核顺序、是否选了相邻顶点。默认错解会结束进程；若要继续等待修正，启动时加 --on-invalid wait。</p></details>
+ <details><summary>核已经空了，还要跑 MPS 吗？</summary><p>不需要。经典规则已经把该实例处理完，引擎立即恢复，工具直接输出原图解。</p></details>
+ <details><summary>我只有 .metis，没有坐标，能保证 UDG 吗？</summary><p>诱导子图会保留输入的图类，但没有坐标就不能独立核验输入的几何表示。建议始终保留生成器输出的图、坐标和参数三个文件。独立verify在缺少坐标时不会宣称几何验证通过。</p></details>
+ <details><summary>缩减越多，MPS一定越快吗？</summary><p>不一定。MPS耗时还与站点顺序、长程边、纠缠及键维有关。缩减率是顶点数量指标，实际加速要通过你的MPS对照实验测量。</p></details>
+ <details><summary>显示 python 找不到，或跳转到商店。</summary><p>使用本机真实的 python，不用Windows商店占位的 python3。可先在终端运行 python --version；本机验收版本是3.12.10。</p></details>
+ <div class="actions" style="margin-top:23px"><a class="buttonlink" href="PROJECT.md">查看完整项目描述 →</a><button class="print" type="button" id="print-guide">打印 / 保存为 PDF</button><a class="small" href="#start">回到开始 ↑</a></div>
+</section>
+<footer class="footer">UDG Windows · 2026-10-29 · 本说明随运行包保存，离线即可打开。参数与行为以当前交付代码为准。<span id="copy-status" role="status" aria-live="polite"></span></footer>
+</main>
+</div>
+<script>
+"use strict";
+document.querySelectorAll(".tab").forEach(function(button){button.addEventListener("click",function(){document.querySelectorAll(".tab").forEach(function(b){var active=b===button;b.setAttribute("aria-selected",String(active));document.getElementById(b.getAttribute("aria-controls")).hidden=!active;});});});
+async function copyText(text){if(navigator.clipboard && window.isSecureContext){try{await navigator.clipboard.writeText(text);return;}catch(e){}}var area=document.createElement("textarea");area.value=text;area.style.position="fixed";area.style.left="-9999px";document.body.appendChild(area);area.select();var ok=document.execCommand("copy");area.remove();if(!ok)throw new Error("copy unavailable");}
+document.querySelectorAll(".copy").forEach(function(button){button.addEventListener("click",async function(){try{await copyText(button.parentElement.querySelector("code").textContent);button.textContent="已复制";document.getElementById("copy-status").textContent=" 命令已复制。";}catch(e){button.textContent="请手动选择复制";}setTimeout(function(){button.textContent="复制";},2200);});});
+function updateCommand(){var n=Number(document.getElementById("param-n").value),density=Number(document.getElementById("param-density").value),rb=Number(document.getElementById("param-rb").value),seed=Number(document.getElementById("param-seed").value),wmax=Number(document.getElementById("param-wmax").value),weights=document.getElementById("param-weights").value;var err=document.getElementById("builder-error"),code=document.getElementById("generated-command");document.getElementById("param-wmax").disabled=weights==="unit";if(!Number.isInteger(n)||n<1||!Number.isFinite(density)||density<=0||!Number.isFinite(rb)||rb<=0||!Number.isInteger(seed)||(weights==="uniform"&&(!Number.isInteger(wmax)||wmax<1))){err.textContent="请填写正整数顶点数、正数密度和阈值、整数种子，以及有效权重。";code.textContent="参数未填写完整，暂不生成命令。";return;}err.textContent="";code.textContent="python udg.py generate --mode poisson --n "+n+" --density "+density+" --rb "+rb+" --seed "+seed+" --weights "+weights+(weights==="uniform"?" --wmax "+wmax:"")+" --out data/mygraph";}
+document.getElementById("builder").addEventListener("input",updateCommand);document.getElementById("builder").addEventListener("change",updateCommand);document.getElementById("builder").addEventListener("submit",function(event){event.preventDefault();});document.getElementById("print-guide").addEventListener("click",function(){window.print();});updateCommand();
+</script>
+</body>
+</html>
