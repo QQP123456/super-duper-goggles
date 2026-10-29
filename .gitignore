@@ -24,6 +24,15 @@ ARIS-lab/
 # UnitDiskMapping —— 第三方 Julia 包（QuEraComputing/UnitDiskMapping.jl 的 clone）
 UnitDiskMapping/
 
+# LearnAndReduce —— 第三方仓库（KarlsruheMIS/LearnAndReduce 的 clone）
+LearnAndReduce/
+
+# macOS 解压残留
+__MACOSX/
+
+# GraphReduce 的运行输出（每次 demo/run 都会生成新目录）
+GraphReduce/runs/
+
 # 临时截图（"2026-10-17 130432.png" 这种）
 20??-??-?? ??????.png
 
