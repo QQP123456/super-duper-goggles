@@ -1,0 +1,78 @@
+[
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\audit_reflection.jl",
+    "sha256": "1196ccc4ca9beb436ea8209dcf91dc49c554c8edbf19251283d8bf3c25134e1d"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\backend.jl",
+    "sha256": "714bf3adfec87064f8794edbd3f465f0d10c1d40b261c793fd1bb12f5af8e3d7"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\benchmark_backend.jl",
+    "sha256": "a21e165ee1fdd39308e42e48fbeac79f4beba316bbe7f9a55d522490e06d51b2"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\compact_backend.jl",
+    "sha256": "10126f2b8fb5541b88c00df51d2bb198b0f39c4ffb45b85b8be85b787b623d7f"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\local_validation.jl",
+    "sha256": "4ebb0456915351e223672032cd684dc728c279c0894bcb75b25ac33ab0710615"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\smooth_backend_merged.jl",
+    "sha256": "b2fe0458fa416422cafdb7882c5139209edca6f208ecebb6fb95a36ffc77cd6a"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\smooth_backend_prepared.jl",
+    "sha256": "df21fdc8862a5c15f7a8315002684eddd211112a68f26a65627f118ba0bdefd6"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\smooth_spectral_parts.jl",
+    "sha256": "e98404a5ca472a7243b5815db59adce377bd0657c4ec5bb3457157fc9d2aea4a"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\spectrum_workspace.jl",
+    "sha256": "c2a576d13fcfb4b2821b1429bad3b29326afc7e680d7b47930035aa2d63f405e"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\test_backend.jl",
+    "sha256": "7a8734a13f5a93a3545b3b615093976a67e10e7258d54a61fe2426968d110797"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\typed_factor_cache.jl",
+    "sha256": "4b6ff2ba6f732b6ab8896ad24c8898675ad3e3b84864998f38eb40f328ae2172"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\verify_merge.jl",
+    "sha256": "fa4f1d31676b22d639a052bfdbec2f65e3f13cbed7948cee068cc79c55ea124b"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\build_candidate.py",
+    "sha256": "c99fab6041c44ba91fc914d34fee81fe042fce2c53f60c9800f988ed777462ec"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\run_case.py",
+    "sha256": "2711d97a15280303e621bdbf1d7991aee8e5f0bad939cbecc47ed1984cf51275"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_speed_20261116\\factor_cache_parts_release.jl",
+    "sha256": "4b6ff2ba6f732b6ab8896ad24c8898675ad3e3b84864998f38eb40f328ae2172"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_speed_20261116\\smooth_spectral_parts.jl",
+    "sha256": "e98404a5ca472a7243b5815db59adce377bd0657c4ec5bb3457157fc9d2aea4a"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_speed_20261116\\spectrum_workspace.jl",
+    "sha256": "c2a576d13fcfb4b2821b1429bad3b29326afc7e680d7b47930035aa2d63f405e"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_speed_20261116\\smooth_backend_prepared.jl",
+    "sha256": "b63ec37a3edd99b24516544bde97b460a16fa15109890bda8bb593bd1b2dbc80"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_speed_20261116\\run_prepared.py",
+    "sha256": "5e18a9f4985225c522b3d476ce0489a4af500265726bc71d3349aacb277a3536"
+  }
+]

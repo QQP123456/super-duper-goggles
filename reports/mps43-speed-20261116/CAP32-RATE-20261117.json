@@ -1,0 +1,17 @@
+{
+  "source": "D:\\Desktop\\DATA\\GRAPE\\43atoms\\failed-20261116\\mps43-smooth-optimization-20261116\\train\\history.csv",
+  "scope": "previous completed43 run,29 newFG only; excludes cached baseline; forward phase-star applications,not individual bonds or backward replay",
+  "definition": "capped star has local_worst > max(cutoff*1.01,1e-14) at cap32; cutoff1e-6",
+  "denominator_per_FG": 6342,
+  "denominator_derivation": "fused150 intervals: initial half phase +149 full phases +final half phase =151 layers;42stars/layer",
+  "new_FG_count": 29,
+  "total_capped": 113107,
+  "total_star_applications": 183918,
+  "percent": 61.49860263813221,
+  "best_id": 29,
+  "best_capped": 4420,
+  "best_percent": 69.69410280668559,
+  "min_count": 3311,
+  "max_count": 4659,
+  "new_numerical_calls": 0
+}

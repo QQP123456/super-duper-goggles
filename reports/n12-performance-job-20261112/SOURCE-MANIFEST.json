@@ -1,0 +1,112 @@
+[
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\n12_performance_train.jl",
+    "frozen": "source\\exp\\n12_performance_train.jl",
+    "sha256": "50c713a831d186fab3e77ad559d858c6167426a1e9990d7536eead01b5ed00f1"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\n12_performance_evaluate.jl",
+    "frozen": "source\\exp\\n12_performance_evaluate.jl",
+    "sha256": "ae7fbaed4dada3921bb83fec9f5aeecd4423ad19ad5ba4b844038dda5cdcc238"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps_performance_backend.jl",
+    "frozen": "source\\exp\\mps_performance_backend.jl",
+    "sha256": "0590b75397bd171d4ffc6cf08c8b6bac7714d395472f08cc770753eafffebaaa"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\plot_n12_performance.py",
+    "frozen": "source\\exp\\plot_n12_performance.py",
+    "sha256": "98a380be1f320de4f7fdb0b7d35711ad79680ccdcc601fc7ee1150c49668991e"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\start_n12_performance.cmd",
+    "frozen": "source\\exp\\start_n12_performance.cmd",
+    "sha256": "e329f82019e35d242a026a1e23113ad674671c6462a671321356d75cd328ae59"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\run_n12_performance_job.py",
+    "frozen": "source\\exp\\run_n12_performance_job.py",
+    "sha256": "524f26c690d3fdd7cfb0fd59cfa993e67d04a686c9cf23424a685fa2451e1479"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\run_n12_svd_t3.py",
+    "frozen": "source\\exp\\run_n12_svd_t3.py",
+    "sha256": "1e43d8c01b8daeb537e22534d4b8b3318be482ad59d541d1d1a033e243fe837c"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\recovery_grid_adapter.jl",
+    "frozen": "source\\exp\\recovery_grid_adapter.jl",
+    "sha256": "5f03326ae4214164087ebb0752b0597a06a82a0f446412f355ef0613f18329ce"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\recovery_mps_backend.jl",
+    "frozen": "source\\exp\\recovery_mps_backend.jl",
+    "sha256": "fa0ffcb0039101ca7a1ee2bfad4003fc9bc0efecfba9b00cd77f58c350afb1d4"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\mps_grape_core.jl",
+    "frozen": "source\\MPS-UDG-Framework\\mps_grape_core.jl",
+    "sha256": "8bb01e40b1faf421363767e674d54329f0612d2ca5883fdb4d5881cbaa897f91"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\mps_phase_mpo.jl",
+    "frozen": "source\\MPS-UDG-Framework\\mps_phase_mpo.jl",
+    "sha256": "b4cd32b4e7af3d680c9e6d58d294675cc0d12ef94fcdb401b3291206a8390fcf"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\mps_svd_ad.jl",
+    "frozen": "source\\MPS-UDG-Framework\\mps_svd_ad.jl",
+    "sha256": "fda86b35d3345a661f42eacb729f02f185bf9c3d56f0e4b30b91d3f0de653d64"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\adapter_common.jl",
+    "frozen": "source\\MPS-UDG-Framework\\adapter_common.jl",
+    "sha256": "8ee765a649cde3c3004fd183b52b778a5ec3689a348b3859da6f4693e0af6973"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\LICENSE",
+    "frozen": "source\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\LICENSE",
+    "sha256": "73c6365ae6e2f46ed9eb2b3516cf80c0a1421f254e1a2c0dd534b9a6033c84fc"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\pullbacks.jl",
+    "frozen": "source\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\pullbacks.jl",
+    "sha256": "27858a55a2c74984adc7dcbb4ae4a56b70aa5e7f6a62f3a6ba3c58cb419f78f2"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\qr.jl",
+    "frozen": "source\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\qr.jl",
+    "sha256": "e8369d1e9d601fb2dbe809833069521a6a574e1554ba3e6fc7ba42f0aff310e8"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\README.md",
+    "frozen": "source\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\README.md",
+    "sha256": "92a54a2102274587f12837bb68c4b69159de5158cda6f50cd3f14b55fcce79da"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\svd.jl",
+    "frozen": "source\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\svd.jl",
+    "sha256": "c4fef5cede8254612167ce3f53d17fb75ebcf7a29dc3e35569621517e904bfdc"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\upstream-defaults.jl",
+    "frozen": "source\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\upstream-defaults.jl",
+    "sha256": "0582fa119ba640931b096e3fd8b1302d5500d5ebdf9ea2d4bdb140408886f22e"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-svd-t3-20261111\\input\\geometry.tsv",
+    "frozen": "input\\geometry.tsv",
+    "sha256": "6c9abaac8b527e786472f80545f43b4c26ad9ee0ff1c1b0d3d7c9501e6c307ad"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-svd-t3-20261111\\input\\pulse.csv",
+    "frozen": "input\\pulse.csv",
+    "sha256": "792f66b2591b972f1356cc46eb9eb90cab7e00f42e6c01ad2df477fb8e75e634"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-svd-t3-20261111\\source\\geometry\\Geometry.jl",
+    "frozen": "source\\geometry\\Geometry.jl",
+    "sha256": "2f03bc3f07e104ca2547ebdead81b5cf3a8f4f657d3e27f657058d454b23461d"
+  }
+]

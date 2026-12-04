@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "actual43_setup": {
+    "passed": true,
+    "variables": 453,
+    "model_builds": 0,
+    "solver_library_sha": "43faa1734b1489f2013d0bfcec4b7d4414fd1c2c66138d52ddcaa531f7070d80",
+    "physical_FG": 0,
+    "maxdim": 64,
+    "phase": "call_solver",
+    "pause_after_default": 0,
+    "cap": 64
+  },
+  "small_solver_tests": {
+    "pending_fg": {
+      "trajectory_bitwise_equal": true,
+      "passed": true,
+      "FG": 31,
+      "all_optimizer_fields_restored": true,
+      "accepted": 20,
+      "checksum_fallback_passed": true,
+      "identity_mismatch_rejected": true,
+      "boundary": "pending_fg"
+    },
+    "completed_fg": {
+      "trajectory_bitwise_equal": true,
+      "passed": true,
+      "FG": 31,
+      "all_optimizer_fields_restored": true,
+      "accepted": 20,
+      "checksum_fallback_passed": true,
+      "identity_mismatch_rejected": true,
+      "boundary": "completed_fg"
+    },
+    "accepted": {
+      "trajectory_bitwise_equal": true,
+      "passed": true,
+      "FG": 31,
+      "all_optimizer_fields_restored": true,
+      "accepted": 20,
+      "checksum_fallback_passed": true,
+      "identity_mismatch_rejected": true,
+      "boundary": "accepted"
+    }
+  },
+  "small_solver_processes": 7,
+  "small_solver_seconds": 30.360000000000582,
+  "supervisor_mock_tests": 4,
+  "checked_ready": true,
+  "pause_after_default": 0,
+  "physical_FG": 0,
+  "model_builds": 0,
+  "MPS_evolutions": 0,
+  "training_started": false,
+  "OS_shutdown_or_reboot": false,
+  "new_qualification": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\mps43-resume-20261117\\QUALIFICATION.json"
+}

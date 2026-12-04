@@ -1,0 +1,11 @@
+step,pattern_display,row,col,objective_offset
+1,RotatedGadget{WeightedGadget{TCon| Int64}},2,6,0
+2,ReflectedGadget{WeightedGadget{TrivialTurn| Int64}},4,10,0
+3,WeightedGadget{BranchFixB| Int64},3,14,-2
+4,WeightedGadget{Turn| Int64},6,6,-2
+5,ReflectedGadget{WeightedGadget{Cross{true}| Int64}},7,10,-2
+6,WeightedGadget{TCon| Int64},7,14,0
+7,WeightedGadget{Turn| Int64},10,10,-2
+8,WeightedGadget{TrivialTurn| Int64},11,14,0
+9,WeightedGadget{UnitDiskMapping.DanglingLeg| Int64},4,14,-2
+10,RotatedGadget{WeightedGadget{UnitDiskMapping.DanglingLeg| Int64}},3,3,-2

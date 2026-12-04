@@ -1,0 +1,9 @@
+{
+  "status": "implemented_and_tested",
+  "training_started": false,
+  "MPS_evolutions": 0,
+  "physical_FG": 0,
+  "default_pause_after": 0,
+  "pending_user_launch": true,
+  "OS_shutdown_performed": false
+}

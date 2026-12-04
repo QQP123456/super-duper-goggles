@@ -1,0 +1,4 @@
+mps_expected_task_cost=-5.099117594513606
+mps_best_bitstring=001011
+mps_best_probability=0.498126319462151
+mps_cost_min=-11.0

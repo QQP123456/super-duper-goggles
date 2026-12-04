@@ -1,0 +1,14 @@
+{
+  "mode": "jitter",
+  "n": 144,
+  "m": 661,
+  "rb": 2.0,
+  "seed": 1,
+  "weights": "uniform",
+  "wmax": 100,
+  "density": 1.0,
+  "mean_degree": 9.180555555555555,
+  "min_dist_enforced": 0.0,
+  "udg_verified": true,
+  "udg_mismatched_vertices": 0
+}

@@ -1,0 +1,14 @@
+n = 20
+exact_targets = ["00001110000001100110", "00011100100000001110"]
+exact_kernel_weight = 55
+pulse_parameters = [31.132741228718345, 25.132741228718345, 32.77404760876945, 0.0]
+minimum_distance_um = 2.823641092809041
+lambda = 11.0
+scale = 3.7456123366310143e-5
+edges = 38
+vmax_rad_per_us = 10886.843725068504
+
+[input_hashes]
+"kernel.kernel_graph" = "bff50ae39b912aaa82e4425d70df15afb20322f896f598b56f6504bc0a1b2938"
+"summary.toml" = "3a85114c783a801415b5e45b29a41b3f935347fadca0265b633a3beb264ff895"
+"kernel.coords.tsv" = "8d8fa58117c7d84399c290a6f22f60a6cbde3ce0dbeeab2d64cd068ad3459c98"

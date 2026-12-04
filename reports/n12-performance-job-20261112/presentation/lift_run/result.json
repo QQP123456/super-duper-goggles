@@ -1,0 +1,96 @@
+{
+  "bridge_version": "0.1.0",
+  "started": "2026-11-12T15:52:30",
+  "status": "ok",
+  "optimality_proven": false,
+  "checks": {
+    "input_udg": {
+      "checked_pairs": 1225,
+      "max_edge_distance": 322030.9533973404,
+      "min_nonedges_distance": 322511.61564353,
+      "rb": 322394.0,
+      "method": "rb_threshold",
+      "bad_edges": 0,
+      "bad_nonedges": 0,
+      "ambiguous_pairs": 0,
+      "boundary_rule": "edge iff d <= Rb; non-edge iff d > Rb; equality is a conflict",
+      "verified": true,
+      "backend": "pairwise",
+      "requested_backend": "pairwise",
+      "stats_complete": true,
+      "kdtree_available": true
+    },
+    "kernel_induced": {
+      "mapping_size": 12,
+      "kernel_vertices": 12,
+      "kernel_edges": 21,
+      "edges_missing_from_original": 0,
+      "induced_edges_missing_from_kernel": 0,
+      "verified": true
+    },
+    "kernel_coords": {
+      "vertices": 12,
+      "edges": 21,
+      "coordinate_max_abs_diff": 0.0,
+      "weight_mismatches": 0,
+      "udg": {
+        "checked_pairs": 66,
+        "max_edge_distance": 316817.97345636814,
+        "min_nonedges_distance": 323090.39197258715,
+        "rb": 322394.0,
+        "method": "rb_threshold",
+        "bad_edges": 0,
+        "bad_nonedges": 0,
+        "ambiguous_pairs": 0,
+        "boundary_rule": "edge iff d <= Rb; non-edge iff d > Rb; equality is a conflict",
+        "verified": true,
+        "backend": "pairwise",
+        "requested_backend": "auto",
+        "stats_complete": true,
+        "kdtree_available": true
+      },
+      "verified": true
+    },
+    "kernel_vector_length_required": 12,
+    "kernel_solution_valid": true,
+    "kernel_solution_independent": true,
+    "lifted_independent": true,
+    "weight_identity": true
+  },
+  "udg_verified": true,
+  "backend": "native",
+  "kernel": {
+    "vertices": 12,
+    "edges": 21,
+    "offset": 31,
+    "empty": false,
+    "graph": "kernel.kernel_graph",
+    "mapping": "kernel.mapping.csv",
+    "metadata": "kernel.metadata.json",
+    "reduce_seconds": 0.2007
+  },
+  "kernel_solution": {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-performance-job-20261112\\presentation\\lift_run\\kernel_solution.txt",
+    "format": "vector",
+    "source": "external",
+    "optimality_proven": false,
+    "selected": 5,
+    "valid": true,
+    "normalized": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-performance-job-20261112\\presentation\\lift_run\\kernel_solution.normalized.txt",
+    "sha256": "0b6ed51980425bf571f4a450cdbd4cd3e7f2faf2f2074461613526ed81e94fd2"
+  },
+  "timings": {
+    "wait_for_solution_seconds": 1.011,
+    "total_seconds": 1.85
+  },
+  "lifted": {
+    "path": "lifted.sol",
+    "sha256": "839a62e0f1e21e5189b655c6d92ccdfb7380a2e78761807bb0d7d6e7b6337e34",
+    "selected": 8,
+    "kernel_vertices_selected": 5,
+    "weight_original": 64,
+    "offset_plus_kernel_weight": 64
+  },
+  "finished": "2026-11-12T15:52:32",
+  "exit_status": "ok"
+}

@@ -1,0 +1,2 @@
+initial_cost,best_cost,actual_iterations,completed_unique_fg,fg_requests,cache_hits,stop_reason,seconds,checkpoint_block,dt,maxdim,cap,cutoff
+-7.500349573563333,-21.149927015691546,20,22,22,0,STOP: TOTAL NO. of ITERATIONS REACHED LIMIT,10988.25200009346,32,0.001,64,64,0.0

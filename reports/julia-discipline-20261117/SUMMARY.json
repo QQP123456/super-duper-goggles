@@ -1,0 +1,179 @@
+{
+  "status": "passed_and_merged",
+  "measurements": {
+    "seconds": {
+      "selected": 16.0202048,
+      "new": 14.8278209,
+      "reduction": 0.07443000354152762
+    },
+    "allocated_bytes": {
+      "selected": 14206575556.0,
+      "new": 13969712368.0,
+      "reduction": 0.016672785574984195
+    },
+    "gc_seconds": {
+      "selected": 4.6160117,
+      "new": 4.5407163,
+      "reduction": 0.016311787078009288
+    }
+  },
+  "short43_paired_wins": 3,
+  "short43_pairs": 3,
+  "short43_all_warm_seconds": {
+    "selected": 47.7398654,
+    "new": 44.627941500000006
+  },
+  "new_FG": 9,
+  "N4_FG": 1,
+  "N43_twointerval_FG": 8,
+  "FD": 0,
+  "new_optimization": 0,
+  "new_full43T3": 0,
+  "new_64FG": 0,
+  "setup": {
+    "passed": true,
+    "variables": 453,
+    "model_builds": 0,
+    "solver_library_sha": "43faa1734b1489f2013d0bfcec4b7d4414fd1c2c66138d52ddcaa531f7070d80",
+    "physical_FG": 0,
+    "maxdim": 64,
+    "phase": "call_solver",
+    "pause_after_default": 0,
+    "cap": 64
+  },
+  "merge_check": {
+    "passed": true,
+    "active_spectrum_method": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_speed_20261116\\spectrum_workspace.jl",
+    "FG": 0,
+    "fused_equal": true,
+    "evolutions": 0,
+    "normalized_generated_core_equal": true,
+    "model_builds": 0,
+    "patches_equal": true,
+    "tested_helper_bytes_equal": true
+  },
+  "runs": {
+    "local01": {
+      "status": "completed",
+      "command": [
+        "C:/Users/Administrator/.julia/juliaup/julia-1.12.7+0.x64.w64.mingw32/bin/julia.exe",
+        "--project=@v1.12",
+        "--threads=8",
+        "--gcthreads=1",
+        "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\local_validation.jl",
+        "D:\\Desktop\\DATA\\GRAPE\\performance-archive-20261117\\julia-discipline-20261117\\local01"
+      ],
+      "budget_seconds": 240.0,
+      "started_epoch": 1794883895.1098201,
+      "pid": 9952,
+      "exit_code": 0,
+      "seconds": 22.687999999999988,
+      "source_verification": {
+        "unchanged": true,
+        "checked": 121,
+        "changed": [],
+        "missing": [],
+        "scope": "explicit supplied files only; no claim to cover unlisted dependencies"
+      },
+      "sampled_peak_working_set_bytes": 873459712
+    },
+    "n4": {
+      "status": "completed",
+      "command": [
+        "C:/Users/Administrator/.julia/juliaup/julia-1.12.7+0.x64.w64.mingw32/bin/julia.exe",
+        "--project=@v1.12",
+        "--threads=8",
+        "--gcthreads=1",
+        "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\test_backend.jl",
+        "D:\\Desktop\\DATA\\GRAPE\\performance-archive-20261117\\julia-discipline-20261117\\n4"
+      ],
+      "budget_seconds": 180.0,
+      "started_epoch": 1794884080.9263794,
+      "pid": 22304,
+      "exit_code": 0,
+      "seconds": 62.860000000000014,
+      "source_verification": {
+        "unchanged": true,
+        "checked": 124,
+        "changed": [],
+        "missing": [],
+        "scope": "explicit supplied files only; no claim to cover unlisted dependencies"
+      },
+      "sampled_peak_working_set_bytes": 1106042880
+    },
+    "short43": {
+      "status": "completed",
+      "command": [
+        "C:/Users/Administrator/.julia/juliaup/julia-1.12.7+0.x64.w64.mingw32/bin/julia.exe",
+        "--project=@v1.12",
+        "--threads=8",
+        "--gcthreads=1",
+        "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\benchmark_backend.jl",
+        "D:\\Desktop\\DATA\\GRAPE\\performance-archive-20261117\\julia-discipline-20261117\\short43"
+      ],
+      "budget_seconds": 600.0,
+      "started_epoch": 1794884174.8613234,
+      "pid": 20252,
+      "exit_code": 0,
+      "seconds": 192.9849999999999,
+      "source_verification": {
+        "unchanged": true,
+        "checked": 124,
+        "changed": [],
+        "missing": [],
+        "scope": "explicit supplied files only; no claim to cover unlisted dependencies"
+      },
+      "sampled_peak_working_set_bytes": 2609782784
+    },
+    "merge-check": {
+      "status": "failed",
+      "command": [
+        "C:/Users/Administrator/.julia/juliaup/julia-1.12.7+0.x64.w64.mingw32/bin/julia.exe",
+        "--project=@v1.12",
+        "--threads=8",
+        "--gcthreads=1",
+        "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\verify_merge.jl",
+        "D:\\Desktop\\DATA\\GRAPE\\performance-archive-20261117\\julia-discipline-20261117\\merge-check"
+      ],
+      "budget_seconds": 180.0,
+      "started_epoch": 1794884590.2093492,
+      "pid": 26264,
+      "exit_code": 1,
+      "seconds": 5.061999999999898,
+      "source_verification": {
+        "unchanged": true,
+        "checked": 127,
+        "changed": [],
+        "missing": [],
+        "scope": "explicit supplied files only; no claim to cover unlisted dependencies"
+      },
+      "sampled_peak_working_set_bytes": 553250816
+    },
+    "merge-check02": {
+      "status": "completed",
+      "command": [
+        "C:/Users/Administrator/.julia/juliaup/julia-1.12.7+0.x64.w64.mingw32/bin/julia.exe",
+        "--project=@v1.12",
+        "--threads=8",
+        "--gcthreads=1",
+        "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_julia_discipline_20261117\\verify_merge.jl",
+        "D:\\Desktop\\DATA\\GRAPE\\performance-archive-20261117\\julia-discipline-20261117\\merge-check02"
+      ],
+      "budget_seconds": 180.0,
+      "started_epoch": 1794884646.6882336,
+      "pid": 1684,
+      "exit_code": 0,
+      "seconds": 4.0,
+      "source_verification": {
+        "unchanged": true,
+        "checked": 127,
+        "changed": [],
+        "missing": [],
+        "scope": "explicit supplied files only; no claim to cover unlisted dependencies"
+      },
+      "sampled_peak_working_set_bytes": 2473984
+    }
+  },
+  "checked_ready": true,
+  "durable_resume_preserved": true
+}

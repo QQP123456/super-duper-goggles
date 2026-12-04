@@ -1,0 +1,40 @@
+{
+  "legal": 184382,
+  "target": 12636,
+  "optimum": 1,
+  "source_mis": [
+    1,
+    4
+  ],
+  "mapped_optimum": 23.0,
+  "optimum_masks": [
+    46967193
+  ],
+  "figure_king_grid_pinned_graph_isomorphic": true,
+  "figure_coordinate_transform": "column=row-3; row=16-col",
+  "figure_drawn_edges": 38,
+  "figure_extra_strokes": [
+    [
+      1,
+      6
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      22,
+      27
+    ],
+    [
+      24,
+      25
+    ]
+  ],
+  "optimum_with_extra_strokes": 22.5,
+  "optimal_decodes_with_extra_strokes": [
+    "0010"
+  ],
+  "figure_png_sha256": "82502e9f1b0c5c27840410981b3f30e9170935c61e319dc3c0a8181e81389de6",
+  "docx_sha256": "b61d210c3dc4b1000028bd7e3dcd0f21e937237c37be4a996fde828690bac513"
+}

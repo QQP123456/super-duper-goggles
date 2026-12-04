@@ -1,0 +1,10 @@
+module_name,name,value_type,scope
+Main.LanguageBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared,cachefile,String,source assembly / identity metadata; not automatically a numeric hot-loop defect
+Main.LanguageBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared,core,String,source assembly / identity metadata; not automatically a numeric hot-loop defect
+Main.LanguageBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared,core_path,String,source assembly / identity metadata; not automatically a numeric hot-loop defect
+Main.LanguageBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared,fused,String,source assembly / identity metadata; not automatically a numeric hot-loop defect
+Main.LanguageBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared,fused_path,String,source assembly / identity metadata; not automatically a numeric hot-loop defect
+Main.LanguageBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared,linkfile,String,source assembly / identity metadata; not automatically a numeric hot-loop defect
+Main.LanguageBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared,marker,String,source assembly / identity metadata; not automatically a numeric hot-loop defect
+Main.LanguageBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared,vendor,String,source assembly / identity metadata; not automatically a numeric hot-loop defect
+Main.LanguageBackend,workspace_path,String,source assembly / identity metadata; not automatically a numeric hot-loop defect

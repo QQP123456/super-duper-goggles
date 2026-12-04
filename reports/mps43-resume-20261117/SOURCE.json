@@ -1,0 +1,50 @@
+[
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_speed_20261116\\optimizer_checkpoint.jl",
+    "sha256": "46e23602958d8630769c0bf09771c9c1f15eb50e9f150930a8fc5ba38cdc0b7b"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_speed_20261116\\train_prepared.jl",
+    "sha256": "b28a7d98782bf590d0e77cd614e6ff8d1311b13c3e90fe3b305384d5adda1741"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_speed_20261116\\run_prepared.py",
+    "sha256": "5ba37f995ebf3f87da4e3db24bd0c0486671cc002b66b4d37c9d4b35996aa52b"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_speed_20261116\\setup_check.jl",
+    "sha256": "574e27ccc9a1be6df20ed8fcccfb03a4165b5d8bdab56105d0b3b6286e22f033"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_speed_20261116\\test_optimizer_restart.jl",
+    "sha256": "15450d59dbafffc4b503db125b5734309cff91d84a327291be6104d8c2274b19"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_speed_20261116\\test_restart.py",
+    "sha256": "a8dc034db1a005ca91e3cc0a8b7f2543d196e35602cddb991f8a4a5968f13fc0"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\mps43_speed_20261116\\test_resume_supervisor.py",
+    "sha256": "e4b8e8e728e3be13af01c664dd9fd6513187d2b838aae21ac155610b71c3f9a9"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\scripts\\launch_mps43_prepared.ps1",
+    "sha256": "4384a0f94da1e45923bf9aac7028ceb535a955e3b72891a0d39bbb530ab4cce2"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\scripts\\request_mps43_pause.ps1",
+    "sha256": "56f5a231cd5bc28e09ce9a4794d2997574d2f8cb293d431e0115750743534952"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\scripts\\START_MPS43_PREPARED.cmd",
+    "sha256": "fa4cd71bed93ec2bf36d677b8fba91c72582349c1b4b04dae05a690cd069961c"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\scripts\\PAUSE_MPS43_PREPARED.cmd",
+    "sha256": "86e62a13a3b962ac24d38243d63006714b9611bafbabe50a164b7d2a0a6e57cb"
+  },
+  {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\scripts\\RESUME_MPS43_PREPARED.cmd",
+    "sha256": "1a361cadad19f67eb3ffdb74174b785fa916213c6c2dc547abfa43a5fd2e0ebf"
+  }
+]

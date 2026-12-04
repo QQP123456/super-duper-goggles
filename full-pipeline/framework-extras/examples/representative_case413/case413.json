@@ -1,0 +1,11 @@
+{
+  "rb": 101026,
+  "case_id": 413,
+  "source_hashes": {
+    "data/results.csv": "7f931c5083f7a1f184e564bfd87f0b21cc1f87fbab5b7e46e6c87a507dde7d7b",
+    "data/inputs/case_413.vertices.csv": "b46241d1a5558e1ed549f0b26b419a1ef90dc787f3d9fa20be9406c4068ae82a",
+    "data/inputs/case_413.edges.csv": "eba715eebd75fa661192890a7ed10bc3f2a4baa24e98d7a3ad01753f05e45272",
+    "data/kernels/case_413.vertices.csv": "66a6cb2611471ec0f908b81798aae5b035d15b1ccb9c57dd34fee6d46e27d1d1",
+    "data/kernels/case_413.edges.csv": "d2da8ea54ef73ade4eb6c8390d8d1487cf30f50f644d127d6be6ddd9418a6d6e"
+  }
+}

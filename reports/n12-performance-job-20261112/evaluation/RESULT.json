@@ -1,0 +1,152 @@
+{
+  "methods": [
+    {
+      "method": "initial_mps_dt001",
+      "cost": "-7.500349573563327",
+      "Popt": "2.4335220359227307e-6",
+      "feasible_probability": "0.0011530391055504143",
+      "norm": "1.0000000000000007"
+    },
+    {
+      "method": "best_mps_dt001",
+      "cost": "-21.14992701569155",
+      "Popt": "0.021899036795622016",
+      "feasible_probability": "0.7837151511286218",
+      "norm": "0.9999999999999996"
+    },
+    {
+      "method": "best_mps_dt0005",
+      "cost": "-21.1501020288391",
+      "Popt": "0.02194608993056902",
+      "feasible_probability": "0.7836369166028019",
+      "norm": "1.0"
+    }
+  ],
+  "training": {
+    "initial_cost": "-7.500349573563333",
+    "best_cost": "-21.149927015691546",
+    "actual_iterations": "20",
+    "completed_unique_fg": "22",
+    "fg_requests": "22",
+    "cache_hits": "0",
+    "stop_reason": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+    "seconds": "10988.25200009346",
+    "checkpoint_block": "32",
+    "dt": "0.001",
+    "maxdim": "64",
+    "cap": "64",
+    "cutoff": "0.0"
+  },
+  "top10_independent": [
+    {
+      "method": "best_mps_dt0005",
+      "kind": "independent",
+      "rank": "1",
+      "bitstring": "010000100110",
+      "probability": "0.06028944430422778",
+      "cost": "-30.0",
+      "weight": "30",
+      "independent": "true",
+      "vertices_0based": "1;6;9;10"
+    },
+    {
+      "method": "best_mps_dt0005",
+      "kind": "independent",
+      "rank": "2",
+      "bitstring": "001011001001",
+      "probability": "0.055072370428491016",
+      "cost": "-29.0",
+      "weight": "29",
+      "independent": "true",
+      "vertices_0based": "2;4;5;8;11"
+    },
+    {
+      "method": "best_mps_dt0005",
+      "kind": "independent",
+      "rank": "3",
+      "bitstring": "001011001000",
+      "probability": "0.030173051231855718",
+      "cost": "-27.0",
+      "weight": "27",
+      "independent": "true",
+      "vertices_0based": "2;4;5;8"
+    },
+    {
+      "method": "best_mps_dt0005",
+      "kind": "independent",
+      "rank": "4",
+      "bitstring": "000010011010",
+      "probability": "0.025631089247145418",
+      "cost": "-28.0",
+      "weight": "28",
+      "independent": "true",
+      "vertices_0based": "4;7;8;10"
+    },
+    {
+      "method": "best_mps_dt0005",
+      "kind": "independent",
+      "rank": "5",
+      "bitstring": "001000001100",
+      "probability": "0.024325181019098117",
+      "cost": "-25.0",
+      "weight": "25",
+      "independent": "true",
+      "vertices_0based": "2;8;9"
+    },
+    {
+      "method": "best_mps_dt0005",
+      "kind": "independent",
+      "rank": "6",
+      "bitstring": "000110001000",
+      "probability": "0.02427291377871952",
+      "cost": "-19.0",
+      "weight": "19",
+      "independent": "true",
+      "vertices_0based": "3;4;8"
+    },
+    {
+      "method": "best_mps_dt0005",
+      "kind": "independent",
+      "rank": "7",
+      "bitstring": "011000100001",
+      "probability": "0.023944204493201907",
+      "cost": "-23.0",
+      "weight": "23",
+      "independent": "true",
+      "vertices_0based": "1;2;6;11"
+    },
+    {
+      "method": "best_mps_dt0005",
+      "kind": "independent",
+      "rank": "8",
+      "bitstring": "000011001010",
+      "probability": "0.02333032797570199",
+      "cost": "-26.0",
+      "weight": "26",
+      "independent": "true",
+      "vertices_0based": "4;5;8;10"
+    },
+    {
+      "method": "best_mps_dt0005",
+      "kind": "independent",
+      "rank": "9",
+      "bitstring": "011000100101",
+      "probability": "0.02194608993056902",
+      "cost": "-33.0",
+      "weight": "33",
+      "independent": "true",
+      "vertices_0based": "1;2;6;9;11"
+    },
+    {
+      "method": "best_mps_dt0005",
+      "kind": "independent",
+      "rank": "10",
+      "bitstring": "011000000100",
+      "probability": "0.019036595240651624",
+      "cost": "-27.0",
+      "weight": "27",
+      "independent": "true",
+      "vertices_0based": "1;2;9"
+    }
+  ]
+}

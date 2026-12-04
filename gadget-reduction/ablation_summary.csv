@@ -1,0 +1,22 @@
+instance,setting,flags,n_orig,m_orig,n_emb,m_emb,kernel_vertices,kernel_edges,reduction_pct,offset,expected_emb_opt_weight,final_solution_weight,preserve_udg,induced_subgraph_verified,reduce_time_sec,wall_sec,exit_code,ready_present,metadata_present
+diamond__unweighted,preserve_udg_default,--preserve_udg --gnn_filter=never,4,5,27,34,27,34,0.0,0,13,,True,True,0.000590086,0.0195,1,True,True
+diamond__unweighted,preserve_udg_full_sweeps,--preserve_udg --udg_full_sweeps --gnn_filter=never,4,5,27,34,27,34,0.0,0,13,,True,True,0.000682831,0.0099,1,True,True
+diamond__unweighted,unrestricted,--gnn_filter=never --reduction_config=no_gnn_reductions,4,5,27,34,0,0,100.0,13,13,13,False,,2.71797e-05,0.0189,0,True,False
+diamond__weighted,preserve_udg_default,--preserve_udg --gnn_filter=never,4,5,27,34,27,34,0.0,0,46,,True,True,0.000565052,0.0178,1,True,True
+diamond__weighted,preserve_udg_full_sweeps,--preserve_udg --udg_full_sweeps --gnn_filter=never,4,5,27,34,27,34,0.0,0,46,,True,True,0.000565052,0.0153,1,True,True
+diamond__weighted,unrestricted,--gnn_filter=never --reduction_config=no_gnn_reductions,4,5,27,34,0,0,100.0,46,46,46,False,,6.91414e-05,0.0109,0,True,False
+grid_udg_4x4_r75_rb2__unweighted,preserve_udg_default,--preserve_udg --gnn_filter=never,12,30,232,334,232,334,0.0,0,106,,True,True,0.00106597,0.01,1,True,True
+grid_udg_4x4_r75_rb2__unweighted,preserve_udg_full_sweeps,--preserve_udg --udg_full_sweeps --gnn_filter=never,12,30,232,334,232,334,0.0,0,106,,True,True,0.000980854,0.0088,1,True,True
+grid_udg_4x4_r75_rb2__unweighted,unrestricted,--gnn_filter=never --reduction_config=no_gnn_reductions,12,30,232,334,0,0,100.0,106,106,106,False,,0.00029397,0.0104,0,True,False
+nonudg_k33__unweighted,preserve_udg_default,--preserve_udg --gnn_filter=never,6,9,50,73,47,61,6.0,0,23,,True,True,0.000141859,0.0082,1,True,True
+nonudg_k33__unweighted,preserve_udg_full_sweeps,--preserve_udg --udg_full_sweeps --gnn_filter=never,6,9,50,73,47,61,6.0,0,23,,True,True,0.000588894,0.0073,1,True,True
+nonudg_k33__unweighted,unrestricted,--gnn_filter=never --reduction_config=no_gnn_reductions,6,9,50,73,0,0,100.0,23,23,23,False,,9.82285e-05,0.0071,0,True,False
+nonudg_petersen__unweighted,preserve_udg_default,--preserve_udg --gnn_filter=never,10,15,218,369,211,342,3.21,1,92,,True,True,0.000437975,0.0083,1,True,True
+nonudg_petersen__unweighted,preserve_udg_full_sweeps,--preserve_udg --udg_full_sweeps --gnn_filter=never,10,15,218,369,211,342,3.21,1,92,,True,True,0.00276279,0.0114,1,True,True
+nonudg_petersen__unweighted,unrestricted,--gnn_filter=never --reduction_config=no_gnn_reductions,10,15,218,369,0,0,100.0,92,92,92,False,,0.00162816,0.0109,0,True,False
+nonudg_er_n12__unweighted,preserve_udg_default,--preserve_udg --gnn_filter=never,12,24,219,324,217,316,0.91,0,99,,True,True,0.000983,0.0095,1,True,True
+nonudg_er_n12__unweighted,preserve_udg_full_sweeps,--preserve_udg --udg_full_sweeps --gnn_filter=never,12,24,219,324,217,316,0.91,0,99,,True,True,0.00236821,0.0126,1,True,True
+nonudg_er_n12__unweighted,unrestricted,--gnn_filter=never --reduction_config=no_gnn_reductions,12,24,219,324,0,0,100.0,99,99,99,False,,0.000204086,0.0085,0,True,False
+nonudg_er_n25__unweighted,preserve_udg_default,--preserve_udg --gnn_filter=never,25,75,1184,2225,1088,1996,8.11,34,477,,True,True,0.00370979,0.012,1,True,True
+nonudg_er_n25__unweighted,preserve_udg_full_sweeps,--preserve_udg --udg_full_sweeps --gnn_filter=never,25,75,1184,2225,1028,1831,13.18,51,477,,True,True,0.019465,0.0282,1,True,True
+nonudg_er_n25__unweighted,unrestricted,--gnn_filter=never --reduction_config=no_gnn_reductions,25,75,1184,2225,0,0,100.0,477,477,477,False,,0.16445,0.1754,0,True,False

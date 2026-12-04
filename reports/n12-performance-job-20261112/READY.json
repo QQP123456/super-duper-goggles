@@ -1,0 +1,20 @@
+{
+  "status": "run_accepted_closed",
+  "qualification": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-performance-ready-v3-20261112",
+  "backend_sha": "0590b75397bd171d4ffc6cf08c8b6bac7714d395472f08cc770753eafffebaaa",
+  "fg_seconds": 522.0209999084473,
+  "observed_ratio_vs_previous_fg": 2.0047718390324185,
+  "fd_relative": 9.68277408324315e-08,
+  "memory": {
+    "samples": 185,
+    "available": 185,
+    "peak_working_set_GiB": 1.3318405151367188,
+    "max_rss_GiB": 1.30157470703125
+  },
+  "training_start": "explicit user instruction tomorrow",
+  "review": "ACCEPT: reports/N12-PERFORMANCE-A-FINAL-REVIEW-20261112.md",
+  "actual_iterations": 20,
+  "completed_fg": 22,
+  "result_report": "RESULT-REPORT.md",
+  "result_review": "PASS/ACCEPT: A-RUN-RESULT-REVIEW.md"
+}

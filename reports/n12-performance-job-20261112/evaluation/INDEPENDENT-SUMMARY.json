@@ -1,0 +1,129 @@
+{
+  "p_sum": 0.9999999999999999,
+  "feasible_probability": 0.7836369166028018,
+  "Popt": 0.02194608993056902,
+  "optimal_states": [
+    {
+      "bitstring": "011000100101",
+      "probability": "0.02194608993056902",
+      "cost": "-33.0",
+      "weight": "33",
+      "independent": "true"
+    }
+  ],
+  "top_state": {
+    "bitstring": "010000100110",
+    "probability": "0.06028944430422778",
+    "cost": "-30.0",
+    "weight": "30",
+    "independent": "true"
+  },
+  "top_feasible": {
+    "bitstring": "010000100110",
+    "probability": "0.06028944430422778",
+    "cost": "-30.0",
+    "weight": "30",
+    "independent": "true"
+  },
+  "top10_feasible": [
+    {
+      "bitstring": "010000100110",
+      "probability": "0.06028944430422778",
+      "cost": "-30.0",
+      "weight": "30",
+      "independent": "true"
+    },
+    {
+      "bitstring": "001011001001",
+      "probability": "0.055072370428491016",
+      "cost": "-29.0",
+      "weight": "29",
+      "independent": "true"
+    },
+    {
+      "bitstring": "001011001000",
+      "probability": "0.030173051231855718",
+      "cost": "-27.0",
+      "weight": "27",
+      "independent": "true"
+    },
+    {
+      "bitstring": "000010011010",
+      "probability": "0.025631089247145418",
+      "cost": "-28.0",
+      "weight": "28",
+      "independent": "true"
+    },
+    {
+      "bitstring": "001000001100",
+      "probability": "0.024325181019098117",
+      "cost": "-25.0",
+      "weight": "25",
+      "independent": "true"
+    },
+    {
+      "bitstring": "000110001000",
+      "probability": "0.02427291377871952",
+      "cost": "-19.0",
+      "weight": "19",
+      "independent": "true"
+    },
+    {
+      "bitstring": "011000100001",
+      "probability": "0.023944204493201907",
+      "cost": "-23.0",
+      "weight": "23",
+      "independent": "true"
+    },
+    {
+      "bitstring": "000011001010",
+      "probability": "0.02333032797570199",
+      "cost": "-26.0",
+      "weight": "26",
+      "independent": "true"
+    },
+    {
+      "bitstring": "011000100101",
+      "probability": "0.02194608993056902",
+      "cost": "-33.0",
+      "weight": "33",
+      "independent": "true"
+    },
+    {
+      "bitstring": "011000000100",
+      "probability": "0.019036595240651624",
+      "cost": "-27.0",
+      "weight": "27",
+      "independent": "true"
+    }
+  ],
+  "top10_all_feasible_count": 10,
+  "top10_all_probability": 0.3080212676496621,
+  "top10_feasible_probability": 0.3080212676496621,
+  "expected_cost": -21.1501020288391,
+  "fg_seconds_mean": 499.26954545757985,
+  "all_train_capped_zero": true,
+  "max_train_discard": 0.0,
+  "memory": {
+    "train": {
+      "samples": 2202,
+      "available": 2202,
+      "peak_GiB": 1.5560989379882812
+    },
+    "evaluation": {
+      "samples": 73,
+      "available": 73,
+      "peak_GiB": 1.3247909545898438
+    }
+  },
+  "manifest_verified": true,
+  "pulse_max_changes": {
+    "omega_re": 12.117571663846345,
+    "omega_im": 11.447516376594578,
+    "delta": 11.61835641828658
+  },
+  "graph_check_all_4096_passed": true,
+  "Popt_gain_vs_initial_dt001": 9018.241711646393,
+  "feasible_gain_vs_initial_dt001": 679.6273542073191,
+  "total_training_evaluation_wall_seconds": 11387.719000000001
+}

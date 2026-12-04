@@ -1,0 +1,16 @@
+instance,family,non_udg_witness,n_orig,m_orig,exact_orig_opt,n_k_orig,m_k_orig,xi_orig_pct,offset_orig,k_weight_ratio,n_emb_direct,m_emb_direct,grid_direct,w_ratio_direct,n_k_route1,m_k_route1,xi_route1_pct,n_emb_route2,m_emb_route2,grid_route2,w_ratio_route2,atom_saving_pct,expected_quadratic_ratio,actual_emb_ratio,t_reduce_orig_sec,t_milp_route2_sec,milp_route2_status,decode_orig_valid,lifted_independent,lifted_weight,exact_recovery_ok
+ba_n30_m2_unw,BA_scale_free,K_1_6,30,57,16,0,0,100.0,16,1.0,734,1189,29x121,3.5,731,1185,0.41,0,0,0x0,0.0,100.0,0.0,0.0,0.057,0.0,empty_kernel,True,True,16,True
+ba_n30_m2_w,BA_scale_free,K_1_6,30,57,160,0,0,100.0,160,1.0,765,1255,29x121,3.5,760,1249,0.65,0,0,0x0,0.0,100.0,0.0,0.0,0.0586,0.0,empty_kernel,True,True,160,True
+ba_n45_m3_unw,BA_scale_free,K_1_6,45,129,22,0,0,100.0,22,1.0,2786,5106,57x181,3.5,2782,5102,0.14,0,0,0x0,0.0,100.0,0.0,0.0,0.0582,0.0,empty_kernel,True,True,22,True
+ba_n45_m3_w,BA_scale_free,K_1_6,45,129,66,0,0,100.0,66,1.0,2959,5730,57x181,3.5,2955,5726,0.14,0,0,0x0,0.0,100.0,0.0,0.0,0.0573,0.0,empty_kernel,True,True,66,True
+ba_n60_m3_w,BA_scale_free,K_1_6,60,174,248,0,0,100.0,248,1.0,4171,8068,61x241,3.5,4165,8061,0.14,0,0,0x0,0.0,100.0,0.0,0.0,0.0572,0.0,empty_kernel,True,True,248,True
+er_n35_p22_unw,ER_moderate,K_1_6,35,123,12,33,156,5.71,2,2.0,2794,5492,69x141,3.5,2789,5485,0.18,2617,5037,73x133,3.25,6.34,0.889,0.9366,0.0571,19.9381,milp_optimal,True,True,12,True
+er_n35_p22_w,ER_moderate,K_1_6,35,123,84,33,156,5.71,14,2.0,2794,5492,69x141,3.5,2789,5485,0.18,2543,4765,73x133,3.25,8.98,0.889,0.9102,0.0571,31.335,milp_optimal,True,True,84,True
+er_n45_p20_unw,ER_moderate,K_1_6,45,194,14,39,270,13.33,4,3.0,5082,10404,97x181,3.5,5081,10403,0.02,4398,8450,101x157,3.1667,13.46,0.7511,0.8654,0.0574,60.0642,milp_feasible_status_1,True,True,14,True
+er_n45_p18_w,ER_moderate,K_1_6,45,168,140,38,230,15.56,50,2.0,4493,8995,81x181,3.5,4488,8989,0.11,3821,7382,89x153,3.25,14.96,0.7131,0.8504,0.0569,60.8388,milp_feasible_status_1,True,True,140,True
+er_n55_p14_w,ER_moderate,K_1_6,55,226,36,49,232,10.91,6,1.0,7296,15035,109x221,3.5,7292,15030,0.05,5898,11987,101x197,3.5,19.16,0.7937,0.8084,0.0572,60.0508,milp_feasible_status_1,True,True,32,False
+core30_periph24_w,Core_Periphery,girth>=5_nonplanar_core,54,84,197,31,113,42.59,113,5.0,2361,4507,53x217,3.5,2307,4443,2.29,2110,3701,69x125,3.5,10.63,0.3296,0.8937,0.0573,5.9016,milp_optimal,True,True,197,True
+core30_periph36_w,Core_Periphery,girth>=5_nonplanar_core,66,96,255,31,113,53.03,171,5.0,2960,5043,53x265,3.5,2903,4975,1.93,2135,3854,69x125,3.5,27.87,0.2206,0.7213,0.0579,9.6496,milp_optimal,True,True,255,True
+core30d5_periph25_w,Core_Periphery,K_1_6,55,100,183,33,147,40.0,122,10.0,2716,4929,57x221,3.45,2655,4860,2.25,2213,3782,65x133,3.45,18.52,0.36,0.8148,0.0583,11.3239,milp_optimal,True,True,183,True
+reg4_n30_w,Hard_Regular,girth>=5_nonplanar_core,30,60,110,30,60,0.0,0,1.0,1702,3154,53x121,3.5,1694,3143,0.47,1614,2946,53x121,3.5,5.17,1.0,0.9483,0.0575,13.4663,milp_optimal,True,True,110,True
+reg5_n30_unw,Hard_Regular,K_2_3,30,75,11,30,75,0.0,0,1.0,1781,3436,53x121,3.5,1781,3436,0.0,1776,3365,57x121,3.5,0.28,1.0,0.9972,0.0575,11.8912,milp_optimal,True,True,11,True

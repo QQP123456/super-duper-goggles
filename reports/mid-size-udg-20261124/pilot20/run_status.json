@@ -1,0 +1,14 @@
+{
+  "exit": 1,
+  "process_wall_seconds": 2.75,
+  "budget_seconds": 900,
+  "command": [
+    "C:/Users/Administrator/.julia/juliaup/julia-1.12.7+0.x64.w64.mingw32/bin/julia.exe",
+    "--startup-file=no",
+    "--threads=1",
+    "--pkgimages=existing",
+    "--project=C:/Users/Administrator/.julia/environments/v1.12",
+    "exp/small_truncation_compare_20261124/pilot20.jl",
+    "reports\\mid-size-udg-20261124\\pilot20"
+  ]
+}

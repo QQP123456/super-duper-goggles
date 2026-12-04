@@ -1,0 +1,12 @@
+C6 = 5.517711009961534e6
+blas_threads = 1
+free = 897
+julia = "1.12.7"
+julia_threads = 1
+lbfgsb = "0.4.1"
+lower = [0.0, -3.141592653589793, -40.0]
+nodes = 301
+pair_count = 66
+rcm_order_0based = [10, 2, 11, 7, 3, 5, 9, 0, 6, 4, 8, 1]
+startup_seconds = 10.6318574
+upper = [32.0, 3.141592653589793, 45.0]

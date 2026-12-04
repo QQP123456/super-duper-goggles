@@ -1,0 +1,32 @@
+{
+  "status": "non_udg",
+  "witness": {
+    "center": 0,
+    "leaves": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "index_base": 0,
+    "why": "center adjacent to all leaves; leaves pairwise non-adjacent"
+  },
+  "reason": "induced K1,6 found by greedy prepass",
+  "complete": true,
+  "timed_out": false,
+  "budget_seconds": 2.0,
+  "elapsed_seconds": 0.0,
+  "checked_vertices": 0,
+  "centers_considered": 1,
+  "steps": 0,
+  "search_stage": "greedy",
+  "input": {
+    "n": 7,
+    "m": 6,
+    "max_degree": 6
+  },
+  "method": "greedy_then_bounded_exact_induced_k16",
+  "coords_used": false
+}

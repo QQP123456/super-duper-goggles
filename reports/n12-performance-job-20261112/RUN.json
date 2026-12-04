@@ -1,0 +1,40 @@
+{
+  "status": "finished",
+  "not_started": false,
+  "supervisor_pid": 13508,
+  "started_epoch": 1794450492.4825528,
+  "train": {
+    "status": "completed",
+    "budget_seconds": 21600,
+    "command": [
+      "C:/Users/Administrator/.julia/juliaup/julia-1.12.7+0.x64.w64.mingw32/bin/julia.exe",
+      "--project=@v1.12",
+      "--threads=6",
+      "--gcthreads=1",
+      "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-performance-job-20261112\\source\\exp\\n12_performance_train.jl",
+      "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-performance-job-20261112"
+    ],
+    "started_epoch": 1794450492.4830875,
+    "pid": 9988,
+    "exit_code": 0,
+    "seconds": 11024.61
+  },
+  "evaluation": {
+    "status": "completed",
+    "budget_seconds": 1800,
+    "command": [
+      "C:/Users/Administrator/.julia/juliaup/julia-1.12.7+0.x64.w64.mingw32/bin/julia.exe",
+      "--project=@v1.12",
+      "--threads=6",
+      "--gcthreads=1",
+      "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-performance-job-20261112\\source\\exp\\n12_performance_evaluate.jl",
+      "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-performance-job-20261112"
+    ],
+    "started_epoch": 1794461517.0827348,
+    "pid": 12248,
+    "exit_code": 0,
+    "seconds": 363.1090000000004
+  },
+  "plot_exit_code": 0,
+  "frozen_unchanged": true
+}

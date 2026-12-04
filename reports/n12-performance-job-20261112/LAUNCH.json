@@ -1,0 +1,8 @@
+{
+  "supervisor_pid": 13508,
+  "launched_at": "2026-11-12T09:28:12.430427+07:00",
+  "training_seconds": 21600,
+  "evaluation_seconds": 1800,
+  "source": "frozen supervisor",
+  "authorized": "user explicitly requested start"
+}

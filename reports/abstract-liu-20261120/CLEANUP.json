@@ -1,0 +1,398 @@
+{
+  "archive_verified": [
+    {
+      "original": "CLAUDE-COLLAB-TASK.md",
+      "archive": "D:\\Desktop\\DATA\\project-cache-archive\\mwis-reduction-20261120\\CLAUDE-COLLAB-TASK.md",
+      "bytes": 3622,
+      "sha256": "c3d87b5c3d51a1b2ec7ca8512b07e0d02e7835a4248098539b8f471882ac06b2"
+    },
+    {
+      "original": "claude-framework-process.json",
+      "archive": "D:\\Desktop\\DATA\\project-cache-archive\\mwis-reduction-20261120\\claude-framework-process.json",
+      "bytes": 13,
+      "sha256": "db7f2bc3d59317cdc537cedf6190f5246853098301ea1ef2b7cf4283e609ceb2"
+    },
+    {
+      "original": "claude-framework.stderr.log",
+      "archive": "D:\\Desktop\\DATA\\project-cache-archive\\mwis-reduction-20261120\\claude-framework.stderr.log",
+      "bytes": 88,
+      "sha256": "05b4b8fe4e7d41408c90a8700f8ba0f8ffda8ca41ea46235328fd6dab092e9b7"
+    },
+    {
+      "original": "claude-framework.stdout.log",
+      "archive": "D:\\Desktop\\DATA\\project-cache-archive\\mwis-reduction-20261120\\claude-framework.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "original": "udg-bridge/build-tools/cmake-4.4.5-windows-x86_64.zip",
+      "archive": "D:\\Desktop\\DATA\\project-cache-archive\\mwis-reduction-20261120\\udg-bridge\\build-tools\\cmake-4.4.5-windows-x86_64.zip",
+      "bytes": 54412232,
+      "sha256": "326c826486d46a23cf9d5a1c9ee3a567d427bdd02c4a34071937a2a675cff004"
+    },
+    {
+      "original": "udg-bridge/build-tools/w64devkit-x64-2.10.1.7z.exe",
+      "archive": "D:\\Desktop\\DATA\\project-cache-archive\\mwis-reduction-20261120\\udg-bridge\\build-tools\\w64devkit-x64-2.10.1.7z.exe",
+      "bytes": 67263552,
+      "sha256": "add1edf984ce4d473cfeb7c52e0ab38db73a855bba6c7f564d5e16648eb2896a"
+    }
+  ],
+  "generated_python_cache_removed": [
+    {
+      "path": "exp\\case413_tdvp\\__pycache__\\eight_hour_run.cpython-312.pyc",
+      "bytes": 17550
+    },
+    {
+      "path": "exp\\case413_tdvp\\__pycache__\\finish_samples.cpython-312.pyc",
+      "bytes": 12136
+    },
+    {
+      "path": "exp\\case413_tdvp\\__pycache__\\prepare_or_run.cpython-312.pyc",
+      "bytes": 6095
+    },
+    {
+      "path": "exp\\gpu_exploration_20261113\\real43\\__pycache__\\finish.cpython-312.pyc",
+      "bytes": 20614
+    },
+    {
+      "path": "exp\\gpu_exploration_20261113\\real43\\__pycache__\\run.cpython-312.pyc",
+      "bytes": 9019
+    },
+    {
+      "path": "exp\\gpu_exploration_20261113\\real43\\__pycache__\\summarize.cpython-312.pyc",
+      "bytes": 5949
+    },
+    {
+      "path": "exp\\gpu_exploration_20261113\\__pycache__\\run.cpython-312.pyc",
+      "bytes": 8446
+    },
+    {
+      "path": "exp\\gpu_exploration_20261113\\__pycache__\\summarize.cpython-312.pyc",
+      "bytes": 7039
+    },
+    {
+      "path": "exp\\mps43_arena_20261117\\__pycache__\\repair_env.cpython-312.pyc",
+      "bytes": 1174
+    },
+    {
+      "path": "exp\\mps43_arena_20261117\\__pycache__\\repair_local_registry.cpython-312.pyc",
+      "bytes": 1316
+    },
+    {
+      "path": "exp\\mps43_arena_20261117\\__pycache__\\run_case.cpython-312.pyc",
+      "bytes": 11297
+    },
+    {
+      "path": "exp\\mps43_arena_20261117\\__pycache__\\setup_env.cpython-312.pyc",
+      "bytes": 6226
+    },
+    {
+      "path": "exp\\mps43_speed_20261116\\__pycache__\\run_prepared.cpython-312.pyc",
+      "bytes": 20723
+    },
+    {
+      "path": "exp\\mps43_speed_20261116\\__pycache__\\test_restart.cpython-312.pyc",
+      "bytes": 4842
+    },
+    {
+      "path": "exp\\__pycache__\\case413_patch_schedule_research.cpython-312.pyc",
+      "bytes": 11325
+    },
+    {
+      "path": "exp\\__pycache__\\continue_mps43_smooth_20261116.cpython-312.pyc",
+      "bytes": 10965
+    },
+    {
+      "path": "exp\\__pycache__\\finalize_n12_evaluation.cpython-312.pyc",
+      "bytes": 15561
+    },
+    {
+      "path": "exp\\__pycache__\\pilot_family_compare.cpython-312.pyc",
+      "bytes": 5975
+    },
+    {
+      "path": "exp\\__pycache__\\pilot_udg_deletion.cpython-312.pyc",
+      "bytes": 16007
+    },
+    {
+      "path": "exp\\__pycache__\\pilot_udg_lp.cpython-312.pyc",
+      "bytes": 14449
+    },
+    {
+      "path": "exp\\__pycache__\\plot_mps43_smooth_20261116.cpython-312.pyc",
+      "bytes": 13289
+    },
+    {
+      "path": "exp\\__pycache__\\plot_n12_evaluation.cpython-312.pyc",
+      "bytes": 11125
+    },
+    {
+      "path": "exp\\__pycache__\\plot_n12_performance.cpython-312.pyc",
+      "bytes": 9016
+    },
+    {
+      "path": "exp\\__pycache__\\plot_recovery_comparison.cpython-312.pyc",
+      "bytes": 5915
+    },
+    {
+      "path": "exp\\__pycache__\\prepare_recovery_stage3.cpython-312.pyc",
+      "bytes": 6786
+    },
+    {
+      "path": "exp\\__pycache__\\present_mps43_paused_20261118.cpython-312.pyc",
+      "bytes": 22003
+    },
+    {
+      "path": "exp\\__pycache__\\process_cpu_metrics.cpython-312.pyc",
+      "bytes": 2406
+    },
+    {
+      "path": "exp\\__pycache__\\run_mps43_overnight.cpython-312.pyc",
+      "bytes": 23257
+    },
+    {
+      "path": "exp\\__pycache__\\run_mps43_smooth_optimize_20261116.cpython-312.pyc",
+      "bytes": 11659
+    },
+    {
+      "path": "exp\\__pycache__\\run_n12_coarse_limit.cpython-312.pyc",
+      "bytes": 18537
+    },
+    {
+      "path": "exp\\__pycache__\\run_n12_fast20.cpython-312.pyc",
+      "bytes": 5837
+    },
+    {
+      "path": "exp\\__pycache__\\run_n12_fullcapacity_timing.cpython-312.pyc",
+      "bytes": 8561
+    },
+    {
+      "path": "exp\\__pycache__\\run_n12_optimized_mps_replay.cpython-312.pyc",
+      "bytes": 8230
+    },
+    {
+      "path": "exp\\__pycache__\\run_n12_performance.cpython-312.pyc",
+      "bytes": 8912
+    },
+    {
+      "path": "exp\\__pycache__\\run_n12_performance_job.cpython-312.pyc",
+      "bytes": 12412
+    },
+    {
+      "path": "exp\\__pycache__\\run_n12_svd_t3.cpython-312.pyc",
+      "bytes": 15603
+    },
+    {
+      "path": "exp\\__pycache__\\run_n12_vector20.cpython-312.pyc",
+      "bytes": 3530
+    },
+    {
+      "path": "exp\\__pycache__\\run_parallel_mps_diagnostics.cpython-312.pyc",
+      "bytes": 10782
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_directional_fd.cpython-312.pyc",
+      "bytes": 10198
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_directional_fd_repair.cpython-312.pyc",
+      "bytes": 10243
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_finite_chi_gradient.cpython-312.pyc",
+      "bytes": 10194
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_grid_gradient_gate.cpython-312.pyc",
+      "bytes": 5895
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_mps_lbfgsb.cpython-312.pyc",
+      "bytes": 267
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_n12_evaluation.cpython-312.pyc",
+      "bytes": 11500
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_n12_evaluation_repair.cpython-312.pyc",
+      "bytes": 12187
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_n12_exportfix.cpython-312.pyc",
+      "bytes": 12238
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_rcm32_forward.cpython-312.pyc",
+      "bytes": 7281
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_rcm32_savefirst.cpython-312.pyc",
+      "bytes": 8008
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_representation_analysis.cpython-312.pyc",
+      "bytes": 5983
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_shape_comparison.cpython-312.pyc",
+      "bytes": 6434
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_split_fd_diagnostic.cpython-312.pyc",
+      "bytes": 10250
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_stage3.cpython-312.pyc",
+      "bytes": 11157
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_tdvp_forward.cpython-312.pyc",
+      "bytes": 6517
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_terminal_algebra.cpython-312.pyc",
+      "bytes": 6090
+    },
+    {
+      "path": "exp\\__pycache__\\run_recovery_terminal_capacity.cpython-312.pyc",
+      "bytes": 6054
+    },
+    {
+      "path": "exp\\__pycache__\\run_saved_43_selection.cpython-312.pyc",
+      "bytes": 7775
+    },
+    {
+      "path": "exp\\__pycache__\\run_truncation_branch_diagnostic.cpython-312.pyc",
+      "bytes": 4225
+    },
+    {
+      "path": "exp\\__pycache__\\scientific_run_evidence.cpython-312.pyc",
+      "bytes": 6378
+    },
+    {
+      "path": "exp\\__pycache__\\summarize_n12_fast20.cpython-312.pyc",
+      "bytes": 7392
+    },
+    {
+      "path": "exp\\__pycache__\\summarize_n12_optimized_mps_replay.cpython-312.pyc",
+      "bytes": 11569
+    },
+    {
+      "path": "pipeline\\__pycache__\\check_external_udg.cpython-312.pyc",
+      "bytes": 5082
+    },
+    {
+      "path": "pipeline\\__pycache__\\compare_external.cpython-312.pyc",
+      "bytes": 6786
+    },
+    {
+      "path": "pipeline\\__pycache__\\restore_from_external.cpython-312.pyc",
+      "bytes": 8081
+    },
+    {
+      "path": "pipeline\\__pycache__\\selftest.cpython-312.pyc",
+      "bytes": 9425
+    },
+    {
+      "path": "pipeline\\__pycache__\\udg_gen.cpython-312.pyc",
+      "bytes": 14239
+    },
+    {
+      "path": "pipeline\\__pycache__\\udg_io.cpython-312.pyc",
+      "bytes": 3226
+    },
+    {
+      "path": "pipeline\\__pycache__\\udg_reduce.cpython-312.pyc",
+      "bytes": 21053
+    },
+    {
+      "path": "pipeline\\__pycache__\\udg_restore.cpython-312.pyc",
+      "bytes": 12500
+    },
+    {
+      "path": "MPS-UDG-Framework\\tests\\__pycache__\\test_entry.cpython-312.pyc",
+      "bytes": 7693
+    },
+    {
+      "path": "MPS-UDG-Framework\\tests\\__pycache__\\test_error_messages.cpython-312.pyc",
+      "bytes": 3429
+    },
+    {
+      "path": "MPS-UDG-Framework\\tests\\__pycache__\\test_input_archive.cpython-312.pyc",
+      "bytes": 4443
+    },
+    {
+      "path": "MPS-UDG-Framework\\tests\\__pycache__\\test_layout.cpython-312.pyc",
+      "bytes": 4113
+    },
+    {
+      "path": "MPS-UDG-Framework\\tests\\__pycache__\\test_optimizer_entry.cpython-312.pyc",
+      "bytes": 2525
+    },
+    {
+      "path": "MPS-UDG-Framework\\tests\\__pycache__\\test_pipeline.cpython-312.pyc",
+      "bytes": 10212
+    },
+    {
+      "path": "MPS-UDG-Framework\\tests\\__pycache__\\test_run_lifecycle.cpython-312.pyc",
+      "bytes": 11337
+    },
+    {
+      "path": "MPS-UDG-Framework\\tests\\__pycache__\\test_spatial.cpython-312.pyc",
+      "bytes": 8272
+    },
+    {
+      "path": "MPS-UDG-Framework\\tests\\__pycache__\\test_udg_geometry.cpython-312.pyc",
+      "bytes": 9229
+    },
+    {
+      "path": "MPS-UDG-Framework\\__pycache__\\bridge.cpython-312.pyc",
+      "bytes": 80086
+    },
+    {
+      "path": "MPS-UDG-Framework\\__pycache__\\mps_pipeline.cpython-312.pyc",
+      "bytes": 62254
+    },
+    {
+      "path": "MPS-UDG-Framework\\__pycache__\\mps_stub.cpython-312.pyc",
+      "bytes": 4522
+    },
+    {
+      "path": "MPS-UDG-Framework\\__pycache__\\stage_runner.cpython-312.pyc",
+      "bytes": 3612
+    },
+    {
+      "path": "MPS-UDG-Framework\\__pycache__\\udg.cpython-312.pyc",
+      "bytes": 9315
+    },
+    {
+      "path": "MPS-UDG-Framework\\__pycache__\\udg_gen.cpython-312.pyc",
+      "bytes": 14190
+    },
+    {
+      "path": "MPS-UDG-Framework\\__pycache__\\udg_geometry.cpython-312.pyc",
+      "bytes": 11680
+    },
+    {
+      "path": "MPS-UDG-Framework\\__pycache__\\udg_layout.cpython-312.pyc",
+      "bytes": 10149
+    },
+    {
+      "path": "MPS-UDG-Framework\\__pycache__\\udg_spatial.cpython-312.pyc",
+      "bytes": 2826
+    },
+    {
+      "path": "udg-bridge\\tests\\__pycache__\\test_bridge.cpython-312.pyc",
+      "bytes": 21949
+    },
+    {
+      "path": "udg-bridge\\__pycache__\\bridge.cpython-312.pyc",
+      "bytes": 80079
+    },
+    {
+      "path": "udg-bridge\\__pycache__\\udg_spatial.cpython-312.pyc",
+      "bytes": 2840
+    }
+  ]
+}

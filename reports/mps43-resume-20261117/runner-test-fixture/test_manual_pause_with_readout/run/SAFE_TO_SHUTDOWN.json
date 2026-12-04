@@ -1,0 +1,7 @@
+{
+  "job_children_exited": true,
+  "optimizer_checkpoint_saved": true,
+  "resume_from": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\mps43-resume-20261117\\runner-test-fixture\\test_manual_pause_with_readout\\run",
+  "system_shutdown_performed": false,
+  "scope": "this owned job only, not unrelated apps/services"
+}

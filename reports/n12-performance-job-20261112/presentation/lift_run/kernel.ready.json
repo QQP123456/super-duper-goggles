@@ -1,0 +1,11 @@
+{
+  "stage": "kernel_ready",
+  "kernel_vertices": 12,
+  "kernel_edges": 21,
+  "original_vertices": 50,
+  "offset": 31,
+  "preserve_udg": true,
+  "mapping_index_base": 1,
+  "awaiting_external_solution": true,
+  "weights_may_change": true
+}

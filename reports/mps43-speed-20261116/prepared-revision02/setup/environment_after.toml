@@ -1,0 +1,7 @@
+julia_version = "1.12.7"
+manifest = "C:\\Users\\Administrator\\.julia\\environments\\v1.12\\Manifest.toml"
+active_project = "C:\\Users\\Administrator\\.julia\\environments\\v1.12\\Project.toml"
+
+[files]
+"C:\\Users\\Administrator\\.julia\\environments\\v1.12\\Manifest.toml" = "0721eca45a66b641a21853ebab73e1a9f14301f7fa61f9a3ad8df6699e8d9271"
+"C:\\Users\\Administrator\\.julia\\environments\\v1.12\\Project.toml" = "0a9d97ee022ef2f426edc851cbeb1b51098bf16ccb16983b5c665a22517209e9"

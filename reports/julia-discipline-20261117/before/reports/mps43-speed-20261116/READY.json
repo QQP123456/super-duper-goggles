@@ -1,0 +1,29 @@
+{
+  "status": "chi64_durable_resume_setup_ready_training_not_started",
+  "setup_passed": true,
+  "engineering_qualification_passed": true,
+  "training_started": false,
+  "training_duration_limit_seconds": null,
+  "max_accepted_iterations": 20,
+  "max_new_fg": 200,
+  "initial": "N12 original increasing-detuning pulse; no warmstart",
+  "backend": "SpectralBackend",
+  "qualification": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\mps43-resume-20261117\\QUALIFICATION.json",
+  "scope": "Inherited smooth backend evidence at prior scope; new durable optimizer restart tested on fresh-process4D realLBFGSB, actual43setup only. No new chi64 FG/FD/physical/performance evidence.",
+  "base_full43_fg_seconds": 887.1542165,
+  "new_full43_fg_seconds": null,
+  "short43_reduction": {
+    "seconds": 0.09408622257066468,
+    "allocated_bytes": 0.0741962707201439,
+    "gc_seconds": 0.044714908923939034
+  },
+  "launcher": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\scripts\\START_MPS43_PREPARED.cmd",
+  "maxdim": 64,
+  "cap": 64,
+  "cutoff": 1e-06,
+  "chi64_numerically_tested": false,
+  "chi64_runtime_estimate_only": true,
+  "short43_reduction_scope": "previous chi32 short benchmark only; do not apply its percentage to chi64",
+  "durable_resume": true,
+  "pause_after_accepted": 0
+}

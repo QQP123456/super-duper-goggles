@@ -1,0 +1,2 @@
+stop_reason="checkpoint_pause_requested"
+checkpoint_saved=true

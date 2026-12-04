@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-10",
+  "repositories": [
+    "https://github.com/lehnqt/TiQC-ToQC",
+    "https://github.com/jpmorganchase/embedder"
+  ],
+  "files": [
+    {
+      "file": "embedder\\LICENSE",
+      "sha256": "6eed409f0fde6f71aa5ae3a27871fcb5189853d93b427c535c331025e8b21db0",
+      "scope": "static source inspection only; not executed"
+    },
+    {
+      "file": "embedder\\reducer.py",
+      "sha256": "f64db0593468a256e1bdc5d0a2caf4b2125ee9dc44c5f3f7d293b755a976bdf8",
+      "scope": "static source inspection only; not executed"
+    },
+    {
+      "file": "ToQC\\LICENSE",
+      "sha256": "0680fcd825994cafcfafa390dea6281f72cef98bc74c71465488f90300997824",
+      "scope": "static source inspection only; not executed"
+    },
+    {
+      "file": "ToQC\\mis_nb_optm",
+      "sha256": "36b29ca89590da1bbb9cc424d2573d0d2c4d9d1c1c6ea43ae3ed7cf10f2a9a31",
+      "scope": "static source inspection only; not executed"
+    },
+    {
+      "file": "ToQC\\mps_compress.m",
+      "sha256": "352ddd2d65ebf76286c6423fb49080985ab25d1ca6728412d2ff4563fe5af661",
+      "scope": "static source inspection only; not executed"
+    },
+    {
+      "file": "ToQC\\mps_evol.m",
+      "sha256": "e84a36d2c3d65c5eca72cc7f74959ef7dfda185d490bf37c29f56946cc367ccd",
+      "scope": "static source inspection only; not executed"
+    },
+    {
+      "file": "ToQC\\mps_gate_2q.m",
+      "sha256": "e145094820bf822cbdc9de2a646effe55c2b4365eca99dbd278d3c53a5a54731",
+      "scope": "static source inspection only; not executed"
+    },
+    {
+      "file": "ToQC\\mps_infid.m",
+      "sha256": "60597024323735a534488e91fb62813ad4c45a2bfa4cac832a171f9d9fd499c6",
+      "scope": "static source inspection only; not executed"
+    },
+    {
+      "file": "ToQC\\README_ToQC_mps.md",
+      "sha256": "92ce9a01199562d238cf11114946eea86aefaa3fd06d1639f4100bfe16c917f3",
+      "scope": "static source inspection only; not executed"
+    },
+    {
+      "file": "ToQC\\tebd_default_options.m",
+      "sha256": "52240e91babdcb0bb06f3f06e532002b6ef6424ee3c49ba6b414255f12bfb46a",
+      "scope": "static source inspection only; not executed"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "frozen_job_unchanged": true,
+  "shared_qualified_sources_match": {
+    "mps_svd_ad.jl": true,
+    "svd.jl": true,
+    "recovery_grid_adapter.jl": true,
+    "upstream-defaults.jl": true,
+    "mps_phase_mpo.jl": true,
+    "LICENSE": true,
+    "Geometry.jl": true,
+    "README.md": true,
+    "mps_performance_backend.jl": true,
+    "recovery_mps_backend.jl": true,
+    "geometry.tsv": true,
+    "qr.jl": true,
+    "run_n12_svd_t3.py": true,
+    "mps_grape_core.jl": true,
+    "pullbacks.jl": true,
+    "adapter_common.jl": true
+  },
+  "production_unchanged": {
+    "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\mps_grape_core.jl": true,
+    "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\mps_phase_mpo.jl": true,
+    "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\mps_svd_ad.jl": true,
+    "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\adapter_common.jl": true,
+    "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\LICENSE": true,
+    "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\pullbacks.jl": true,
+    "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\qr.jl": true,
+    "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\README.md": true,
+    "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\svd.jl": true,
+    "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\vendor\\MatrixAlgebraKit\\upstream-defaults.jl": true
+  },
+  "training_not_started": true,
+  "setup_passed": true
+}

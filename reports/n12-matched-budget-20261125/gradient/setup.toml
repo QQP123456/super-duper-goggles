@@ -1,0 +1,36 @@
+blas_threads = 1
+c6 = 5.517711009961534e6
+cap = 64
+cutoff = 0.0
+dt = 0.01
+duration_us = 3.0
+free_parameters = 897
+geometry = "reports\\n12-performance-job-20261112\\input\\geometry.tsv"
+julia = "1.12.7"
+julia_threads = 1
+lambda = 11.0
+lowdim_marker_sha = "9e8a734c334edfe23e1bfafededd5f420634dd957ebf2e582afa825fb1c28a7e"
+lower = [0.0, -3.141592653589793, -40.0]
+maxdim = 64
+model_seconds = 23.0735538
+pair_count = 66
+phase_backend = "exact_qr"
+physical_nodes = 301
+rcm_order_0based = [10, 2, 11, 7, 3, 5, 9, 0, 6, 4, 8, 1]
+short_check_seconds = 22.4872184
+startup_import_seconds = 95.9655206
+steps = 300
+upper = [32.0, 3.141592653589793, 45.0]
+
+[input_sha]
+geometry = "6c9abaac8b527e786472f80545f43b4c26ad9ee0ff1c1b0d3d7c9501e6c307ad"
+start_pulse = "369d3ab82b444e404fde40768a26cfe2e944b05a7691c3e8939fb7dcb1ae5d8f"
+
+[source_sha]
+"MPS-UDG-Framework/mps_fullcapacity.jl" = "967bc77295e76f568eea3b8592e9f1147bf55d636a3281314bac6606a824c754"
+"MPS-UDG-Framework/mps_grape_core.jl" = "b4094798f5c37bdc7dc0e84f24b682f9444d26f8643ad635b9c0ff9b98e0ef5a"
+"MPS-UDG-Framework/mps_phase_mpo.jl" = "f29578a461b0fa6541a1c2a45e2188ed80fb48c122d183c8ec3e59266eef444a"
+"exp/mps_performance_backend.jl" = "023948bf09bb9a3ed8d22bdab74d1cfd0d3a427de4c7dde31f654ee62ab788bd"
+"exp/n12_coarse_limit.jl" = "17428b9440595fe2464fb17ad7cb9433c5e72e6960e0ccee49f62b5a03d6e0d3"
+"exp/recovery_grid_adapter.jl" = "b077516802a5002ff230ea359dbee9517ae70c6dd432b763d426f07f3f6178ad"
+"exp/recovery_mps_backend.jl" = "fa0ffcb0039101ca7a1ee2bfad4003fc9bc0efecfba9b00cd77f58c350afb1d4"

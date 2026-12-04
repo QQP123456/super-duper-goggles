@@ -1,0 +1,17 @@
+new_started = 34
+x_f_g_finite = true
+last_fg_cost = -9.469712116059116
+passed = true
+elapsed_active_seconds = 104565.06200003624
+completed_fg = 34
+source_environment_library_unchanged = true
+all_optimizer_fields_restored = true
+fallback = false
+checkpoint_sha256 = "55329aade82a9ebe10d6f7769a4a16c7939bc62123d5b40613520d562f45ec7c"
+task = "FG_LNSRCH"
+best_cost = -9.469712116059116
+no_solver_step_or_evolution = true
+accepted = 16
+phase = "evaluate_fg"
+checkpoint_unchanged = true
+best_candidate_id = 34

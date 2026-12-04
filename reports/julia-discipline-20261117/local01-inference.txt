@@ -1,0 +1,45 @@
+FUNCTION baseline_factor return_types=Any[SVD{ComplexF64, Float64, Matrix{ComplexF64}, Vector{Float64}}]
+MethodInstance for baseline_factor(::Matrix{ComplexF64})
+  from baseline_factor(A) @ Main D:\Desktop\code\ARIS-lab\mwis-reduction\exp\mps43_julia_discipline_20261117\local_validation.jl:13
+Arguments
+  #self#::Core.Const(Main.baseline_factor)
+  A::Matrix{ComplexF64}
+Locals
+  #4::var"#baseline_factor##0#baseline_factor##1"{Matrix{ComplexF64}}
+Body::SVD{ComplexF64, Float64, Matrix{ComplexF64}, Vector{Float64}}
+    @ D:\Desktop\code\ARIS-lab\mwis-reduction\exp\mps43_julia_discipline_20261117\local_validation.jl:13 within `unknown scope`
+1 ─ %1  = Main.B::Core.Const(Main.Reference.SpectralBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared)
+│   %2  = Base.getproperty(%1, :SmoothADPrepared)::Core.Const(Main.Reference.SpectralBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared.SmoothADPrepared)
+│   %3  = Base.getproperty(%2, :FactorCache)::Core.Const(Main.Reference.SpectralBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared.SmoothADPrepared.FactorCache)
+│   %4  = Base.getproperty(%3, :factor)::Core.Const(Main.Reference.SpectralBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared.SmoothADPrepared.FactorCache.factor)
+│   %5  = Main.:(var"#baseline_factor##0#baseline_factor##1")::Core.Const(var"#baseline_factor##0#baseline_factor##1")
+│   %6  = Core._typeof_captured_variable(A)::Core.Const(Matrix{ComplexF64})
+│   %7  = Core.apply_type(%5, %6)::Core.Const(var"#baseline_factor##0#baseline_factor##1"{Matrix{ComplexF64}})
+│         (#4 = %new(%7, A))
+│   %9  = #4::var"#baseline_factor##0#baseline_factor##1"{Matrix{ComplexF64}}
+│   %10 = (%4)(%9, A)::SVD{ComplexF64, Float64, Matrix{ComplexF64}, Vector{Float64}}
+└──       return %10
+
+FUNCTION candidate_factor return_types=Any[SVD{ComplexF64, Float64, Matrix{ComplexF64}, Vector{Float64}}]
+MethodInstance for candidate_factor(::Matrix{ComplexF64})
+  from candidate_factor(A) @ Main D:\Desktop\code\ARIS-lab\mwis-reduction\exp\mps43_julia_discipline_20261117\local_validation.jl:14
+Arguments
+  #self#::Core.Const(Main.candidate_factor)
+  A::Matrix{ComplexF64}
+Locals
+  #5::var"#candidate_factor##0#candidate_factor##1"{Matrix{ComplexF64}}
+Body::SVD{ComplexF64, Float64, Matrix{ComplexF64}, Vector{Float64}}
+    @ D:\Desktop\code\ARIS-lab\mwis-reduction\exp\mps43_julia_discipline_20261117\local_validation.jl:14 within `unknown scope`
+1 ─ %1  = Main.C::Core.Const(Main.LanguageBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared)
+│   %2  = Base.getproperty(%1, :SmoothADPrepared)::Core.Const(Main.LanguageBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared.SmoothADPrepared)
+│   %3  = Base.getproperty(%2, :FactorCache)::Core.Const(Main.LanguageBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared.SmoothADPrepared.FactorCache)
+│   %4  = Base.getproperty(%3, :factor)::Core.Const(Main.LanguageBackend.SmoothMPSBackendMerged.CompactBackend.SmoothMPSBackendPrepared.SmoothADPrepared.FactorCache.factor)
+│   %5  = Main.:(var"#candidate_factor##0#candidate_factor##1")::Core.Const(var"#candidate_factor##0#candidate_factor##1")
+│   %6  = Core._typeof_captured_variable(A)::Core.Const(Matrix{ComplexF64})
+│   %7  = Core.apply_type(%5, %6)::Core.Const(var"#candidate_factor##0#candidate_factor##1"{Matrix{ComplexF64}})
+│         (#5 = %new(%7, A))
+│   %9  = #5::var"#candidate_factor##0#candidate_factor##1"{Matrix{ComplexF64}}
+│   %10 = (%4)(%9, A)::SVD{ComplexF64, Float64, Matrix{ComplexF64}, Vector{Float64}}
+└──       return %10
+
+SPECTRUM return_types=Any[Tuple{Vector{Float64}, Vector{Float64}, Vector{Float64}, Vector{Float64}, Float64}]

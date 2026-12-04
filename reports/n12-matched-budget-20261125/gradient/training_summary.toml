@@ -1,0 +1,11 @@
+accepted_iterations = 11
+active_budget = 600.0
+active_elapsed = 599.2521102
+all_completed_fg_no_truncation = true
+best_cost = -11.844359764867509
+best_fg = 14
+completed_fg = 14
+fg_requests = 15
+initial_cost = -4.550765444994081
+stop_guard_seconds = 1.0
+stop_reason = "active_wall_limit"

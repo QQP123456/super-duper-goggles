@@ -1,0 +1,147 @@
+{
+  "scope": "single paused run; saved approximate MPS only; no new evolution/FG/training",
+  "endpoints": {
+    "scope": {
+      "source_states_unchanged": true,
+      "saved_states_only": true,
+      "new_FG": 0,
+      "new_evolution": 0
+    },
+    "initial": {
+      "cost": 83.25358039903726,
+      "mean_weight": 104.92283177797374,
+      "maxchi": 45,
+      "id": 1,
+      "mean_conflicts_from_cost": 17.106946561546454,
+      "norm": 1.0,
+      "mean_excitations": 15.612652003413077,
+      "readout": {
+        "shots": 4096,
+        "requested_shots": 4096,
+        "scope": "observed candidates only; direct probabilities belong to this approximate MPS; no classical repair",
+        "feasible_frequency": 0.0,
+        "unique_observed": 295,
+        "wilson95_high": 0.0009369774073651883,
+        "displayed_legal": 0,
+        "state_id": "D:\\Desktop\\DATA\\GRAPE\\43atoms\\run-20261117-101255\\train\\baseline_fg.jls",
+        "feasible_samples": 0,
+        "wilson95_low": 0.0,
+        "seed": 20261116
+      }
+    },
+    "best": {
+      "cost": 7.899192988122636,
+      "mean_weight": 93.93007838541139,
+      "maxchi": 35,
+      "id": 16,
+      "mean_conflicts_from_cost": 9.257206488503094,
+      "norm": 1.0,
+      "mean_excitations": 13.234070040947667
+    }
+  },
+  "initial_samples": {
+    "shots": 4096,
+    "legal": 0,
+    "mean_weight": 104.826171875,
+    "mean_conflicts": 17.039794921875,
+    "min_conflicts": 8,
+    "mean_cost": 82.611572265625,
+    "standard_error_cost": 0.7177272234160338,
+    "approximate95_mean_cost_interval": [
+      81.20482690772957,
+      84.01831762352043
+    ],
+    "training_cost_z": -0.894501577293688,
+    "conflict_histogram": {
+      "8": 8,
+      "9": 18,
+      "10": 36,
+      "11": 247,
+      "12": 377,
+      "13": 923,
+      "14": 140,
+      "15": 73,
+      "16": 104,
+      "17": 132,
+      "18": 579,
+      "19": 525,
+      "20": 36,
+      "21": 163,
+      "22": 139,
+      "23": 171,
+      "24": 76,
+      "25": 38,
+      "26": 141,
+      "27": 54,
+      "28": 18,
+      "29": 36,
+      "30": 16,
+      "31": 15,
+      "32": 4,
+      "33": 5,
+      "34": 15,
+      "35": 1,
+      "36": 1,
+      "37": 1,
+      "39": 1,
+      "40": 1,
+      "47": 2
+    }
+  },
+  "best_samples": {
+    "shots": 4096,
+    "legal": 0,
+    "mean_weight": 93.776123046875,
+    "mean_conflicts": 9.20849609375,
+    "min_conflicts": 4,
+    "mean_cost": 7.517333984375,
+    "standard_error_cost": 0.5076097627190486,
+    "approximate95_mean_cost_interval": [
+      6.522418849445665,
+      8.512249119304336
+    ],
+    "training_cost_z": -0.7522688328573133,
+    "conflict_histogram": {
+      "4": 25,
+      "5": 397,
+      "6": 856,
+      "7": 191,
+      "8": 245,
+      "9": 1093,
+      "10": 149,
+      "11": 149,
+      "12": 274,
+      "13": 190,
+      "14": 167,
+      "15": 88,
+      "16": 40,
+      "17": 102,
+      "18": 94,
+      "19": 9,
+      "20": 11,
+      "21": 2,
+      "22": 9,
+      "23": 3,
+      "24": 1,
+      "28": 1
+    }
+  },
+  "timing": {
+    "mean_fg_minutes": 53.5685531248649,
+    "min_fg_minutes": 40.45451666514079,
+    "max_fg_minutes": 63.02911666631699,
+    "completed_fg": 16,
+    "accepted": 7,
+    "acceptance_excluding_baseline": 0.4666666666666667,
+    "hours_to_20_if_overall_cadence_unchanged": 26.530915357142856,
+    "scope": "operational extrapolation only; not a time-to-solution estimate"
+  },
+  "input_sha256": {
+    "D:\\Desktop\\DATA\\GRAPE\\43atoms\\run-20261117-101255\\train\\history.csv": "fecb54d4ac3237ac744aac11098f9ef19864cb39cc3febed1d3551d94031335b",
+    "D:\\Desktop\\DATA\\GRAPE\\43atoms\\run-20261117-101255\\train\\accepted.csv": "9e27ab7e583778ef5aa3f67350473b2bfa8ec1afacae86fd44886dfc5cab1ce4",
+    "D:\\Desktop\\DATA\\GRAPE\\43atoms\\run-20261117-101255\\input\\expected.kernel_graph": "be709ac7a9bffd77693eb7bd84cfbe5be935ba28cf1e6fd6e0ebdcf9cd802854",
+    "D:\\Desktop\\DATA\\GRAPE\\43atoms\\run-20261117-101255\\output\\samples.csv": "fdf64a5d5ec5ad89df15448e519a538bae950929e023abbe2d6cbf79bd652550",
+    "D:\\Desktop\\DATA\\GRAPE\\43atoms\\run-20261117-101255\\analysis-20261118\\ENDPOINTS.toml": "686466d255d8fa6173bfe97385bc8dbe0066a7f5f7f655d61c0db343c45ded06",
+    "D:\\Desktop\\DATA\\GRAPE\\43atoms\\run-20261117-101255\\analysis-20261118\\initial_readout\\samples.csv": "451953c051a8b1bed00a483fd43732d7fcaa041d2227216df1d95c3fd3e3ecba"
+  }
+}

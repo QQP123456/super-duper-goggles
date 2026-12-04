@@ -1,0 +1,16 @@
+{
+  "status": "completed",
+  "budget_seconds": 21600,
+  "command": [
+    "C:/Users/Administrator/.julia/juliaup/julia-1.12.7+0.x64.w64.mingw32/bin/julia.exe",
+    "--project=@v1.12",
+    "--threads=6",
+    "--gcthreads=1",
+    "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-performance-job-20261112\\source\\exp\\n12_performance_train.jl",
+    "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-performance-job-20261112"
+  ],
+  "started_epoch": 1794450492.4830875,
+  "pid": 9988,
+  "exit_code": 0,
+  "seconds": 11024.61
+}

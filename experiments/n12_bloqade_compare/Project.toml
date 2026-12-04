@@ -1,0 +1,21 @@
+[deps]
+BloqadeExpr = "bd27d05e-4ce1-5e79-84dd-c5d7d508abe2"
+BloqadeLattices = "bd27d05e-4ce1-5e79-84dd-c5d7d508bbe4"
+BloqadeMIS = "bd27d05e-4ce1-5e74-84dd-c5d7d508bbe2"
+BloqadeODE = "bd27d05e-4ce1-5e79-84dd-c5d7d508bbe5"
+YaoSubspaceArrayReg = "bd27d05e-4ce1-5e79-84dd-c5d7d508ade2"
+
+[compat]
+BloqadeExpr = "0.2"
+BloqadeLattices = "0.2"
+BloqadeMIS = "0.2"
+BloqadeODE = "0.2"
+YaoSubspaceArrayReg = "0.2"
+julia = "1.12"
+
+[extras]
+LinearSolve = "7ed4a6bd-45f5-4d41-b270-4a48e9bafcae"
+
+[preferences.LinearSolve]
+# Vern8 is explicit; it does not need an optional MKL linear solver.
+LoadMKL_JLL = false

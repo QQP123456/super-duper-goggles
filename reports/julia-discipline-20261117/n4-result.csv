@@ -1,0 +1,2 @@
+cost_difference,gradient_maxabs,gradient_relative,fidelity,stats_equal,workspace_hits,workspace_misses,shapes,replay_checks,rank_mismatches,max_tensor_error,source_unchanged
+0.0,4.85722573273506e-17,1.5177979414415022e-15,1.0,true,37,5,5,42,0,0.0,true

@@ -1,0 +1,1 @@
+% kernel has 12 vertices; write one 0/1 per line, same order as kernel.kernel_graph

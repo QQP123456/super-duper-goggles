@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>全流程测试 · 使用说明</title><style>body{margin:0;background:#f1f5f7;color:#18313e;font:16px/1.8 "Microsoft YaHei",sans-serif}main{max-width:1000px;margin:auto;padding:30px}section{padding:24px;background:white;border:1px solid #d7e1e6;border-radius:14px;margin:22px 0}h1{font-size:32px}h2{font-size:23px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#102b3b;color:#ddf5ef;padding:18px;border-radius:10px}code{overflow-wrap:anywhere}a{color:#087d75}td,th{padding:10px;text-align:left;border-bottom:1px solid #ddd}table{width:100%;border-collapse:collapse}.note{border-left:4px solid #cc9b2c;padding:12px;background:#fff8e6}</style><main>
+<!-- adaptive-mps-20261102 -->
+<section style="margin:24px;padding:24px;border:2px solid #38bdf8;border-radius:16px;background:#102438;color:#e2e8f0;font:16px/1.8 sans-serif">
+<h2>当前默认流程更新：自适应截断与固定脉冲验算</h2>
+<p>图和Rb输入不变。非空核：RCM图排序 → 按实际局部丢弃权重调整维度的MPS-GRAPE → 固定同一脉冲独立高精度传播 → 从验算态采样 → 修复及lift。下方旧图中“默认直接复用优化态”的节点以本节为准。</p>
+<p><code>--maxdim</code>：初始上限；<code>--adaptive-maxdim</code>：优化硬上限（默认前者×2）；<code>--cutoff</code>：每次局部压缩目标。维度触顶仍超标会记录，不能称误差目标已达到。</p>
+<p><code>--verify-maxdim</code>：验算上限（默认优化硬上限×2）；<code>--verify-dt</code>：验算步长（默认优化步长÷2）；验算cutoff默认严格10倍。只重放固定脉冲，不重新优化。默认增加独立验算成本，尚无192点整链耗时保证。</p>
+<p>新增文件：<code>optimization_accuracy.csv</code>（最终优化脉冲逐步截断记录）、<code>verification_accuracy.csv</code>（验算记录）、<code>verification_occupations.csv</code>（逐原子占据率对照）、<code>pulse_verification.txt</code>（成本差/占据率差/态重叠及判断条件）。<code>auto_result.json</code>中<code>accuracy</code>独立于解的可行性。</p>
+<p><b>consistent_at_checked_settings</b>：两档设置下通过经验一致性条件，不是严格精度保证或最优证明；<b>not_converged</b>：未满足条件；<b>not_checked</b>：跳过对照。详情与完整参数见同目录README的最新章节。</p>
+<p>可用<code>--skip-pulse-verification</code>仅调试优化态采样，但会标记未检查精度。优化最终态和验算最终态分别保存在 optimized_state.jls、verification_state.jls，不增加逐步磁盘断点。</p>
+</section>
+
+<h1>全流程测试 · 使用说明</h1><p>更新：2026-11-02。输入边图 → 找到或读取坐标 → 验证UDG → 保几何缩减 → GRAPE → MPS采样 → 原图恢复。</p><p><a href="程序流程图.html">完整流程图与参数表</a></p>
+<section><h2>1. 最快开始</h2><p>双击 <b>小图全流程.cmd</b> 跑已有小图；双击 <b>run.cmd</b> 输入自己的METIS格式图（.graph/.metis/.kernel_graph均按内容读取），输入正数Rb指定阈值，0或回车自动读取/推断。</p><p>未指定输出目录时，自动建立本工具目录下的runs/auto_唯一编号。所有输入副本保存在该目录input/中。</p><pre>python udg.py auto --graph examples/seven.graph --rb 0 --prepare-only
+python udg.py auto --graph examples/small.metis --rb 0 --grape-iters 2 --samples 32 --dt-fine 0.01 --maxdim 32</pre><p>命令在工具目录PowerShell执行。第一条只准备坐标，不启动Julia/EXE；第二条执行真实求解，核规模过大会明确拒绝。</p></section>
+<section><h2>2. 只有边图时怎样得到坐标</h2><p>先查诱导K1,6反例。证实非UDG时直接停止；未确定时，用弹簧布局作为初值，再用已有SciPy做限时约束优化，同时约束所有边与所有非边。只有逐对验证通过，才导出坐标并允许后续求解。</p><p>默认搜索预算5秒、最多6个初值、最多200点；--layout-seconds可调整，0关闭搜索。找不到坐标只表示unknown，不证明非UDG。缺SciPy时给出依赖说明，不自动安装。</p><p class="note">这是保持原连接关系的新布局，不是恢复历史“真实坐标”。Rb=0时新布局采用归一化Rb=1；正数Rb时相应缩放坐标。原图如果确实不是UDG，不可能只靠移动原顶点实现。125点ER示例已有非UDG证据，会停止。</p><p>7原子历史方法来自MPS/Geometry.jl的Spring布局；其历史坐标经复核有最长边6.986、最短非边7.628。我们保留Spring作初值，并补充图几何严格验证。</p></section>
+<section><h2>3. 已有坐标</h2><p>自动寻找同前缀.coords.tsv或.vertices.csv；也兼容旧MPS的_coords.csv（id;x;y）及生成器_pos.csv（无表头x,y）。可用--coords显式指定；不存在的显式路径会报路径错误。</p><p>标准坐标：idx、x、y、weight；编号0起，权重与原图一致。Rb=0时优先读取同名JSON；无元数据时用最长边L和最短非边U查合法区间L≤Rb&lt;U。所有参数和坐标必须有限，nan不会被放行。</p></section>
+<section><h2>4. 文件在哪里</h2><table><tr><th>路径（相对本次运行目录）</th><th>含义</th></tr>
+<tr><td>input/原图文件</td><td>保留原文件名的图副本，坐标/JSON亦归档；摘要记录来源和哈希。</td></tr>
+<tr><td>input/*.coords.tsv、*.coords.svg</td><td>新搜索坐标或旧格式转入后的标准坐标与预览；SVG只用于查看，数值以TSV为准。</td></tr>
+<tr><td>layout_search.json / udg_preflight.json</td><td>新布局验证或非UDG反例、未知/超时原因。</td></tr>
+<tr><td>bridge/kernel.kernel_graph</td><td>缩减核的新权重与邻接；不是原图权重。</td></tr>
+<tr><td>bridge/kernel.coords.tsv</td><td>核编号、原图编号、x、y、original_weight五列；尚未做物理缩放。</td></tr>
+<tr><td>geometry.tsv / physical_coords.tsv</td><td>前者记录几何/缩放约定；后者直接导出MPS将使用的缩放后核坐标及新权重（有边非空核路径）。</td></tr>
+<tr><td>pulse.csv</td><td>t、omega_re、omega_im、delta；沿用模型µs与角频率约定，不可直接当作任意硬件的MHz设置。</td></tr>
+<tr><td>optimized_state.jls</td><td>MPS-GRAPE得到的真实MPS态缓存，默认直接用于采样，避免再次演化；与几何和脉冲哈希绑定。需要独立TDVP回放时加--mps-replay。</td></tr>
+<tr><td>samples.csv</td><td>MPS原始核位串样本。最终核解还经过经典可行修复。</td></tr>
+<tr><td>bridge/lifted.sol</td><td>最终原图0/1解，一行一个原顶点。</td></tr>
+<tr><td>auto_result.json</td><td>所有路径均保留status、stages、lifted、checks、solver、error；空核与失败时也保持这些字段，值可以为空。</td></tr></table></section>
+<section><h2>5. 缩放和物理意义</h2><p>--r-target默认6，含义是核平均边长缩放目标，不是所有边长，也不是硬件阻塞半径。MPS按缩放坐标计算全对C6/r^6。</p><p>新布局只证明阈值图可表示；最小间距、激光控制、实际阻塞等硬件约束仍须单独标定。全局Ω_re/Ω_im/Δ不等于逐点失谐；weights_in_objective=true，weights_in_evolution=false。</p></section>
+<section><h2>6. MPS 脉冲优化、多核和停止</h2><p>默认 --grape-backend mps：使用MPS状态、MPO成本、键维2的相位MPO与伴随梯度，不构造稠密控制矩阵，也不逐对交换远处格点。--grape-dt 默认0.01。默认核规模护栏64不是实测容量；实际规模受纠缠、键维和全对相互作用限制。dense保留旧实现作对照，其梯度异常尚未修复。</p><p>默认直接采样优化得到的MPS状态，不重复做第二遍演化；--mps-replay才独立TDVP回放，--dt-fine仅控制该独立回放。状态复用的实际时间网格为grape-dt，会在mps_meta.txt记录，不冒称细网格验证。</p><p>20核候选评估：--julia-threads 20 --grape-workers 20 --blas-threads 1。工作任务共享模型，并行比较20组步长/控制方向，再选成本最低的可接受更新；单条MPS前向/反向仍有顺序依赖，不保证全阶段满核或整链20倍提速。</p><p>optimization_history.csv记录成本下降；pulse_meta.txt中的initial_task_cost、optimizer_jt、optimization_improved说明优化阶段收益。状态复用采样不是独立回放证据；伴随梯度忽略SVD截断导数，强截断时仅为近似，不保证最优或数值收敛。</p><p>--total-timeout为全链预算，各阶段仍有独立上限；Ctrl+C和异常清理本次拥有的进程，日志保留。默认不展开完整末态；--diagnostic-probs仅N≤10启用，小核另有cost_diag.csv诊断，大核成本用MPO计算。</p></section>
+<section><h2>7. 不跑量子求解也能检查程序</h2><pre>python -B -m unittest discover -s tests -p "test_*.py"</pre><p>运行包附带入口、坐标和fake全链测试。fake stages来自固定历史产物，只验证编排顺序、核解选择、恢复结果/清理与输出，不证明新实例真实MPS效果。源码保留完整测试，部署包只带必要测试。</p></section>
+<section><h2>8. 结果的边界</h2><p>status=prepared仅表示坐标准备完成；status=ok表示该运行流程成功。空核不调用量子求解。成功的采样修复解不等于一般最优保证。坐标生成已用7点边图实测；本轮没有重跑Julia物理演化，真实6/7点核历史证据仍在原项目中。</p></section></main></html>

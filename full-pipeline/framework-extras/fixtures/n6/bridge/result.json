@@ -1,0 +1,88 @@
+{
+  "bridge_version": "0.1.0",
+  "started": "2026-11-01T22:00:42",
+  "status": "ok",
+  "optimality_proven": false,
+  "checks": {
+    "input_udg": {
+      "checked_pairs": 300,
+      "max_edge_distance": 1.9885524081091048,
+      "min_nonedges_distance": 2.0170135839408476,
+      "rb": 2.0,
+      "method": "rb_threshold",
+      "bad_edges": 0,
+      "bad_nonedges": 0,
+      "ambiguous_pairs": 0,
+      "boundary_rule": "edge iff d <= Rb; non-edge iff d > Rb; equality is a conflict",
+      "verified": true
+    },
+    "kernel_induced": {
+      "mapping_size": 6,
+      "kernel_vertices": 6,
+      "kernel_edges": 6,
+      "edges_missing_from_original": 0,
+      "induced_edges_missing_from_kernel": 0,
+      "verified": true
+    },
+    "kernel_coords": {
+      "vertices": 6,
+      "edges": 6,
+      "coordinate_max_abs_diff": 0.0,
+      "weight_mismatches": 0,
+      "udg": {
+        "checked_pairs": 15,
+        "max_edge_distance": 1.9159825189163082,
+        "min_nonedges_distance": 2.042430355175271,
+        "rb": 2.0,
+        "method": "rb_threshold",
+        "bad_edges": 0,
+        "bad_nonedges": 0,
+        "ambiguous_pairs": 0,
+        "boundary_rule": "edge iff d <= Rb; non-edge iff d > Rb; equality is a conflict",
+        "verified": true
+      },
+      "verified": true
+    },
+    "kernel_vector_length_required": 6,
+    "kernel_solution_valid": true,
+    "kernel_solution_independent": true,
+    "lifted_independent": true,
+    "weight_identity": true
+  },
+  "udg_verified": true,
+  "backend": "native",
+  "kernel": {
+    "vertices": 6,
+    "edges": 6,
+    "offset": 14,
+    "empty": false,
+    "graph": "kernel.kernel_graph",
+    "mapping": "kernel.mapping.csv",
+    "metadata": "kernel.metadata.json",
+    "reduce_seconds": 0.2012
+  },
+  "kernel_solution": {
+    "path": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\runs\\_auto_n6\\bridge\\kernel_solution.txt",
+    "format": "vector",
+    "source": "external",
+    "optimality_proven": false,
+    "selected": 3,
+    "valid": true,
+    "normalized": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework\\runs\\_auto_n6\\bridge\\kernel_solution.normalized.txt",
+    "sha256": "7e056d6802c5bf6f4cc608345d9366a298a1d88f69525c3b5899f447ba8133ac"
+  },
+  "timings": {
+    "wait_for_solution_seconds": 127.146,
+    "total_seconds": 127.359
+  },
+  "lifted": {
+    "path": "lifted.sol",
+    "sha256": "8b58d197309222636e4dd3c35f53c9d79e9680889767a416e47324df3ac3a227",
+    "selected": 6,
+    "kernel_vertices_selected": 3,
+    "weight_original": 25,
+    "offset_plus_kernel_weight": 25
+  },
+  "finished": "2026-11-01T22:02:49",
+  "exit_status": "ok"
+}

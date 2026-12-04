@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-10",
+  "status": "static_review_only_no_execution",
+  "files": [
+    {
+      "path": "refs/truncation-review-20261110/RandomMPOMPS/README.md",
+      "url": "https://raw.githubusercontent.com/chriscamano/RandomMPOMPS/main/README.md",
+      "kind": "author_code_static_only",
+      "sha256": "c852765ae665013830af4d726cb52046eb9fb4b81dbfc0b36835aead1541460f",
+      "bytes": 2272
+    },
+    {
+      "path": "refs/truncation-review-20261110/RandomMPOMPS/contraction.py",
+      "url": "https://raw.githubusercontent.com/chriscamano/RandomMPOMPS/main/code/tensornetwork/contraction.py",
+      "kind": "author_code_static_only",
+      "sha256": "493c4803f079c003998925929b15c3656042f4683b8d30cc86a563343c31468a",
+      "bytes": 149609
+    },
+    {
+      "path": "refs/truncation-review-20261110/RandomMPOMPS/rounding.py",
+      "url": "https://raw.githubusercontent.com/chriscamano/RandomMPOMPS/main/code/tensornetwork/rounding.py",
+      "kind": "author_code_static_only",
+      "sha256": "f5cb5abc0b795a59b63a80df991bdad6dcc6029b0d6eb633b55f6d860082f84c",
+      "bytes": 17108
+    },
+    {
+      "path": "refs/truncation-review-20261110/RandomMPOMPS/linalg.py",
+      "url": "https://raw.githubusercontent.com/chriscamano/RandomMPOMPS/main/code/tensornetwork/linalg.py",
+      "kind": "author_code_static_only",
+      "sha256": "8eaf2a6f9d88edfd154a9e59586f385b6fc0462714bea017f993e8afde217f28",
+      "bytes": 4714
+    },
+    {
+      "path": "refs/truncation-review-20261110/RandomMPOMPS/environment.yml",
+      "url": "https://raw.githubusercontent.com/chriscamano/RandomMPOMPS/main/environment.yml",
+      "kind": "author_code_static_only",
+      "sha256": "be83baaf4c20ab0be655d870bbfed7a22e8bb5eea78a8552c6b0b9c62f6bef3b",
+      "bytes": 5548
+    },
+    {
+      "path": "refs/truncation-review-20261110/MatrixAlgebraKit/svd.jl",
+      "url": "https://github.com/QuantumKitHub/MatrixAlgebraKit.jl/blob/main/src/pullbacks/svd.jl",
+      "kind": "library_code_static_only",
+      "sha256": "1022f4cd21dbb6829ebf136af4ab78cca555607513b01a035601aa3856ecedc9",
+      "bytes": 17843
+    },
+    {
+      "path": "refs/truncation-review-20261110/MatrixAlgebraKit/ChainRulesCoreExt.jl",
+      "url": "https://github.com/QuantumKitHub/MatrixAlgebraKit.jl/blob/main/ext/MatrixAlgebraKitChainRulesCoreExt.jl",
+      "kind": "library_code_static_only",
+      "sha256": "02f9b0e100a04a7a38ec51db7f3d1458c9c174a11a84276e8adb04ccfb3fdce6",
+      "bytes": 12322
+    },
+    {
+      "path": "refs/truncation-review-20261110/MatrixAlgebraKit/LICENSE",
+      "url": "https://github.com/QuantumKitHub/MatrixAlgebraKit.jl/blob/main/LICENSE",
+      "kind": "library_code_static_only",
+      "sha256": "73c6365ae6e2f46ed9eb2b3516cf80c0a1421f254e1a2c0dd534b9a6033c84fc",
+      "bytes": 1106
+    }
+  ],
+  "production_read_snapshot": [
+    {
+      "path": "MPS-UDG-Framework/mps_grape_core.jl",
+      "sha256": "5144a68a2fe0e3f630e32a6df912a5962105a9b53a8843df29c32dc20b29f9a9"
+    },
+    {
+      "path": "MPS-UDG-Framework/mps_phase_mpo.jl",
+      "sha256": "b4cd32b4e7af3d680c9e6d58d294675cc0d12ef94fcdb401b3291206a8390fcf"
+    }
+  ]
+}

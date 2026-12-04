@@ -1,0 +1,19 @@
+{
+  "n": 12,
+  "chi": 64,
+  "cutoff": 0,
+  "dt": 0.001,
+  "q": 10,
+  "T": 3,
+  "checkpoint_block": 32,
+  "maxiter": 20,
+  "maxfun": 40,
+  "training_seconds": 21600,
+  "evaluation_seconds": 1800,
+  "julia_threads": 6,
+  "blas_threads": 1,
+  "representation": "MPS only; fused full-capacity analytic adjoint; no vector propagation",
+  "initial": "original stage3 pulse, not candidate003/vector20",
+  "evaluation": "saved best fixed pulse MPS dt .0005",
+  "limits": "bounded run; 20 accepted iterations not guaranteed; best completed FG candidate may be a line-search trial"
+}

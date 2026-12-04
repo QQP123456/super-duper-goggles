@@ -1,0 +1,18 @@
+{
+  "step": {
+    "cost": 3.4427738655351448,
+    "popt": 0.0007013971211753025,
+    "legal_fraction": 0.239013671875,
+    "density_max": 0.25192806287742225,
+    "wilson_overlap": false,
+    "passed": false
+  },
+  "rank": {
+    "cost": 0.01844048078239524,
+    "popt": 0.0015396750242319523,
+    "legal_fraction": 0.008056640625,
+    "density_max": 0.06948784278703668,
+    "wilson_overlap": true,
+    "passed": false
+  }
+}

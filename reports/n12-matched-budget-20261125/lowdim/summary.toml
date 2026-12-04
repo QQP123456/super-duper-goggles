@@ -1,0 +1,36 @@
+baseline_evaluations = 1
+best_updates = 9
+completed_candidate_evaluations = 29
+best_id = 25
+budget_seconds = 600
+stop_reason = "active_wall_limit"
+started_candidate_evaluations = 30
+final_step = [3.0, 3.5, 3.0, 0.19]
+active_seconds = 600.0009137
+incomplete_candidate_evaluations = 1
+tail_seconds = 0.005048900000019785
+best_parameters = [31.132741228718345, 25.132741228718345, 38.77404760876945, 0.38]
+
+[best]
+solve_seconds = 20.1014236
+cost = -27.963305208622906
+norm_squared = 1.0000000000065001
+legal_rate = 0.6200770955180263
+popt = 0.48651835783082725
+rejected_steps = 2
+legal_leader = "011000100101"
+leader_weight = 33
+leader_probability = 0.48651835783082725
+accepted_steps = 16869
+
+[baseline]
+solve_seconds = 16.2596838
+cost = -26.71831327153689
+norm_squared = 1.0000000000067397
+legal_rate = 0.7941371966309511
+popt = 0.23194305197456497
+rejected_steps = 2
+legal_leader = "011000100101"
+leader_weight = 33
+leader_probability = 0.23194305197456497
+accepted_steps = 16946

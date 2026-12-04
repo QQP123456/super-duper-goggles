@@ -1,0 +1,11 @@
+shots = 4096
+requested_shots = 4096
+scope = "observed candidates only; direct probabilities belong to this approximate MPS; no classical repair"
+feasible_frequency = 0.680908203125
+unique_observed = 189
+wilson95_high = 0.6950078200914117
+displayed_legal = 10
+state_id = "chi32_steps1500"
+feasible_samples = 2789
+wilson95_low = 0.6664695723603179
+seed = 20261125

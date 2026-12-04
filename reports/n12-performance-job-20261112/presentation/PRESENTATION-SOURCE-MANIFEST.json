@@ -1,0 +1,12 @@
+[
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\present_n12_lift.py",
+    "snapshot": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-performance-job-20261112\\presentation\\source\\present_n12_lift.py",
+    "sha256": "49259d40f2ed3113eabe165a5a16c2fe076d8afa98c99b07942485f537fd6358"
+  },
+  {
+    "original": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\plot_n12_performance.py",
+    "snapshot": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-performance-job-20261112\\presentation\\source\\plot_n12_performance.py",
+    "sha256": "eb308c39c55e17a72d64315e0bd9fbededb23f17f68e1ffeb3d862ff6386a85e"
+  }
+]

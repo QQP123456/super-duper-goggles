@@ -1,8 +1,0 @@
-# 期刊 PDF 是本地参考材料，5.2 MB 的二进制，且系出版方版权内容，不入库。
-# 需要文献时自行下载：
-#   White 1992 PRL 69, 2863 — Density matrix formulation for quantum renormalization groups
-#   Catarina & Murta 2023 EPJ B 96, 111 — DMRG: a pedagogical introduction
-*.pdf
-
-# 运行日志（根 .gitignore 已覆盖 *.log，这里再声明一次以防目录被单独纳入）
-*.log

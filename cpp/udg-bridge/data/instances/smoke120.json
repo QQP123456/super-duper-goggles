@@ -1,0 +1,14 @@
+{
+  "mode": "poisson",
+  "n": 120,
+  "m": 135,
+  "rb": 2.0,
+  "seed": 11,
+  "weights": "uniform",
+  "wmax": 10,
+  "density": 0.2,
+  "mean_degree": 2.25,
+  "min_dist_enforced": 0.0,
+  "udg_verified": true,
+  "udg_mismatched_vertices": 0
+}

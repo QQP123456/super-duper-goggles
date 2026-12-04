@@ -1,0 +1,62 @@
+{
+  "status": "paused_checkpoint_verified_results_saved",
+  "setup_passed": true,
+  "engineering_qualification_passed": true,
+  "training_started": true,
+  "training_duration_limit_seconds": null,
+  "max_accepted_iterations": 20,
+  "max_new_fg": 200,
+  "initial": "N12 original increasing-detuning pulse; no warmstart",
+  "backend": "SpectralBackend",
+  "qualification": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\julia-discipline-20261117\\QUALIFICATION.json",
+  "scope": "Inherited smooth backend and optimizer restart evidence; typed-cache/spectrum-workspace directly checked on7real matrices,N4 fullg,and43saved-chi32 twointervalFG. Merged generated-code/helper equality and actual64setup pass. No new64FG/full43T3/FD/physical/speed claim.",
+  "base_full43_fg_seconds": 887.1542165,
+  "new_full43_fg_seconds": null,
+  "short43_reduction": {
+    "seconds": 0.07443000354152762,
+    "allocated_bytes": 0.016672785574984195,
+    "gc_seconds": 0.016311787078009288
+  },
+  "launcher": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\scripts\\START_MPS43_PREPARED.cmd",
+  "maxdim": 64,
+  "cap": 64,
+  "cutoff": 1e-06,
+  "chi64_numerically_tested": false,
+  "chi64_runtime_estimate_only": true,
+  "short43_reduction_scope": "latest selected vs typed-cache+spectrum workspace,three warm pairs,chi32/twointervals only; not a fullT3 or64 estimate",
+  "durable_resume": true,
+  "pause_after_accepted": 0,
+  "previous_short43_reduction": {
+    "seconds": 0.09408622257066468,
+    "allocated_bytes": 0.0741962707201439,
+    "gc_seconds": 0.044714908923939034
+  },
+  "physical_control_entries": 453,
+  "free_variables": 449,
+  "short43_measurements": {
+    "seconds": {
+      "selected": 16.0202048,
+      "new": 14.8278209,
+      "reduction": 0.07443000354152762
+    },
+    "allocated_bytes": {
+      "selected": 14206575556.0,
+      "new": 13969712368.0,
+      "reduction": 0.016672785574984195
+    },
+    "gc_seconds": {
+      "selected": 4.6160117,
+      "new": 4.5407163,
+      "reduction": 0.016311787078009288
+    }
+  },
+  "active_run": "D:\\Desktop\\DATA\\GRAPE\\43atoms\\run-20261117-101255",
+  "active_supervisor_pid": 23204,
+  "active_julia_pid": 27440,
+  "currently_running": false,
+  "paused_run": "D:\\Desktop\\DATA\\GRAPE\\43atoms\\run-20261117-101255",
+  "completed_fg": 16,
+  "accepted_updates": 7,
+  "checkpoint_verified": true,
+  "checkpoint_sha256": "8bc6713596d5350f565b421295c6c3699cc112f99de9cdc869176657de90d187"
+}

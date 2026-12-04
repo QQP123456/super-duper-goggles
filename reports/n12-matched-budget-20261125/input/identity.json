@@ -1,0 +1,21 @@
+{
+  "start_parameters": [
+    31.132741228718345,
+    25.132741228718345,
+    32.77404760876945,
+    0.0
+  ],
+  "control_nodes": 301,
+  "duration_us": 3,
+  "representation": "piecewise-linear physical ?re, ?im, +? (project sign)",
+  "source_waveform_reconstruction_max_abs_rad_per_us": 1.4210854715202004e-14,
+  "lambda": 11,
+  "training_search_budget_s_each": 600,
+  "shots_for_independent_draw_metrics": 100,
+  "sources": {
+    "reports\\n12-bloqade-native-opt-20261124\\summary.toml": "3a85114c783a801415b5e45b29a41b3f935347fadca0265b633a3beb264ff895",
+    "reports\\n12-bloqade-native-opt-20261124\\global_final_waveform.csv": "d1b028a06580c4bd2defd126cf1de71b7ed5537c0803cdba8d5bf0353a08b3a1",
+    "reports\\n12-performance-job-20261112\\input\\geometry.tsv": "6c9abaac8b527e786472f80545f43b4c26ad9ee0ff1c1b0d3d7c9501e6c307ad",
+    "reports\\n12-performance-job-20261112\\evaluation\\geometry.csv": "c27d26ef187b7b359d9f66bfec7204a1d681a091545afcf9e4a4184eeb55a18c"
+  }
+}

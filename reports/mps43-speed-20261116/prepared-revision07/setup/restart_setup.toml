@@ -1,0 +1,9 @@
+passed = true
+variables = 453
+model_builds = 0
+solver_library_sha = "43faa1734b1489f2013d0bfcec4b7d4414fd1c2c66138d52ddcaa531f7070d80"
+physical_FG = 0
+maxdim = 64
+phase = "call_solver"
+pause_after_default = 0
+cap = 64

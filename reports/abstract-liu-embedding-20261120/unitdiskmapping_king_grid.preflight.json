@@ -1,0 +1,19 @@
+{
+  "status": "unknown",
+  "witness": null,
+  "reason": "no induced K1,6 found; necessary condition not violated, so UDG is NOT proven",
+  "complete": true,
+  "timed_out": false,
+  "budget_seconds": 2.0,
+  "elapsed_seconds": 0.0,
+  "checked_vertices": 0,
+  "centers_considered": 0,
+  "steps": 0,
+  "input": {
+    "n": 27,
+    "m": 34,
+    "max_degree": 4
+  },
+  "method": "greedy_then_bounded_exact_induced_k16",
+  "coords_used": false
+}

@@ -1,0 +1,97 @@
+{
+  "case": "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\random-udg-kernels-20261103\\cases\\n050_d16_010",
+  "selection_rule": "highest weight among top10 most probable independent MPS states",
+  "kernel_bitstring": "011000100101",
+  "kernel_probability": 0.02194608993056902,
+  "kernel_probability_rank": 9,
+  "kernel_selected": [
+    1,
+    2,
+    6,
+    9,
+    11
+  ],
+  "kernel_weight": 33,
+  "mapping": {
+    "0": 0,
+    "1": 1,
+    "2": 6,
+    "3": 7,
+    "4": 14,
+    "5": 15,
+    "6": 19,
+    "7": 20,
+    "8": 28,
+    "9": 29,
+    "10": 44,
+    "11": 45
+  },
+  "lifted_selected": [
+    1,
+    6,
+    8,
+    19,
+    27,
+    29,
+    38,
+    45
+  ],
+  "lifted_weight": 64,
+  "offset": 31,
+  "classical_kernel": {
+    "weight": 33,
+    "vertices_0based": [
+      1,
+      2,
+      6,
+      9,
+      11
+    ],
+    "seconds": 0.0,
+    "memo_states": 51,
+    "algorithm": "exact memoized include/exclude DP"
+  },
+  "classical_original": {
+    "weight": 64,
+    "vertices_0based": [
+      1,
+      6,
+      8,
+      19,
+      27,
+      29,
+      38,
+      45
+    ],
+    "seconds": 0.0470000000022992,
+    "memo_states": 14332,
+    "algorithm": "exact memoized include/exclude DP"
+  },
+  "restored_selected": [
+    8,
+    27,
+    38
+  ],
+  "direct_mapped_kernel_selected": [
+    1,
+    6,
+    19,
+    29,
+    45
+  ],
+  "lifted_independent": true,
+  "weight_identity": true,
+  "replayed_kernel_identical": true,
+  "probability_scope": "probability of the kernel outcome; original graph was not quantum-evolved",
+  "restored_selected_weight": 23,
+  "retained_selected_original_weight": 41,
+  "selected_weight_changes": [
+    {
+      "kernel_vertex": 11,
+      "original_vertex": 45,
+      "kernel_weight": 2,
+      "original_weight": 10
+    }
+  ],
+  "matches_one_classical_optimum_vertex_set": true
+}

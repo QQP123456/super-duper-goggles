@@ -1,0 +1,15 @@
+solve_seconds = 25.458805
+pulse_path = "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports\\n12-matched-budget-20261125\\input\\start_pulse.csv"
+popt = 0.23194305197456183
+abstol = 1.0e-12
+basis = 4096
+reltol = 1.0e-10
+pulse_sha256 = "369d3ab82b444e404fde40768a26cfe2e944b05a7691c3e8939fb7dcb1ae5d8f"
+cost = -26.71831327233129
+norm_squared = 0.999999999999693
+legal_rate = 0.7941371966309482
+rejected_steps = 1
+legal_leader = "011000100101"
+leader_weight = 33
+leader_probability = 0.23194305197456183
+accepted_steps = 16812

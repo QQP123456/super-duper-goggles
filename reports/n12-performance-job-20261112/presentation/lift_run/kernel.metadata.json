@@ -1,0 +1,10 @@
+{
+  "preserve_udg": true,
+  "induced_subgraph_verified": true,
+  "original_vertices": 50,
+  "kernel_vertices": 12,
+  "kernel_edges": 21,
+  "offset": 31,
+  "mapping_index_base": 1,
+  "weights_may_change": true
+}

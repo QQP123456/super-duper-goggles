@@ -1,0 +1,35 @@
+accepted_iterations = 89
+active_seconds = 113.7218114
+baseline_cost = -26.718993573869025
+best_call_id = 103
+best_cost = -30.57300445661517
+budget_seconds = 600.0
+completed_actual_fg = 100
+guard_seconds = 0.1
+optimizer_baseline_cache_hits = 1
+optimizer_requests = 100
+optimizer_task = "STOP: TOTAL NO. of f AND g EVALUATIONS EXCEEDS LIMIT"
+selected_dt = 0.001
+stop_reason = "STOP: TOTAL NO. of f AND g EVALUATIONS EXCEEDS LIMIT"
+
+[attempted]
+baseline_fg = 1
+candidate_fg = 99
+coarse_forward = 1
+fd_forward = 2
+
+[completed]
+baseline_fg = 1
+candidate_fg = 99
+coarse_forward = 1
+fd_forward = 2
+
+[source_hashes]
+"D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework/adapter_common.jl" = "ea0f24c66a118ba91d59bd1c2523cceab6b7f94c402b9fef81200e76fedb0598"
+"D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\MPS-UDG-Framework/mps_grape_core.jl" = "b4094798f5c37bdc7dc0e84f24b682f9444d26f8643ad635b9c0ff9b98e0ef5a"
+"D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp/recovery_n12_vector20.jl" = "47e85ae9acfca2fa7658a0beef82234a74eacdb08e3cbae8de0be88fd75d6060"
+"D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\n12-matched-budget-20261125\\gradient\\polar.jl" = "fda578119899e6954deac6ed5114e095f9123f63501b7d436a27d7bf9af5cd86"
+"D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports/n12-matched-budget-20261125\\gradient/setup.toml" = "47153e34eb2c73624a7ba77b2146317d2a525b658d2609e7298323e992c46dcf"
+"D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports/n12-matched-budget-20261125\\input/start_pulse.csv" = "369d3ab82b444e404fde40768a26cfe2e944b05a7691c3e8939fb7dcb1ae5d8f"
+"D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports/n12-matched-budget-20261125\\lowdim/summary.toml" = "3d1a3d35ef847020f1d194a483ba13c514a4b0aef2199e84a536dcef8630abc6"
+"D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\reports/n12-performance-job-20261112/input/geometry.tsv" = "6c9abaac8b527e786472f80545f43b4c26ad9ee0ff1c1b0d3d7c9501e6c307ad"

@@ -1,0 +1,15 @@
+{
+  "command": [
+    "C:\\Users\\Administrator\\.julia\\juliaup\\julia-1.12.7+0.x64.w64.mingw32\\bin\\julia.exe",
+    "--startup-file=no",
+    "--threads=1",
+    "--compiled-modules=existing",
+    "--pkgimages=existing",
+    "--project=C:\\Users\\Administrator\\.julia\\environments\\v1.12",
+    "D:\\Desktop\\code\\ARIS-lab\\mwis-reduction\\exp\\n12-matched-budget-20261125\\gradient\\train.jl"
+  ],
+  "lowdim_marker": "SUCCESS exit=0",
+  "gate_wait_seconds": 730.1749943999998,
+  "process_wall_seconds": 743.8063616,
+  "exit": 0
+}
