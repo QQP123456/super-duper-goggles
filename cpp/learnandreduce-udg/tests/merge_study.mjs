@@ -1,0 +1,11 @@
+import fs from 'node:fs';import path from 'node:path';import {readCSV,writeCSV} from './study_csv.mjs';
+const root=path.resolve(process.argv[2]),expected=Number(process.argv[3]??1000);
+const files=fs.readdirSync(path.join(root,'data/batches')).filter(f=>/^results_\d+\.csv$/.test(f));
+const rows=files.flatMap(f=>readCSV(path.join(root,'data/batches',f))).sort((a,b)=>+a.case_id-+b.case_id);
+if(rows.length!==expected||new Set(rows.map(r=>r.case_id)).size!==expected||rows.some((r,i)=>+r.case_id!==i))throw Error('Incomplete or duplicated batch records');
+writeCSV(path.join(root,'data/results.csv'),rows);
+const settings=readCSV(path.join(root,'data/batches/settings_0.csv'));
+const count=settings.find(s=>s.key==='count');if(count)count.value=String(expected);
+settings.push({key:'workers',value:String(files.length)},{key:'omp_threads_per_worker',value:'2'});
+writeCSV(path.join(root,'data/settings.csv'),settings);
+console.log(`Merged ${files.length} batches and ${rows.length} cases`);

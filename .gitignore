@@ -64,5 +64,6 @@ basis.csv
 shots_emb.txt
 shots_decoded_kernel.txt
 shots_udm_decode.json
-LearnAndReduce*/
+LearnAndReduce-ACDA25/
+/LearnAndReduce/
 UnitDiskMapping/

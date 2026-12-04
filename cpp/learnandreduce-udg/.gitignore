@@ -1,0 +1,8 @@
+.vscode/c_cpp_properties.json
+build/*
+build-udg/
+build-udg-release/
+deploy/*
+training_data/csv/*
+training_data/graph/*
+training_data/reduction_data/*
