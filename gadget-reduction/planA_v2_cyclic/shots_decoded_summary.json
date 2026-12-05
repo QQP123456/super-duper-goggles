@@ -1,0 +1,127 @@
+{
+  "n_shots": 4096,
+  "shot_emb_opt_count": 1977,
+  "shot_emb_opt_rate": 0.482666,
+  "shot_decoded_legal_count": 3763,
+  "shot_decoded_legal_rate": 0.918701,
+  "shot_decoded_opt_count": 2154,
+  "shot_decoded_opt_rate": 0.525879,
+  "shot_center_legal_count": 3763,
+  "shot_center_legal_rate": 0.918701,
+  "shot_center_opt_count": 2154,
+  "shot_center_opt_rate": 0.525879,
+  "shot_lifted_legal_count": 3763,
+  "shot_lifted_legal_rate": 0.918701,
+  "shot_orig_exact_opt_count": 2154,
+  "shot_orig_exact_opt_rate": 0.525879,
+  "n_lifted_weight_identity_match": 3763,
+  "lifted_weight_histogram": {
+    "45": 2154,
+    "42": 66,
+    "41": 1116,
+    "39": 107,
+    "38": 110,
+    "37": 184,
+    "34": 26
+  },
+  "top_kernel_outcomes": [
+    {
+      "state": "00111(legal=1,w=11)",
+      "count": 2154,
+      "rate": 0.525879
+    },
+    {
+      "state": "00110(legal=1,w=7)",
+      "count": 831,
+      "rate": 0.202881
+    },
+    {
+      "state": "00011(legal=1,w=7)",
+      "count": 285,
+      "rate": 0.06958
+    },
+    {
+      "state": "01110(legal=0,w=10)",
+      "count": 167,
+      "rate": 0.040771
+    },
+    {
+      "state": "00010(legal=1,w=3)",
+      "count": 115,
+      "rate": 0.028076
+    },
+    {
+      "state": "10000(legal=1,w=5)",
+      "count": 107,
+      "rate": 0.026123
+    },
+    {
+      "state": "00001(legal=1,w=4)",
+      "count": 102,
+      "rate": 0.024902
+    },
+    {
+      "state": "01000(legal=1,w=3)",
+      "count": 69,
+      "rate": 0.016846
+    },
+    {
+      "state": "10110(legal=0,w=12)",
+      "count": 65,
+      "rate": 0.015869
+    },
+    {
+      "state": "11000(legal=1,w=8)",
+      "count": 38,
+      "rate": 0.009277
+    },
+    {
+      "state": "01010(legal=0,w=6)",
+      "count": 35,
+      "rate": 0.008545
+    },
+    {
+      "state": "00101(legal=1,w=8)",
+      "count": 28,
+      "rate": 0.006836
+    }
+  ],
+  "best_lifted_solution": {
+    "weight": 45,
+    "exact_opt_weight": 45,
+    "is_exact_optimal": true,
+    "vertices": [
+      0,
+      2,
+      4,
+      6,
+      7,
+      11,
+      13,
+      14,
+      18
+    ],
+    "bits": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+kernel_0based,original_0based,kernel_weight,original_weight,kernel_selected,lifted_selected
+0,4,8,9,False,False
+1,31,6,7,False,False
+2,41,10,10,False,False
+3,48,8,9,True,True
+4,50,7,7,True,True
+5,72,9,10,True,True

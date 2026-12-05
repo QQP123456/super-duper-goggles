@@ -1,0 +1,152 @@
+{
+  "n": 5,
+  "m": 6,
+  "edges": [
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ]
+  ],
+  "weights": [
+    5,
+    3,
+    4,
+    3,
+    4
+  ],
+  "perm_new_to_old": [
+    1,
+    2,
+    0,
+    3,
+    4
+  ],
+  "kernel_to_internal": [
+    3,
+    8,
+    2,
+    20,
+    21
+  ],
+  "orig_kernel_to_internal": [
+    2,
+    3,
+    8,
+    20,
+    21
+  ],
+  "merged_super_vertices": {
+    "20": {
+      "op": "fold2",
+      "v": 5,
+      "u": 4,
+      "x": 11,
+      "formula": "w(4)+w'(11)-w(5) = 5+5-7 = 3"
+    },
+    "21": {
+      "op": "fold2",
+      "v": 17,
+      "u": 6,
+      "x": 18,
+      "formula": "w'(6)+w(18)-w(17) = 4+7-7 = 4"
+    }
+  },
+  "offset": 34,
+  "reduction_ratio": 0.75,
+  "rule_counts": {
+    "isolated": 0,
+    "pendant_dom": 1,
+    "pendant_fold": 3,
+    "nbr_dom": 2,
+    "simplicial_dom": 0,
+    "simplicial_fold": 0,
+    "fold2": 2
+  },
+  "ops": [
+    [
+      "nbr_dom",
+      0,
+      [
+        10,
+        15
+      ]
+    ],
+    [
+      "pendant_dom",
+      14,
+      19
+    ],
+    [
+      "nbr_dom",
+      7,
+      [
+        12,
+        16
+      ]
+    ],
+    [
+      "pendant_fold",
+      1,
+      6
+    ],
+    [
+      "pendant_fold",
+      13,
+      9
+    ],
+    [
+      "pendant_fold",
+      9,
+      11
+    ],
+    [
+      "fold2",
+      5,
+      4,
+      11,
+      20
+    ],
+    [
+      "fold2",
+      17,
+      6,
+      18,
+      21
+    ]
+  ],
+  "opt_weight": 11,
+  "opt_bits": [
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "opt_vertices": [
+    2,
+    3,
+    4
+  ],
+  "opt_degeneracy": 1,
+  "all_legal_kernel_states_lift_verified": 11
+}

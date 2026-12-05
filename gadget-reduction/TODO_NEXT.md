@@ -1,10 +1,12 @@
 # Future Experiments & Notes (`udg_reduction_pipeline`)
 
-## Plan B (Deferred for Later): Macro-Scale Noise & Hardware Survival Comparison
-Compare **Route 0 (Direct Weighted Gadget)** vs **Route 2 (Reduce-First → Weighted Gadget)** on medium/large non-UDG instances (e.g., `core30_periph36_w` 2,960 vs 2,135 atoms; `er_n55_p14_w` 7,296 vs 5,898 atoms; BA scale-free instances 734–4,171 vs 0 atoms) without requiring full Hilbert-space simulation:
-1. **No-defect survival probability**: $(1 - \epsilon)^{N_{\text{emb}}}$ across single-atom error rates $\epsilon \in [10^{-4}, 10^{-2}]$ and ARC-calibrated $^{87}\text{Rb}\ 70S_{1/2}$ blackbody-limited lifetime ($\tau \approx 150\,\mu\text{s}$ at 300 K).
-2. **Monte Carlo defect-injection decoding robustness**: Inject random bit-flip / loss / ancilla-chain defects at rate $p_{\text{err}}$ into optimal King's-grid configurations, run `UnitDiskMapping.map_config_back` + `reduce_and_lift` lift, and compare:
-   - Decoded original-graph legality rate (zero conflicting edges),
-   - Decoded approximation ratio $w(S_G) / w^*$,
-   - Impact of turning off edge-increasing `struction` before embedding (to check both atom count and minimum logical detuning resolution `1 / (2 * max_w)`).
-3. **Fast classical double-lift verification for large Route 2 instances**: Solve the small abstract kernel $K_{\text{orig}}$ via HiGHS MILP (`<0.05s`) instead of 60s MILP on the 5,000+ atom King's grid to achieve 15/15 fast exact verification.
+## Completed: Plan B (Macro-Scale Noise & Hardware Survival Comparison)
+Implemented and verified in [planB_noise_robustness.py](planB_noise_robustness.py), [planB_decode_batch.jl](planB_decode_batch.jl), [planB_summary.json](planB_summary.json), and [figures/fig6_planB_noise_and_defects.png](figures/fig6_planB_noise_and_defects.png):
+- **Fast 15/15 exact double-lift verification** via kernel HiGHS MILP (`0.015s–0.091s`, resolving the 60s MILP timeout on `er_n55_p14_w`).
+- **Analytical hardware survival** $(1 - \epsilon)^{N_{\text{emb}}}$ and $^{87}\text{Rb}\ 70S_{1/2}$ 300 K blackbody coherence gain ($10^8\times\text{–}10^{16}\times$ on non-empty kernels, $S=1.0$ on BA empty kernels).
+- **Pure-local (no `struction`, no `tiny_solver`) vs `struction` ablation**: removing `struction` cuts `core30_periph36_w` King's-grid atoms from `2,135` (`2,960` direct) to `1,595` (`-46.1%`) and preserves $2\times$ finer logical detuning resolution $1/(2W_{\max})$ on `er_n35_p22_w` and `er_n45_p18_w`.
+- **Monte Carlo defect-injection decoding** via real `UnitDiskMapping.map_config_back` + exact lift (`+12.5 pp` to `+22.0 pp` higher original-graph legality under 1%–2% bit-flip noise; `81.0%` vs `50.0%` exact optimum under 2% atom loss).
+
+## Potential Next Extensions
+1. **Shared ancilla-detuning GRAPE optimization on the 31-atom $K_{2,3}$ King's-grid gadget** (comparing fixed adiabatic sweep vs GRAPE-optimized ancilla/logical pulse on `er20_cyclic_nonudg` and `planA_nonudg_16v`).
+2. **Medium-size UDG kernel convergence checks** (`n100_d16_006` 20v or `n050_d32_006` 23v) with dual time-step and bond-dimension refinement before training.

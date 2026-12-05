@@ -1,0 +1,96 @@
+{
+  "bridge_version": "0.1.0",
+  "started": "2026-12-05T13:15:49",
+  "status": "ok",
+  "optimality_proven": false,
+  "checks": {
+    "input_udg": {
+      "checked_pairs": 4950,
+      "max_edge_distance": 160089.12722917818,
+      "min_nonedges_distance": 160500.896349522,
+      "rb": 160380.0,
+      "method": "rb_threshold",
+      "bad_edges": 0,
+      "bad_nonedges": 0,
+      "ambiguous_pairs": 0,
+      "boundary_rule": "edge iff d <= Rb; non-edge iff d > Rb; equality is a conflict",
+      "verified": true,
+      "backend": "pairwise",
+      "requested_backend": "auto",
+      "stats_complete": true,
+      "kdtree_available": true
+    },
+    "kernel_induced": {
+      "mapping_size": 6,
+      "kernel_vertices": 6,
+      "kernel_edges": 6,
+      "edges_missing_from_original": 0,
+      "induced_edges_missing_from_kernel": 0,
+      "verified": true
+    },
+    "kernel_coords": {
+      "vertices": 6,
+      "edges": 6,
+      "coordinate_max_abs_diff": 0.0,
+      "weight_mismatches": 0,
+      "udg": {
+        "checked_pairs": 15,
+        "max_edge_distance": 158845.9904309832,
+        "min_nonedges_distance": 183305.5564569716,
+        "rb": 160380.0,
+        "method": "rb_threshold",
+        "bad_edges": 0,
+        "bad_nonedges": 0,
+        "ambiguous_pairs": 0,
+        "boundary_rule": "edge iff d <= Rb; non-edge iff d > Rb; equality is a conflict",
+        "verified": true,
+        "backend": "pairwise",
+        "requested_backend": "auto",
+        "stats_complete": true,
+        "kdtree_available": true
+      },
+      "verified": true
+    },
+    "kernel_vector_length_required": 6,
+    "kernel_solution_valid": true,
+    "kernel_solution_independent": true,
+    "lifted_independent": true,
+    "weight_identity": true
+  },
+  "udg_verified": true,
+  "backend": "native",
+  "kernel": {
+    "vertices": 6,
+    "edges": 6,
+    "offset": 164,
+    "empty": false,
+    "graph": "kernel.kernel_graph",
+    "mapping": "kernel.mapping.csv",
+    "metadata": "kernel.metadata.json",
+    "reduce_seconds": 0.2011
+  },
+  "kernel_solution": {
+    "path": "D:\\Desktop\\code\\super-duper-goggles\\reports\\showcase-n100-to-n6\\lift_replay\\kernel_solution.txt",
+    "format": "vector",
+    "source": "external",
+    "optimality_proven": false,
+    "selected": 3,
+    "valid": true,
+    "normalized": "D:\\Desktop\\code\\super-duper-goggles\\reports\\showcase-n100-to-n6\\lift_replay\\kernel_solution.normalized.txt",
+    "sha256": "1f2447e984b6c760386dcc9b68758282c01a5f78344ca90652fa086db1efcf81"
+  },
+  "timings": {
+    "wait_for_solution_seconds": 1.011,
+    "total_seconds": 1.226
+  },
+  "lifted": {
+    "path": "lifted.sol",
+    "sha256": "8bfe973351e75387f16f69db6115526072f9b7a321072b823d6df3331070c5a4",
+    "selected": 26,
+    "kernel_vertices_selected": 3,
+    "weight_original": 188,
+    "offset_plus_kernel_weight": 188
+  },
+  "finished": "2026-12-05T13:15:50",
+  "exit_status": "ok"
+}

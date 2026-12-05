@@ -15,7 +15,15 @@ using Printf
 using Random
 
 const HERE = @__DIR__
-const OUT_DIR = joinpath(HERE, "planA_showcase")
+function _arg_val(flag::String, default::String)
+    for i in 1:(length(ARGS) - 1)
+        if ARGS[i] == flag
+            return ARGS[i + 1]
+        end
+    end
+    return default
+end
+const OUT_DIR = _arg_val("--out-dir", joinpath(HERE, "planA_showcase"))
 const C6_RAD = 2π * 862690.0  # rad * um^6 / us (87Rb 70S_{1/2})
 
 # ---------- Minimal I/O & JSON Helpers ----------
@@ -357,11 +365,11 @@ function main()
     end
 
     # Selected realistic 87Rb parameters (verified via --check-only)
-    a_um = 5.2
-    rb_um = 8.2
-    omega_max_MHz = 3.5
-    delta_start_MHz = -4.0
-    delta_end_MHz = 16.0
+    a_um = parse(Float64, _arg_val("--a-um", "5.2"))
+    rb_um = parse(Float64, _arg_val("--rb-um", "8.2"))
+    omega_max_MHz = parse(Float64, _arg_val("--omega-max", "3.5"))
+    delta_start_MHz = parse(Float64, _arg_val("--delta-start", "-4.0"))
+    delta_end_MHz = parse(Float64, _arg_val("--delta-end", "16.0"))
 
     omega_max = 2π * omega_max_MHz
     delta_start = 2π * delta_start_MHz
