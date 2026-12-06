@@ -38,6 +38,7 @@ GRAPE_DATA = Path(r"D:\Desktop\DATA\gadget-runs\planA_v2_ancilla_grape")
 DECODE_JL = HERE / "planA_udm_shots_decode.jl"
 
 RUN_NAMES = ["grouped_T2", "per_ancilla_T2", "grouped_T4", "per_ancilla_T4"]
+ABLATION_NAMES = ["global_T2", "all31_T2", "global_T4", "all31_T4"]
 
 # Known copy-line trapped states on the 31-atom K_{2,3} King's grid (from baseline sweep)
 K4_TRAP_BITS = "0010101000110011010100110010110"
@@ -178,6 +179,8 @@ def lift_and_analyze(
 
 
 def main() -> None:
+    include_abl = "--include-ablations" in sys.argv
+    run_list = RUN_NAMES + (ABLATION_NAMES if include_abl else [])
     orig_info = json.loads((CYCLIC_DATA / "orig_graph.json").read_text(encoding="utf-8"))
     kernel_info = json.loads((CYCLIC_DATA / "kernel_graph.json").read_text(encoding="utf-8"))
     mapping_jls = CYCLIC_DATA / "kernel_emb.mapping.jls"
@@ -221,7 +224,7 @@ def main() -> None:
         }
         csv_rows.append(row)
 
-    for rname in RUN_NAMES:
+    for rname in run_list:
         rdir = GRAPE_DATA / rname
         print(f"Decoding {rname} ...")
         decode_udm_shots(
@@ -279,8 +282,9 @@ def main() -> None:
         "cross_weight_generalization_planA_16v": cross_weight,
     }
 
-    out_json = HERE / "planA_v2_ancilla_grape_summary.json"
-    out_csv = HERE / "planA_v2_ancilla_grape_summary.csv"
+    out_stem = "planA_v2_ablation_summary" if include_abl else "planA_v2_ancilla_grape_summary"
+    out_json = HERE / f"{out_stem}.json"
+    out_csv = HERE / f"{out_stem}.csv"
     out_json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
     fieldnames = list(csv_rows[0].keys())

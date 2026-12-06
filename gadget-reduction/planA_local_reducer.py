@@ -70,8 +70,14 @@ def is_clique(verts: list[int], adj: dict[int, set[int]]) -> bool:
     return True
 
 
-def reduce_mwis(n: int, edges: list[tuple[int, int]], weights: list[int]) -> ReductionResult:
-    """Apply the 5 exact weighted local MWIS reduction rules until fixpoint."""
+def reduce_mwis(
+    n: int,
+    edges: list[tuple[int, int]],
+    weights: list[int],
+    *,
+    enable_fold2: bool = True,
+) -> ReductionResult:
+    """Apply exact weighted local MWIS reduction rules until fixpoint."""
     if len(weights) != n:
         raise ValueError(f"Expected {n} weights, got {len(weights)}")
     _, clean_edges = build_adj(n, edges)
@@ -187,30 +193,31 @@ def reduce_mwis(n: int, edges: list[tuple[int, int]], weights: list[int]) -> Red
             continue
 
         # Rule 5: Weighted degree-2 fold (deg == 2, non-adjacent u, x, w[v] >= max(w[u], w[x]))
-        for v in ordered:
-            if v in active and len(adj[v]) == 2:
-                u, x = sorted(adj[v])
-                if x not in adj[u] and w[v] >= w[u] and w[v] >= w[x]:
-                    w_z = w[u] + w[x] - w[v]
-                    assert w_z > 0, f"Expected positive merged weight, got {w_z} (Rule 3 should have fired)"
-                    z = next_id
-                    next_id += 1
-                    new_nbrs = (adj[u] | adj[x]) - {u, v, x}
-                    offset += w[v]
-                    w[z] = w_z
-                    ops.append(("fold2", v, u, x, z))
-                    delete_vertex(v)
-                    delete_vertex(u)
-                    delete_vertex(x)
-                    active.add(z)
-                    adj[z] = set(new_nbrs)
-                    for nb in new_nbrs:
-                        adj[nb].add(z)
-                    rule_counts["fold2"] += 1
-                    changed = True
-                    break
-        if changed:
-            continue
+        if enable_fold2:
+            for v in ordered:
+                if v in active and len(adj[v]) == 2:
+                    u, x = sorted(adj[v])
+                    if x not in adj[u] and w[v] >= w[u] and w[v] >= w[x]:
+                        w_z = w[u] + w[x] - w[v]
+                        assert w_z > 0, f"Expected positive merged weight, got {w_z} (Rule 3 should have fired)"
+                        z = next_id
+                        next_id += 1
+                        new_nbrs = (adj[u] | adj[x]) - {u, v, x}
+                        offset += w[v]
+                        w[z] = w_z
+                        ops.append(("fold2", v, u, x, z))
+                        delete_vertex(v)
+                        delete_vertex(u)
+                        delete_vertex(x)
+                        active.add(z)
+                        adj[z] = set(new_nbrs)
+                        for nb in new_nbrs:
+                            adj[nb].add(z)
+                        rule_counts["fold2"] += 1
+                        changed = True
+                        break
+            if changed:
+                continue
 
         break
 

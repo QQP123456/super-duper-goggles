@@ -1,0 +1,76 @@
+{
+  "name": "er18_cyclic_to_c5_kernel",
+  "topology": "C_5 (5-vertex odd cycle)",
+  "n": 5,
+  "m": 5,
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      0
+    ]
+  ],
+  "weights": [
+    7,
+    6,
+    4,
+    1,
+    3
+  ],
+  "kernel_to_internal": [
+    0,
+    9,
+    4,
+    15,
+    11
+  ],
+  "perm_new_to_old": [
+    0,
+    2,
+    1,
+    4,
+    3
+  ],
+  "merged_super_vertices": [],
+  "offset": 24,
+  "reduction_ratio": 0.722222,
+  "rule_counts": {
+    "isolated": 0,
+    "pendant_dom": 0,
+    "pendant_fold": 2,
+    "nbr_dom": 3,
+    "simplicial_dom": 0,
+    "simplicial_fold": 1,
+    "fold2": 0
+  },
+  "opt_weight": 11,
+  "opt_gap": 2,
+  "opt_bits": [
+    1,
+    0,
+    1,
+    0,
+    0
+  ],
+  "opt_vertices": [
+    0,
+    2
+  ],
+  "opt_unique": true,
+  "all_legal_lifted_verified": 11
+}

@@ -403,11 +403,13 @@ function build_channel_map(n::Int, center_atoms::Vector{Int}, emb_weights::Vecto
     atom_to_ch = zeros(Int, n)
     ch_names = String[]
     if mode == "grouped"
-        # Channel 1: copy-line/bulk ancillas (emb_weight == maximum(emb_weights), i.e., 20 or 16)
-        # Channel 2: endpoint/corner ancillas (emb_weight < maximum(emb_weights), i.e., 10 or 8)
-        max_w = maximum(emb_weights)
+        # Channel 1: copy-line/bulk ancillas (maximum non-center ancilla weight, e.g. 20 or 28)
+        # Channel 2: endpoint/corner ancillas (smaller non-center ancilla weights, e.g. 10 or 14)
+        anc_ws = [emb_weights[i] for i in 1:n if !((i - 1) in cset)]
+        max_w = maximum(anc_ws)
+        min_w = minimum(anc_ws)
         push!(ch_names, "anc_chain_w$(max_w)")
-        push!(ch_names, "anc_end_w$(minimum(emb_weights))")
+        push!(ch_names, "anc_end_w$(min_w)")
         for i in 1:n
             (i - 1) in cset && continue
             atom_to_ch[i] = (emb_weights[i] == max_w) ? 1 : 2
@@ -420,10 +422,80 @@ function build_channel_map(n::Int, center_atoms::Vector{Int}, emb_weights::Vecto
             atom_to_ch[i] = ch
             push!(ch_names, @sprintf("anc_a%02d_w%d", i - 1, emb_weights[i]))
         end
+    elseif mode == "all_atoms"
+        for i in 1:n
+            atom_to_ch[i] = i
+            role = ((i - 1) in cset) ? "cen" : "anc"
+            push!(ch_names, @sprintf("atom_a%02d_%s_w%d", i - 1, role, emb_weights[i]))
+        end
+    elseif mode == "global_od"
+        push!(ch_names, "global_omega")
+        push!(ch_names, "global_delta")
     else
-        error("Unknown mode: $mode (expected 'grouped' or 'per_ancilla')")
+        error("Unknown mode: $mode (expected 'grouped', 'per_ancilla', 'all_atoms', or 'global_od')")
     end
     return atom_to_ch, ch_names
+end
+
+function apply_X_only!(dst::Vector{ComplexF64}, src::Vector{ComplexF64},
+                       rowptr::Vector{Int}, colval::Vector{Int32}, D::Int, nt::Int)
+    Threads.@threads for tid in 1:nt
+        lo = fld((tid - 1) * D, nt) + 1
+        hi = fld(tid * D, nt)
+        @inbounds for k in lo:hi
+            acc = zero(ComplexF64)
+            p1 = rowptr[k]
+            p2 = rowptr[k + 1] - 1
+            for ptr in p1:p2
+                acc += src[colval[ptr]]
+            end
+            dst[k] = acc
+        end
+    end
+end
+
+function apply_diag_half_global!(dst::Vector{ComplexF64}, src::Vector{ComplexF64},
+                                 Vd::Vector{Float64}, Wd::Vector{Float64},
+                                 delta_eff::Float64, e_shift::Float64, half_dt::Float64;
+                                 conj_phase::Bool=false)
+    D = length(src)
+    nt = Threads.nthreads()
+    sgn = conj_phase ? 1.0 : -1.0
+    Threads.@threads for tid in 1:nt
+        lo = fld((tid - 1) * D, nt) + 1
+        hi = fld(tid * D, nt)
+        @inbounds for k in lo:hi
+            E = Vd[k] - delta_eff * Wd[k] - e_shift
+            s, c = sincos(sgn * half_dt * E)
+            dst[k] = src[k] * ComplexF64(c, s)
+        end
+    end
+end
+
+function accum_global_db_and_step_chi!(chi::Vector{ComplexF64}, state::Vector{ComplexF64},
+                                         Vd::Vector{Float64}, Wd::Vector{Float64}, mid_W::Float64,
+                                         delta_eff::Float64, e_shift::Float64, dt::Float64,
+                                         partial_gdb::Vector{Float64})
+    D = length(chi)
+    nt = Threads.nthreads()
+    half_dt = 0.5 * dt
+    fill!(partial_gdb, 0.0)
+    Threads.@threads for tid in 1:nt
+        lo = fld((tid - 1) * D, nt) + 1
+        hi = fld(tid * D, nt)
+        g_loc = 0.0
+        @inbounds for k in lo:hi
+            ck = chi[k]
+            sk = state[k]
+            gk = dt * (real(ck) * imag(sk) - imag(ck) * real(sk))
+            g_loc += (Wd[k] - mid_W) * gk
+            E = Vd[k] - delta_eff * Wd[k] - e_shift
+            s, c = sincos(half_dt * E)
+            chi[k] = ck * ComplexF64(c, s)
+        end
+        partial_gdb[tid] = g_loc
+    end
+    return sum(partial_gdb)
 end
 
 function fill_luts!(ws::Workspace, delta_ch::AbstractVector{Float64}, atom_to_ch::Vector{Int}, n::Int)
@@ -801,6 +873,140 @@ function evaluate_fg(prob::ProblemData, sched::PulseSchedule,
             grad_u=grad_u, delta=delta, psi=psi)
 end
 
+function forward_only_global(prob::ProblemData, sched::PulseSchedule,
+                             delta_mat::Matrix{Float64}, ws::Workspace)
+    psi = zeros(ComplexF64, prob.D)
+    psi[1] = 1.0 + 0.0im
+    tmp = ws.out
+    phi = similar(psi)
+    half_dt = 0.5 * sched.dt
+    for s in 1:sched.K
+        d_om = delta_mat[1, s]
+        d_db = delta_mat[2, s]
+        for r in 1:sched.q
+            db_eff = sched.delta_base_sub[r, s] + d_db
+            es_eff = prob.mid_V - db_eff * prob.mid_W
+            alpha = 0.5 * (sched.omega_sub[r, s] + d_om) * sched.dt
+            apply_diag_half_global!(phi, psi, prob.Vd, prob.Wd, db_eff, es_eff, half_dt; conj_phase=false)
+            apply_exp_X!(tmp, phi, alpha, prob.lambda_max, prob.rowptr, prob.colval, ws)
+            apply_diag_half_global!(psi, tmp, prob.Vd, prob.Wd, db_eff, es_eff, half_dt; conj_phase=false)
+        end
+    end
+    return psi
+end
+
+function evaluate_fg_global(prob::ProblemData, sched::PulseSchedule,
+                            u::Matrix{Float64}, lambda_smooth::Float64, ws::Workspace,
+                            all_psis::Vector{Vector{ComplexF64}},
+                            phi_buf::Vector{ComplexF64})
+    M, K = size(u)
+    @assert M == 2 && K == sched.K
+    delta = Matrix{Float64}(undef, 2, K)
+    @inbounds for s in 1:K, m in 1:2
+        delta[m, s] = sched.win[s] * u[m, s]
+    end
+
+    D = prob.D
+    q = sched.q
+    dt = sched.dt
+    half_dt = 0.5 * dt
+    tmp = ws.out
+
+    fill!(all_psis[1], zero(ComplexF64))
+    all_psis[1][1] = 1.0 + 0.0im
+
+    for s in 1:K
+        d_om = delta[1, s]
+        d_db = delta[2, s]
+        for r in 1:q
+            idx = (s - 1) * q + r
+            db_eff = sched.delta_base_sub[r, s] + d_db
+            es_eff = prob.mid_V - db_eff * prob.mid_W
+            alpha = 0.5 * (sched.omega_sub[r, s] + d_om) * dt
+            apply_diag_half_global!(phi_buf, all_psis[idx], prob.Vd, prob.Wd, db_eff, es_eff, half_dt; conj_phase=false)
+            apply_exp_X!(tmp, phi_buf, alpha, prob.lambda_max, prob.rowptr, prob.colval, ws)
+            apply_diag_half_global!(all_psis[idx + 1], tmp, prob.Vd, prob.Wd, db_eff, es_eff, half_dt; conj_phase=false)
+        end
+    end
+
+    psi = all_psis[end]
+    Wd_int = prob.Wd_int
+    chi = Vector{ComplexF64}(undef, D)
+    nt = Threads.nthreads()
+    partial_E = zeros(Float64, nt)
+    partial_N = zeros(Float64, nt)
+    Threads.@threads for tid in 1:nt
+        lo = fld((tid - 1) * D, nt) + 1
+        hi = fld(tid * D, nt)
+        e_loc = 0.0
+        n_loc = 0.0
+        @inbounds for k in lo:hi
+            pk = abs2(psi[k])
+            wk = Float64(Wd_int[k])
+            n_loc += pk
+            e_loc -= wk * pk
+            chi[k] = wk * psi[k]
+        end
+        partial_E[tid] = e_loc
+        partial_N[tid] = n_loc
+    end
+    energy_cost = sum(partial_E)
+    norm2 = sum(partial_N)
+    P_opt = sum(abs2(psi[k]) for k in prob.opt_indices) / norm2
+    mean_w = -energy_cost / norm2
+
+    smooth_cost = 0.0
+    grad_delta = zeros(Float64, 2, K)
+    if lambda_smooth > 0.0 && K >= 2
+        inv_2pi = 1.0 / (2π)
+        inv_2pi2 = inv_2pi * inv_2pi
+        for s in 1:(K - 1), m in 1:2
+            diff_rad = delta[m, s + 1] - delta[m, s]
+            diff_MHz = diff_rad * inv_2pi
+            smooth_cost += lambda_smooth * diff_MHz * diff_MHz
+            g_s = 2.0 * lambda_smooth * diff_rad * inv_2pi2
+            grad_delta[m, s] -= g_s
+            grad_delta[m, s + 1] += g_s
+        end
+    end
+
+    partial_gdb = zeros(Float64, nt)
+    for s in K:-1:1
+        d_om = delta[1, s]
+        d_db = delta[2, s]
+        g_om = 0.0
+        g_db = 0.0
+        for r in q:-1:1
+            idx = (s - 1) * q + r
+            db_eff = sched.delta_base_sub[r, s] + d_db
+            es_eff = prob.mid_V - db_eff * prob.mid_W
+            alpha = 0.5 * (sched.omega_sub[r, s] + d_om) * dt
+            # 1. Right diagonal factor E_r
+            g_db += accum_global_db_and_step_chi!(chi, all_psis[idx + 1], prob.Vd, prob.Wd, prob.mid_W, db_eff, es_eff, dt, partial_gdb)
+            # 2. U_X(alpha) factor: tilde_phi = E_r' * psi_r, X_tphi = X * tilde_phi
+            apply_diag_half_global!(phi_buf, all_psis[idx + 1], prob.Vd, prob.Wd, db_eff, es_eff, half_dt; conj_phase=true)
+            apply_X_only!(tmp, phi_buf, prob.rowptr, prob.colval, D, nt)
+            g_om += -dt * imag(dot(chi, tmp))
+            apply_exp_X!(tmp, chi, -alpha, prob.lambda_max, prob.rowptr, prob.colval, ws)
+            copyto!(chi, tmp)
+            # 3. Left diagonal factor E_r
+            apply_diag_half_global!(phi_buf, all_psis[idx], prob.Vd, prob.Wd, db_eff, es_eff, half_dt; conj_phase=false)
+            g_db += accum_global_db_and_step_chi!(chi, phi_buf, prob.Vd, prob.Wd, prob.mid_W, db_eff, es_eff, dt, partial_gdb)
+        end
+        grad_delta[1, s] += g_om
+        grad_delta[2, s] += g_db
+    end
+
+    grad_u = Matrix{Float64}(undef, 2, K)
+    @inbounds for s in 1:K, m in 1:2
+        grad_u[m, s] = sched.win[s] * grad_delta[m, s]
+    end
+    total_cost = energy_cost + smooth_cost
+    return (total_cost=total_cost, energy_cost=energy_cost, smooth_cost=smooth_cost,
+            mean_emb_w=mean_w, P_emb_opt=P_opt, norm_err=abs(sqrt(norm2) - 1.0),
+            grad_u=grad_u, delta=delta, psi=psi)
+end
+
 # ---------- Modes ----------
 
 function run_benchmark(prob::ProblemData)
@@ -881,6 +1087,67 @@ function run_grad_check(prob::ProblemData)
     println("\nGRAD_CHECK_PASSED (all rel_err < 2e-5)")
 end
 
+function run_grad_check_ablation(prob::ProblemData)
+    println("\n=== Ablation Modes Finite-Difference Gradient Check (all_atoms & global_od) ===")
+    ws = Workspace(prob.D, Threads.nthreads())
+    T_max = 2.0
+    dt_target = 0.025
+    sched = build_schedule(prob, T_max, dt_target)
+    all_psis = [Vector{ComplexF64}(undef, prob.D) for _ in 1:(sched.K * sched.q + 1)]
+    phi_buf = Vector{ComplexF64}(undef, prob.D)
+    Random.seed!(2026)
+    for mode in ["all_atoms", "global_od"]
+        atom_to_ch, ch_names = build_channel_map(prob.n, prob.center_atoms, prob.emb_weights, mode)
+        M = length(ch_names)
+        lambda_smooth = 0.01 / M
+        u = 2π .* (0.35 .* randn(M, sched.K))
+        res = mode == "global_od" ?
+            evaluate_fg_global(prob, sched, u, lambda_smooth, ws, all_psis, phi_buf) :
+            evaluate_fg(prob, sched, u, atom_to_ch, lambda_smooth, ws, all_psis, phi_buf)
+        idxs = if mode == "global_od"
+            s1 = rand(5:(sched.K - 4))
+            s2 = rand(5:(sched.K - 4))
+            [2 * (s1 - 1) + 1, 2 * (s2 - 1) + 2]  # explicitly test both global_omega and global_delta
+        else
+            m_cen = prob.center_atoms[1] + 1
+            m_anc = first(i for i in 1:M if !((i - 1) in Set(prob.center_atoms)))
+            s1 = rand(5:(sched.K - 4))
+            s2 = rand(5:(sched.K - 4))
+            [M * (s1 - 1) + m_cen, M * (s2 - 1) + m_anc]
+        end
+        h = 1e-4
+        max_rel = 0.0
+        println("\nMode = $mode (M=$M, K=$(sched.K), q=$(sched.q), dt=$(sched.dt), total_cost=$(round(res.total_cost; digits=6))):")
+        for flat_i in idxs
+            m = ((flat_i - 1) % M) + 1
+            s = ((flat_i - 1) ÷ M) + 1
+            up = copy(u); up[m, s] += h
+            um = copy(u); um[m, s] -= h
+            dp = sched.win' .* up
+            dm = sched.win' .* um
+            psip = mode == "global_od" ? forward_only_global(prob, sched, dp, ws) : forward_only(prob, sched, dp, atom_to_ch, ws)
+            psim = mode == "global_od" ? forward_only_global(prob, sched, dm, ws) : forward_only(prob, sched, dm, atom_to_ch, ws)
+            Jp = -dot(abs2.(psip), Float64.(prob.Wd_int))
+            Jm = -dot(abs2.(psim), Float64.(prob.Wd_int))
+            inv_2pi = 1.0 / (2π)
+            if sched.K >= 2
+                for ss in 1:(sched.K - 1), mm in 1:M
+                    Jp += lambda_smooth * ((dp[mm, ss + 1] - dp[mm, ss]) * inv_2pi)^2
+                    Jm += lambda_smooth * ((dm[mm, ss + 1] - dm[mm, ss]) * inv_2pi)^2
+                end
+            end
+            fd = (Jp - Jm) / (2.0 * h)
+            ag = res.grad_u[m, s]
+            rel = abs(ag - fd) / max(1e-12, abs(fd), abs(ag))
+            max_rel = max(max_rel, rel)
+            @printf("  param(m=%2d [%s], s=%2d, win=%.4f): analytic=%+.8f | fd=%+.8f | rel_err=%.2e\n",
+                    m, ch_names[m], s, sched.win[s], ag, fd, rel)
+        end
+        @assert max_rel < 2e-5 "Ablation gradient check failed for mode=$mode: max_rel=$max_rel"
+    end
+    println("\nGRAD_CHECK_ABLATION_PASSED (all rel_err < 2e-5)")
+end
+
 function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
                               u_opt::Matrix{Float64}, atom_to_ch::Vector{Int}, ch_names::Vector{String},
                               out_dir::String, mode::String,
@@ -910,14 +1177,20 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
     # Save best_atom_detuning_MHz.csv (explicitly flagging center vs ancilla)
     cset = Set(prob.center_atoms)
     open(joinpath(out_dir, "best_atom_detuning_MHz.csv"), "w") do io
-        atom_cols = [(@sprintf("atom_%02d_%s_w%d", i - 1, ((i - 1) in cset ? "center_locked" : "ancilla_grape"), prob.emb_weights[i])) for i in 1:prob.n]
+        tag_c = mode == "all_atoms" ? "center_unlocked" : "center_locked"
+        tag_a = mode == "global_od" ? "ancilla_global_locked" : "ancilla_grape"
+        atom_cols = [(@sprintf("atom_%02d_%s_w%d", i - 1, ((i - 1) in cset ? tag_c : tag_a), prob.emb_weights[i])) for i in 1:prob.n]
         println(io, join(vcat(["slice", "t_mid_us"], atom_cols), ","))
         for s in 1:K
             row = [@sprintf("%d", s), @sprintf("%.6f", sched.t_mid[s])]
             db_MHz = sched.delta_base_slice[s] / (2π)
             for i in 1:prob.n
-                ch = atom_to_ch[i]
-                d_val = prob.w_tilde[i] * db_MHz + (ch > 0 ? delta_opt[ch, s] / (2π) : 0.0)
+                d_val = if mode == "global_od"
+                    prob.w_tilde[i] * (db_MHz + delta_opt[2, s] / (2π))
+                else
+                    ch = atom_to_ch[i]
+                    prob.w_tilde[i] * db_MHz + (ch > 0 ? delta_opt[ch, s] / (2π) : 0.0)
+                end
                 push!(row, @sprintf("%.6f", d_val))
             end
             println(io, join(row, ","))
@@ -927,7 +1200,9 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
     # Evaluate opt-grid psi and independent 2x fine-grid psi
     ws = Workspace(prob.D, Threads.nthreads())
     t0 = time()
-    psi_opt = forward_only(prob, sched, delta_opt, atom_to_ch, ws)
+    psi_opt = mode == "global_od" ?
+        forward_only_global(prob, sched, delta_opt, ws) :
+        forward_only(prob, sched, delta_opt, atom_to_ch, ws)
     probs_opt = abs2.(psi_opt)
     probs_opt ./= sum(probs_opt)
     P_opt_grid = sum(probs_opt[k] for k in prob.opt_indices)
@@ -935,7 +1210,9 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
 
     sched_fine = build_schedule(prob, sched.T_max, 0.5 * sched.dt)
     @assert sched_fine.K == sched.K
-    psi_fine = forward_only(prob, sched_fine, delta_opt, atom_to_ch, ws)
+    psi_fine = mode == "global_od" ?
+        forward_only_global(prob, sched_fine, delta_opt, ws) :
+        forward_only(prob, sched_fine, delta_opt, atom_to_ch, ws)
     verify_wall = time() - t0
     norm_err_fine = abs(norm(psi_fine) - 1.0)
     probs_fine = abs2.(psi_fine)
@@ -995,7 +1272,9 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
     end
     shot_emb_opt_count = count(idx -> prob.Wd_int[idx] == prob.opt_emb_w, shot_indices)
 
-    max_abs_delta_MHz = maximum(abs, delta_opt) / (2π)
+    max_abs_delta_MHz = mode == "global_od" ? maximum(abs, @view(delta_opt[2, :])) / (2π) : maximum(abs, delta_opt) / (2π)
+    max_abs_omega_MHz = mode == "global_od" ? maximum(abs, @view(delta_opt[1, :])) / (2π) : 0.0
+    centers_locked_out = mode == "all_atoms" ? Int[] : prob.center_atoms
     summary = Dict{String,Any}(
         "mode" => mode,
         "T_max_us" => sched.T_max,
@@ -1004,7 +1283,7 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
         "D" => prob.D,
         "n_channels" => M,
         "channel_names" => ch_names,
-        "center_atoms_locked" => prob.center_atoms,
+        "center_atoms_locked" => centers_locked_out,
         "K_slices" => K,
         "q_opt" => sched.q,
         "dt_opt_us" => sched.dt,
@@ -1013,6 +1292,7 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
         "lambda_smooth" => lambda_smooth,
         "max_u_MHz" => max_u_MHz,
         "max_abs_delta_MHz" => round(max_abs_delta_MHz; digits=6),
+        "max_abs_omega_offset_MHz" => round(max_abs_omega_MHz; digits=6),
         "boundary_delta_t0_MHz" => 0.0,
         "boundary_delta_tT_MHz" => 0.0,
         "objective" => "answer_blind_negative_mean_emb_weight_plus_smooth",
@@ -1051,9 +1331,10 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
 end
 
 function run_optimization(prob::ProblemData, mode::String, T_max::Float64,
-                          dt_opt::Float64, max_iters::Int, max_fun::Int, out_dir::String)
+                          dt_opt::Float64, max_iters::Int, max_fun::Int, out_dir::String;
+                          a_um::Float64=5.2)
     mkpath(out_dir)
-    a_um = 5.2; rb_um = 8.2
+    rb_um = 8.2
     max_u_MHz = 12.0
     atom_to_ch, ch_names = build_channel_map(prob.n, prob.center_atoms, prob.emb_weights, mode)
     M = length(ch_names)
@@ -1076,6 +1357,16 @@ function run_optimization(prob::ProblemData, mode::String, T_max::Float64,
     x0 = zeros(Float64, nvars)
     lower = fill(-2π * max_u_MHz, nvars)
     upper = fill(+2π * max_u_MHz, nvars)
+    if mode == "global_od"
+        omega_cap = 2π * 3.5
+        for s in 1:K
+            om_min = minimum(@view sched.omega_sub[:, s])
+            om_max = maximum(@view sched.omega_sub[:, s])
+            idx1 = 2 * (s - 1) + 1
+            lower[idx1] = max(-2π * max_u_MHz, -om_min / sched.win[s])
+            upper[idx1] = min(+2π * max_u_MHz, (omega_cap - om_max) / sched.win[s])
+        end
+    end
     bounds = vcat(reshape(fill(2.0, nvars), 1, :), reshape(lower, 1, :), reshape(upper, 1, :))
     optimizer = GRAPE.LBFGSB.L_BFGS_B(nvars, 10)
 
@@ -1096,8 +1387,9 @@ function run_optimization(prob::ProblemData, mode::String, T_max::Float64,
             return v, copy(g)
         end
         u_mat = reshape(copy(x), M, K)
-        res = evaluate_fg(prob, sched, u_mat, atom_to_ch, lambda_smooth, ws,
-                          all_psis, phi_buf)
+        res = mode == "global_od" ?
+            evaluate_fg_global(prob, sched, u_mat, lambda_smooth, ws, all_psis, phi_buf) :
+            evaluate_fg(prob, sched, u_mat, atom_to_ch, lambda_smooth, ws, all_psis, phi_buf)
         g_vec = vec(res.grad_u)
         wall = time() - t_start
         fg_idx = length(history_rows) + 1
@@ -1194,14 +1486,17 @@ end
 
 function main()
     in_dir = _arg_val("--in-dir", joinpath(HERE, "planA_v2_cyclic"))
-    prob = load_problem(in_dir; a_um=5.2)
-    @printf("Loaded problem from %s: n=%d, m=%d, D=%d, opt_emb_w=%d (deg=%d), threads=%d\n",
-            in_dir, prob.n, prob.m_emb, prob.D, prob.opt_emb_w, length(prob.opt_indices), Threads.nthreads())
+    a_um = parse(Float64, _arg_val("--a-um", "5.2"))
+    prob = load_problem(in_dir; a_um=a_um)
+    @printf("Loaded problem from %s: n=%d, m=%d, D=%d, opt_emb_w=%d (deg=%d), a_um=%.2f, threads=%d\n",
+            in_dir, prob.n, prob.m_emb, prob.D, prob.opt_emb_w, length(prob.opt_indices), a_um, Threads.nthreads())
 
     if "--benchmark-only" in ARGS
         run_benchmark(prob)
     elseif "--grad-check" in ARGS
         run_grad_check(prob)
+    elseif "--grad-check-ablation" in ARGS
+        run_grad_check_ablation(prob)
     elseif "--eval-pulse" in ARGS
         pulse_csv = _arg_val("--eval-pulse", "")
         out_json = _arg_val("--out-json", joinpath(in_dir, "eval_pulse.json"))
@@ -1213,7 +1508,7 @@ function main()
         max_iters = parse(Int, _arg_val("--iters", "25"))
         max_fun = parse(Int, _arg_val("--maxfun", "45"))
         out_dir = _arg_val("--out-dir", joinpath(HERE, "ancilla_grape_out"))
-        run_optimization(prob, mode, T_max, dt_opt, max_iters, max_fun, out_dir)
+        run_optimization(prob, mode, T_max, dt_opt, max_iters, max_fun, out_dir; a_um=a_um)
     end
 end
 

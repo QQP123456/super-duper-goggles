@@ -1,0 +1,1647 @@
+{
+  "instance": "er18_cyclic_to_c5",
+  "orig_graph": {
+    "name": "er18_cyclic_to_c5",
+    "source": "natural Erdos-Renyi G(18, p), RNG seed 20261206 trial 9300 (zero hand-crafted motifs)",
+    "is_2_connected": true,
+    "min_degree": 2,
+    "max_degree": 9,
+    "mean_degree": 4.556,
+    "induced_K23_witness": {
+      "part_A": [
+        0,
+        1
+      ],
+      "part_B": [
+        3,
+        9,
+        11
+      ]
+    },
+    "n": 18,
+    "m": 41,
+    "edges": [
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        0,
+        9
+      ],
+      [
+        0,
+        11
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        1,
+        10
+      ],
+      [
+        1,
+        11
+      ],
+      [
+        1,
+        15
+      ],
+      [
+        1,
+        16
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        2,
+        10
+      ],
+      [
+        2,
+        11
+      ],
+      [
+        2,
+        12
+      ],
+      [
+        2,
+        14
+      ],
+      [
+        2,
+        15
+      ],
+      [
+        3,
+        10
+      ],
+      [
+        3,
+        15
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        4,
+        9
+      ],
+      [
+        4,
+        15
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        5,
+        17
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        7,
+        14
+      ],
+      [
+        8,
+        11
+      ],
+      [
+        8,
+        12
+      ],
+      [
+        8,
+        13
+      ],
+      [
+        8,
+        14
+      ],
+      [
+        8,
+        15
+      ],
+      [
+        8,
+        16
+      ],
+      [
+        11,
+        12
+      ],
+      [
+        11,
+        15
+      ],
+      [
+        11,
+        17
+      ],
+      [
+        12,
+        16
+      ],
+      [
+        13,
+        17
+      ],
+      [
+        14,
+        15
+      ],
+      [
+        16,
+        17
+      ]
+    ],
+    "weights": [
+      7,
+      1,
+      3,
+      2,
+      4,
+      1,
+      6,
+      3,
+      2,
+      6,
+      7,
+      3,
+      1,
+      1,
+      4,
+      5,
+      5,
+      4
+    ],
+    "opt_weight": 35,
+    "opt_vertices": [
+      0,
+      4,
+      5,
+      6,
+      10,
+      13,
+      14,
+      16
+    ],
+    "opt_degeneracy": 1,
+    "opt_gap": 1
+  },
+  "kernel_graph": {
+    "name": "er18_cyclic_to_c5_kernel",
+    "topology": "C_5 (5-vertex odd cycle)",
+    "n": 5,
+    "m": 5,
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        0
+      ]
+    ],
+    "weights": [
+      7,
+      6,
+      4,
+      1,
+      3
+    ],
+    "kernel_to_internal": [
+      0,
+      9,
+      4,
+      15,
+      11
+    ],
+    "perm_new_to_old": [
+      0,
+      2,
+      1,
+      4,
+      3
+    ],
+    "merged_super_vertices": [],
+    "offset": 24,
+    "reduction_ratio": 0.722222,
+    "rule_counts": {
+      "isolated": 0,
+      "pendant_dom": 0,
+      "pendant_fold": 2,
+      "nbr_dom": 3,
+      "simplicial_dom": 0,
+      "simplicial_fold": 1,
+      "fold2": 0
+    },
+    "opt_weight": 11,
+    "opt_gap": 2,
+    "opt_bits": [
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "opt_vertices": [
+      0,
+      2
+    ],
+    "opt_unique": true,
+    "all_legal_lifted_verified": 11
+  },
+  "embed_summary": {
+    "atom_saving_pct": 93.38,
+    "route0_direct": {
+      "emb_max_w": 47,
+      "emb_min_w": 14,
+      "emb_weight_ratio": 3.3571,
+      "grid_cols": 73,
+      "grid_rows": 33,
+      "m_emb": 707,
+      "m_in": 41,
+      "mis_overhead": 386,
+      "n_emb": 453,
+      "n_in": 18,
+      "rb": 1.5,
+      "t_map_sec": 14.889,
+      "udg_verified": true,
+      "vertex_order": "MinhThiTrick",
+      "weight_scale": 14
+    },
+    "route2_kernel": {
+      "emb_max_w": 34,
+      "emb_min_w": 14,
+      "emb_weight_ratio": 2.4286,
+      "grid_cols": 21,
+      "grid_rows": 17,
+      "m_emb": 35,
+      "m_in": 5,
+      "mis_overhead": 24,
+      "n_emb": 30,
+      "n_in": 5,
+      "rb": 1.5,
+      "t_map_sec": 0.191,
+      "udg_verified": true,
+      "vertex_order": "canonical_c5_14532",
+      "weight_scale": 14
+    }
+  },
+  "cross_topology_transfer_from_K23": {
+    "T2": {
+      "T_max_us": 2.0,
+      "baseline_P_emb_opt": 0.05231078730220074,
+      "baseline_mean_emb_w": 324.56828565930493,
+      "gain_P_opt_pp": 2.104543922010057,
+      "gain_P_opt_ratio": 1.4023154745983946,
+      "pulse_csv": "D:\\Desktop\\DATA\\gadget-runs\\planA_v2_ancilla_grape\\grouped_T2\\best_pulse.csv",
+      "target_opt_emb_w": 347,
+      "transfer_P_emb_opt": 0.07335622652230131,
+      "transfer_mean_emb_w": 325.8430536540808
+    },
+    "T4": {
+      "T_max_us": 4.0,
+      "baseline_P_emb_opt": 0.10119225345440402,
+      "baseline_mean_emb_w": 335.9819697808952,
+      "gain_P_opt_pp": -3.462535868004045,
+      "gain_P_opt_ratio": 0.6578259945990608,
+      "pulse_csv": "D:\\Desktop\\DATA\\gadget-runs\\planA_v2_ancilla_grape\\grouped_T4\\best_pulse.csv",
+      "target_opt_emb_w": 347,
+      "transfer_P_emb_opt": 0.06656689477436357,
+      "transfer_mean_emb_w": 330.7645591460618
+    }
+  },
+  "runs": {
+    "grouped_T2": {
+      "quantum_summary": {
+        "D": 1192038,
+        "K_slices": 40,
+        "Rb_um": 8.2,
+        "T_max_us": 2.0,
+        "a_um": 5.2,
+        "baseline_P_emb_opt": 0.05166703585184979,
+        "baseline_mean_emb_w": 324.57828884774773,
+        "boundary_delta_t0_MHz": 0.0,
+        "boundary_delta_tT_MHz": 0.0,
+        "center_atoms_locked": [
+          0,
+          27,
+          18,
+          1,
+          7
+        ],
+        "center_densities": [
+          0.438462,
+          0.416069,
+          0.376883,
+          0.439391,
+          0.215534
+        ],
+        "channel_names": [
+          "anc_chain_w28",
+          "anc_end_w14"
+        ],
+        "dt_opt_us": 0.025,
+        "dt_verify_us": 0.0125,
+        "fg_evals": 23,
+        "fine_grid_P_emb_opt": 0.13383060430362437,
+        "fine_grid_mean_emb_w": 337.8572631438817,
+        "iters_accepted": 22,
+        "lambda_smooth": 0.005,
+        "m_emb": 35,
+        "max_abs_delta_MHz": 1.782024,
+        "max_abs_omega_offset_MHz": 0.0,
+        "max_prob_diff_opt_vs_fine": 0.007363062771883089,
+        "max_u_MHz": 12.0,
+        "mode": "grouped",
+        "n_channels": 2,
+        "n_emb": 30,
+        "n_shots": 4096,
+        "norm_err_fine": 2.617905892066119e-12,
+        "objective": "answer_blind_negative_mean_emb_weight_plus_smooth",
+        "opt_emb_weight": 347,
+        "opt_grid_P_emb_opt": 0.13272018079008427,
+        "opt_grid_mean_emb_w": 337.8486748977706,
+        "opt_wall_sec": 1207.03,
+        "overlap_fidelity_opt_vs_fine": 0.9549576240994435,
+        "q_opt": 2,
+        "q_verify": 4,
+        "shot_emb_opt_count": 552,
+        "shot_emb_opt_rate": 0.134765625,
+        "site_densities": [
+          0.438462,
+          0.439391,
+          0.554097,
+          0.202324,
+          0.787567,
+          0.203319,
+          0.331673,
+          0.215534,
+          0.420583,
+          0.433871,
+          0.565739,
+          0.553436,
+          0.407985,
+          0.436437,
+          0.582159,
+          0.368002,
+          0.611774,
+          0.387918,
+          0.376883,
+          0.596987,
+          0.614882,
+          0.349327,
+          0.372287,
+          0.375084,
+          0.587047,
+          0.401764,
+          0.568088,
+          0.416069,
+          0.574352,
+          0.40063
+        ],
+        "stop_reason": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+        "top10_fine": [
+          {
+            "bitstring": "011010000110011010011001010101",
+            "emb_w": 343,
+            "is_opt": false,
+            "prob": 0.162045,
+            "rank": 1
+          },
+          {
+            "bitstring": "100010101001100101100110101010",
+            "emb_w": 347,
+            "is_opt": true,
+            "prob": 0.133831,
+            "rank": 2
+          },
+          {
+            "bitstring": "110010001100110011001100101010",
+            "emb_w": 344,
+            "is_opt": false,
+            "prob": 0.09271,
+            "rank": 3
+          },
+          {
+            "bitstring": "001101010011001100110010101010",
+            "emb_w": 343,
+            "is_opt": false,
+            "prob": 0.085426,
+            "rank": 4
+          },
+          {
+            "bitstring": "001010100011001100110010101010",
+            "emb_w": 340,
+            "is_opt": false,
+            "prob": 0.064335,
+            "rank": 5
+          },
+          {
+            "bitstring": "001101010011001010011001010101",
+            "emb_w": 345,
+            "is_opt": false,
+            "prob": 0.063219,
+            "rank": 6
+          },
+          {
+            "bitstring": "011010000110011010011000101010",
+            "emb_w": 337,
+            "is_opt": false,
+            "prob": 0.044832,
+            "rank": 7
+          },
+          {
+            "bitstring": "110010001100110011001001010101",
+            "emb_w": 336,
+            "is_opt": false,
+            "prob": 0.027031,
+            "rank": 8
+          },
+          {
+            "bitstring": "100010101001100011001100101010",
+            "emb_w": 343,
+            "is_opt": false,
+            "prob": 0.022826,
+            "rank": 9
+          },
+          {
+            "bitstring": "001010100011001010011001010101",
+            "emb_w": 342,
+            "is_opt": false,
+            "prob": 0.022652,
+            "rank": 10
+          }
+        ],
+        "verify_wall_sec": 68.07
+      },
+      "shots_decoded_summary": {
+        "n_shots": 4096,
+        "shot_emb_opt_count": 552,
+        "shot_emb_opt_rate": 0.134766,
+        "shot_decoded_legal_count": 3369,
+        "shot_decoded_legal_rate": 0.82251,
+        "shot_decoded_opt_count": 621,
+        "shot_decoded_opt_rate": 0.151611,
+        "shot_center_legal_count": 3369,
+        "shot_center_legal_rate": 0.82251,
+        "shot_center_opt_count": 621,
+        "shot_center_opt_rate": 0.151611,
+        "shot_lifted_legal_count": 3369,
+        "shot_lifted_legal_rate": 0.82251,
+        "shot_orig_exact_opt_count": 621,
+        "shot_orig_exact_opt_rate": 0.151611,
+        "copy_line_defect_count": 727,
+        "copy_line_defect_rate": 0.17749,
+        "n_lifted_weight_identity_match": 3369,
+        "lifted_weight_histogram": {
+          "35": 621,
+          "33": 297,
+          "32": 388,
+          "31": 1255,
+          "30": 131,
+          "28": 314,
+          "27": 86,
+          "25": 233,
+          "24": 44
+        },
+        "top_kernel_outcomes": [
+          {
+            "state": "01010(legal=1,w=7)",
+            "count": 733,
+            "rate": 0.178955
+          },
+          {
+            "state": "10100(legal=1,w=11)",
+            "count": 621,
+            "rate": 0.151611
+          },
+          {
+            "state": "00101(legal=1,w=7)",
+            "count": 393,
+            "rate": 0.095947
+          },
+          {
+            "state": "10010(legal=1,w=8)",
+            "count": 388,
+            "rate": 0.094727
+          },
+          {
+            "state": "11010(legal=0,w=14)",
+            "count": 371,
+            "rate": 0.090576
+          },
+          {
+            "state": "00100(legal=1,w=4)",
+            "count": 314,
+            "rate": 0.07666
+          },
+          {
+            "state": "01001(legal=1,w=9)",
+            "count": 297,
+            "rate": 0.07251
+          },
+          {
+            "state": "00010(legal=1,w=1)",
+            "count": 233,
+            "rate": 0.056885
+          },
+          {
+            "state": "01000(legal=1,w=6)",
+            "count": 131,
+            "rate": 0.031982
+          },
+          {
+            "state": "10000(legal=1,w=7)",
+            "count": 129,
+            "rate": 0.031494
+          },
+          {
+            "state": "11000(legal=0,w=13)",
+            "count": 123,
+            "rate": 0.030029
+          },
+          {
+            "state": "00001(legal=1,w=3)",
+            "count": 86,
+            "rate": 0.020996
+          }
+        ],
+        "best_lifted_solution": {
+          "weight": 35,
+          "exact_opt_weight": 35,
+          "is_exact_optimal": true,
+          "vertices": [
+            0,
+            4,
+            5,
+            6,
+            10,
+            13,
+            14,
+            16
+          ],
+          "bits": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    "per_ancilla_T2": {
+      "quantum_summary": {
+        "D": 1192038,
+        "K_slices": 40,
+        "Rb_um": 8.2,
+        "T_max_us": 2.0,
+        "a_um": 5.2,
+        "baseline_P_emb_opt": 0.05166703585184979,
+        "baseline_mean_emb_w": 324.57828884774773,
+        "boundary_delta_t0_MHz": 0.0,
+        "boundary_delta_tT_MHz": 0.0,
+        "center_atoms_locked": [
+          0,
+          27,
+          18,
+          1,
+          7
+        ],
+        "center_densities": [
+          0.985175,
+          0.01258,
+          0.976384,
+          0.014674,
+          0.013642
+        ],
+        "channel_names": [
+          "anc_a02_w28",
+          "anc_a03_w14",
+          "anc_a04_w28",
+          "anc_a05_w28",
+          "anc_a06_w28",
+          "anc_a08_w28",
+          "anc_a09_w28",
+          "anc_a10_w28",
+          "anc_a11_w28",
+          "anc_a12_w28",
+          "anc_a13_w14",
+          "anc_a14_w28",
+          "anc_a15_w14",
+          "anc_a16_w28",
+          "anc_a17_w28",
+          "anc_a19_w28",
+          "anc_a20_w28",
+          "anc_a21_w14",
+          "anc_a22_w14",
+          "anc_a23_w14",
+          "anc_a24_w28",
+          "anc_a25_w28",
+          "anc_a26_w28",
+          "anc_a28_w28",
+          "anc_a29_w14"
+        ],
+        "dt_opt_us": 0.025,
+        "dt_verify_us": 0.0125,
+        "fg_evals": 23,
+        "fine_grid_P_emb_opt": 0.9428851290854422,
+        "fine_grid_mean_emb_w": 344.8677435631055,
+        "iters_accepted": 22,
+        "lambda_smooth": 0.0004,
+        "m_emb": 35,
+        "max_abs_delta_MHz": 2.454349,
+        "max_abs_omega_offset_MHz": 0.0,
+        "max_prob_diff_opt_vs_fine": 0.006077343802735724,
+        "max_u_MHz": 12.0,
+        "mode": "per_ancilla",
+        "n_channels": 25,
+        "n_emb": 30,
+        "n_shots": 4096,
+        "norm_err_fine": 1.4299672557172016e-12,
+        "objective": "answer_blind_negative_mean_emb_weight_plus_smooth",
+        "opt_emb_weight": 347,
+        "opt_grid_P_emb_opt": 0.9489624728881779,
+        "opt_grid_mean_emb_w": 345.01809435748845,
+        "opt_wall_sec": 1246.45,
+        "overlap_fidelity_opt_vs_fine": 0.9792289454954798,
+        "q_opt": 2,
+        "q_verify": 4,
+        "shot_emb_opt_count": 3834,
+        "shot_emb_opt_rate": 0.93603515625,
+        "site_densities": [
+          0.985175,
+          0.014674,
+          0.01186,
+          0.006078,
+          0.98572,
+          0.009204,
+          0.967546,
+          0.013642,
+          0.981657,
+          0.00985,
+          0.014397,
+          0.984495,
+          0.979386,
+          0.009689,
+          0.01546,
+          0.973833,
+          0.01678,
+          0.977938,
+          0.976384,
+          0.016779,
+          0.017609,
+          0.977419,
+          0.972549,
+          0.012694,
+          0.982971,
+          0.01258,
+          0.982185,
+          0.01258,
+          0.982935,
+          0.010107
+        ],
+        "stop_reason": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+        "top10_fine": [
+          {
+            "bitstring": "100010101001100101100110101010",
+            "emb_w": 347,
+            "is_opt": true,
+            "prob": 0.942885,
+            "rank": 1
+          },
+          {
+            "bitstring": "110010001001100011001100101010",
+            "emb_w": 330,
+            "is_opt": false,
+            "prob": 0.001058,
+            "rank": 2
+          },
+          {
+            "bitstring": "100000101001100101100110101010",
+            "emb_w": 319,
+            "is_opt": false,
+            "prob": 0.001023,
+            "rank": 3
+          },
+          {
+            "bitstring": "110010001001100101100110101010",
+            "emb_w": 334,
+            "is_opt": false,
+            "prob": 0.000931,
+            "rank": 4
+          },
+          {
+            "bitstring": "110010001001100101001100101010",
+            "emb_w": 316,
+            "is_opt": false,
+            "prob": 0.00073,
+            "rank": 5
+          },
+          {
+            "bitstring": "100001011001100011001100101010",
+            "emb_w": 332,
+            "is_opt": false,
+            "prob": 0.000636,
+            "rank": 6
+          },
+          {
+            "bitstring": "100010011001100101100110101010",
+            "emb_w": 336,
+            "is_opt": false,
+            "prob": 0.000536,
+            "rank": 7
+          },
+          {
+            "bitstring": "100010001001100101100110101010",
+            "emb_w": 319,
+            "is_opt": false,
+            "prob": 0.00047,
+            "rank": 8
+          },
+          {
+            "bitstring": "100010101001100101001100101010",
+            "emb_w": 329,
+            "is_opt": false,
+            "prob": 0.00046,
+            "rank": 9
+          },
+          {
+            "bitstring": "100010011001100101100100101010",
+            "emb_w": 322,
+            "is_opt": false,
+            "prob": 0.000453,
+            "rank": 10
+          }
+        ],
+        "verify_wall_sec": 69.08
+      },
+      "shots_decoded_summary": {
+        "n_shots": 4096,
+        "shot_emb_opt_count": 3834,
+        "shot_emb_opt_rate": 0.936035,
+        "shot_decoded_legal_count": 3992,
+        "shot_decoded_legal_rate": 0.974609,
+        "shot_decoded_opt_count": 3875,
+        "shot_decoded_opt_rate": 0.946045,
+        "shot_center_legal_count": 3992,
+        "shot_center_legal_rate": 0.974609,
+        "shot_center_opt_count": 3875,
+        "shot_center_opt_rate": 0.946045,
+        "shot_lifted_legal_count": 3992,
+        "shot_lifted_legal_rate": 0.974609,
+        "shot_orig_exact_opt_count": 3875,
+        "shot_orig_exact_opt_rate": 0.946045,
+        "copy_line_defect_count": 104,
+        "copy_line_defect_rate": 0.025391,
+        "n_lifted_weight_identity_match": 3992,
+        "lifted_weight_histogram": {
+          "35": 3875,
+          "33": 1,
+          "32": 33,
+          "31": 56,
+          "28": 20,
+          "27": 4,
+          "25": 1,
+          "24": 2
+        },
+        "top_kernel_outcomes": [
+          {
+            "state": "10100(legal=1,w=11)",
+            "count": 3875,
+            "rate": 0.946045
+          },
+          {
+            "state": "10000(legal=1,w=7)",
+            "count": 41,
+            "rate": 0.01001
+          },
+          {
+            "state": "10010(legal=1,w=8)",
+            "count": 33,
+            "rate": 0.008057
+          },
+          {
+            "state": "00100(legal=1,w=4)",
+            "count": 20,
+            "rate": 0.004883
+          },
+          {
+            "state": "10110(legal=0,w=12)",
+            "count": 18,
+            "rate": 0.004395
+          },
+          {
+            "state": "11100(legal=0,w=17)",
+            "count": 16,
+            "rate": 0.003906
+          },
+          {
+            "state": "10101(legal=0,w=14)",
+            "count": 16,
+            "rate": 0.003906
+          },
+          {
+            "state": "00101(legal=1,w=7)",
+            "count": 15,
+            "rate": 0.003662
+          },
+          {
+            "state": "10001(legal=0,w=10)",
+            "count": 13,
+            "rate": 0.003174
+          },
+          {
+            "state": "11000(legal=0,w=13)",
+            "count": 13,
+            "rate": 0.003174
+          },
+          {
+            "state": "11010(legal=0,w=14)",
+            "count": 7,
+            "rate": 0.001709
+          },
+          {
+            "state": "00110(legal=0,w=5)",
+            "count": 6,
+            "rate": 0.001465
+          }
+        ],
+        "best_lifted_solution": {
+          "weight": 35,
+          "exact_opt_weight": 35,
+          "is_exact_optimal": true,
+          "vertices": [
+            0,
+            4,
+            5,
+            6,
+            10,
+            13,
+            14,
+            16
+          ],
+          "bits": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    "grouped_T4": {
+      "quantum_summary": {
+        "D": 1192038,
+        "K_slices": 80,
+        "Rb_um": 8.2,
+        "T_max_us": 4.0,
+        "a_um": 5.2,
+        "baseline_P_emb_opt": 0.10071439999747445,
+        "baseline_mean_emb_w": 335.9608656808766,
+        "boundary_delta_t0_MHz": 0.0,
+        "boundary_delta_tT_MHz": 0.0,
+        "center_atoms_locked": [
+          0,
+          27,
+          18,
+          1,
+          7
+        ],
+        "center_densities": [
+          0.291355,
+          0.459251,
+          0.501834,
+          0.350007,
+          0.369566
+        ],
+        "channel_names": [
+          "anc_chain_w28",
+          "anc_end_w14"
+        ],
+        "dt_opt_us": 0.016666666666666666,
+        "dt_verify_us": 0.008333333333333333,
+        "fg_evals": 17,
+        "fine_grid_P_emb_opt": 0.16818673731729855,
+        "fine_grid_mean_emb_w": 340.6162866051744,
+        "iters_accepted": 16,
+        "lambda_smooth": 0.005,
+        "m_emb": 35,
+        "max_abs_delta_MHz": 0.833376,
+        "max_abs_omega_offset_MHz": 0.0,
+        "max_prob_diff_opt_vs_fine": 0.002954869691600418,
+        "max_u_MHz": 12.0,
+        "mode": "grouped",
+        "n_channels": 2,
+        "n_emb": 30,
+        "n_shots": 4096,
+        "norm_err_fine": 7.746803198926955e-12,
+        "objective": "answer_blind_negative_mean_emb_weight_plus_smooth",
+        "opt_emb_weight": 347,
+        "opt_grid_P_emb_opt": 0.16657118431631485,
+        "opt_grid_mean_emb_w": 340.6135809391353,
+        "opt_wall_sec": 1170.45,
+        "overlap_fidelity_opt_vs_fine": 0.9848313059365762,
+        "q_opt": 3,
+        "q_verify": 6,
+        "shot_emb_opt_count": 661,
+        "shot_emb_opt_rate": 0.161376953125,
+        "site_densities": [
+          0.291355,
+          0.350007,
+          0.705529,
+          0.356212,
+          0.636254,
+          0.359988,
+          0.272385,
+          0.369566,
+          0.271871,
+          0.347956,
+          0.717753,
+          0.642319,
+          0.272038,
+          0.3497,
+          0.718455,
+          0.486054,
+          0.494653,
+          0.265915,
+          0.501834,
+          0.72679,
+          0.493213,
+          0.261494,
+          0.495118,
+          0.436099,
+          0.539014,
+          0.455256,
+          0.53366,
+          0.459251,
+          0.533866,
+          0.448057
+        ],
+        "stop_reason": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+        "top10_fine": [
+          {
+            "bitstring": "011010000110011010011001010101",
+            "emb_w": 343,
+            "is_opt": false,
+            "prob": 0.233164,
+            "rank": 1
+          },
+          {
+            "bitstring": "001101010011001100110010101010",
+            "emb_w": 343,
+            "is_opt": false,
+            "prob": 0.208497,
+            "rank": 2
+          },
+          {
+            "bitstring": "100010101001100101100110101010",
+            "emb_w": 347,
+            "is_opt": true,
+            "prob": 0.168187,
+            "rank": 3
+          },
+          {
+            "bitstring": "001101010011001010011001010101",
+            "emb_w": 345,
+            "is_opt": false,
+            "prob": 0.114353,
+            "rank": 4
+          },
+          {
+            "bitstring": "001010100011001100110010101010",
+            "emb_w": 340,
+            "is_opt": false,
+            "prob": 0.039226,
+            "rank": 5
+          },
+          {
+            "bitstring": "110010001100110011001100101010",
+            "emb_w": 344,
+            "is_opt": false,
+            "prob": 0.033056,
+            "rank": 6
+          },
+          {
+            "bitstring": "001010100011001010011001010101",
+            "emb_w": 342,
+            "is_opt": false,
+            "prob": 0.021914,
+            "rank": 7
+          },
+          {
+            "bitstring": "110010001100110011001100010101",
+            "emb_w": 336,
+            "is_opt": false,
+            "prob": 0.013678,
+            "rank": 8
+          },
+          {
+            "bitstring": "011010000110011000110010101010",
+            "emb_w": 327,
+            "is_opt": false,
+            "prob": 0.00704,
+            "rank": 9
+          },
+          {
+            "bitstring": "110010000110011010011001010101",
+            "emb_w": 336,
+            "is_opt": false,
+            "prob": 0.006883,
+            "rank": 10
+          }
+        ],
+        "verify_wall_sec": 90.04
+      },
+      "shots_decoded_summary": {
+        "n_shots": 4096,
+        "shot_emb_opt_count": 661,
+        "shot_emb_opt_rate": 0.161377,
+        "shot_decoded_legal_count": 3673,
+        "shot_decoded_legal_rate": 0.896729,
+        "shot_decoded_opt_count": 719,
+        "shot_decoded_opt_rate": 0.175537,
+        "shot_center_legal_count": 3673,
+        "shot_center_legal_rate": 0.896729,
+        "shot_center_opt_count": 719,
+        "shot_center_opt_rate": 0.175537,
+        "shot_lifted_legal_count": 3673,
+        "shot_lifted_legal_rate": 0.896729,
+        "shot_orig_exact_opt_count": 719,
+        "shot_orig_exact_opt_rate": 0.175537,
+        "copy_line_defect_count": 423,
+        "copy_line_defect_rate": 0.103271,
+        "n_lifted_weight_identity_match": 3673,
+        "lifted_weight_histogram": {
+          "35": 719,
+          "33": 540,
+          "32": 174,
+          "31": 1859,
+          "30": 120,
+          "28": 187,
+          "27": 26,
+          "25": 40,
+          "24": 8
+        },
+        "top_kernel_outcomes": [
+          {
+            "state": "01010(legal=1,w=7)",
+            "count": 1029,
+            "rate": 0.251221
+          },
+          {
+            "state": "00101(legal=1,w=7)",
+            "count": 818,
+            "rate": 0.199707
+          },
+          {
+            "state": "10100(legal=1,w=11)",
+            "count": 719,
+            "rate": 0.175537
+          },
+          {
+            "state": "01001(legal=1,w=9)",
+            "count": 540,
+            "rate": 0.131836
+          },
+          {
+            "state": "00100(legal=1,w=4)",
+            "count": 187,
+            "rate": 0.045654
+          },
+          {
+            "state": "10010(legal=1,w=8)",
+            "count": 174,
+            "rate": 0.04248
+          },
+          {
+            "state": "11010(legal=0,w=14)",
+            "count": 125,
+            "rate": 0.030518
+          },
+          {
+            "state": "01000(legal=1,w=6)",
+            "count": 120,
+            "rate": 0.029297
+          },
+          {
+            "state": "00110(legal=0,w=5)",
+            "count": 63,
+            "rate": 0.015381
+          },
+          {
+            "state": "10110(legal=0,w=12)",
+            "count": 62,
+            "rate": 0.015137
+          },
+          {
+            "state": "01101(legal=0,w=13)",
+            "count": 52,
+            "rate": 0.012695
+          },
+          {
+            "state": "00010(legal=1,w=1)",
+            "count": 40,
+            "rate": 0.009766
+          }
+        ],
+        "best_lifted_solution": {
+          "weight": 35,
+          "exact_opt_weight": 35,
+          "is_exact_optimal": true,
+          "vertices": [
+            0,
+            4,
+            5,
+            6,
+            10,
+            13,
+            14,
+            16
+          ],
+          "bits": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    "per_ancilla_T4": {
+      "quantum_summary": {
+        "D": 1192038,
+        "K_slices": 80,
+        "Rb_um": 8.2,
+        "T_max_us": 4.0,
+        "a_um": 5.2,
+        "baseline_P_emb_opt": 0.10071439999747445,
+        "baseline_mean_emb_w": 335.9608656808766,
+        "boundary_delta_t0_MHz": 0.0,
+        "boundary_delta_tT_MHz": 0.0,
+        "center_atoms_locked": [
+          0,
+          27,
+          18,
+          1,
+          7
+        ],
+        "center_densities": [
+          0.99203,
+          0.007191,
+          0.989625,
+          0.00598,
+          0.007027
+        ],
+        "channel_names": [
+          "anc_a02_w28",
+          "anc_a03_w14",
+          "anc_a04_w28",
+          "anc_a05_w28",
+          "anc_a06_w28",
+          "anc_a08_w28",
+          "anc_a09_w28",
+          "anc_a10_w28",
+          "anc_a11_w28",
+          "anc_a12_w28",
+          "anc_a13_w14",
+          "anc_a14_w28",
+          "anc_a15_w14",
+          "anc_a16_w28",
+          "anc_a17_w28",
+          "anc_a19_w28",
+          "anc_a20_w28",
+          "anc_a21_w14",
+          "anc_a22_w14",
+          "anc_a23_w14",
+          "anc_a24_w28",
+          "anc_a25_w28",
+          "anc_a26_w28",
+          "anc_a28_w28",
+          "anc_a29_w14"
+        ],
+        "dt_opt_us": 0.016666666666666666,
+        "dt_verify_us": 0.008333333333333333,
+        "fg_evals": 18,
+        "fine_grid_P_emb_opt": 0.9797129602843413,
+        "fine_grid_mean_emb_w": 346.3710285166023,
+        "iters_accepted": 16,
+        "lambda_smooth": 0.0004,
+        "m_emb": 35,
+        "max_abs_delta_MHz": 0.664891,
+        "max_abs_omega_offset_MHz": 0.0,
+        "max_prob_diff_opt_vs_fine": 0.0008412462631367523,
+        "max_u_MHz": 12.0,
+        "mode": "per_ancilla",
+        "n_channels": 25,
+        "n_emb": 30,
+        "n_shots": 4096,
+        "norm_err_fine": 6.321165813005791e-12,
+        "objective": "answer_blind_negative_mean_emb_weight_plus_smooth",
+        "opt_emb_weight": 347,
+        "opt_grid_P_emb_opt": 0.980554206547478,
+        "opt_grid_mean_emb_w": 346.3876682238203,
+        "opt_wall_sec": 1224.44,
+        "overlap_fidelity_opt_vs_fine": 0.9966564568569574,
+        "q_opt": 3,
+        "q_verify": 6,
+        "shot_emb_opt_count": 4002,
+        "shot_emb_opt_rate": 0.97705078125,
+        "site_densities": [
+          0.99203,
+          0.00598,
+          0.007286,
+          0.003536,
+          0.993949,
+          0.005078,
+          0.986171,
+          0.007027,
+          0.990132,
+          0.004965,
+          0.008107,
+          0.99355,
+          0.989059,
+          0.004854,
+          0.009315,
+          0.988965,
+          0.008909,
+          0.987502,
+          0.989625,
+          0.010942,
+          0.009058,
+          0.987532,
+          0.988803,
+          0.006263,
+          0.992319,
+          0.0066,
+          0.991613,
+          0.007191,
+          0.991455,
+          0.006367
+        ],
+        "stop_reason": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+        "top10_fine": [
+          {
+            "bitstring": "100010101001100101100110101010",
+            "emb_w": 347,
+            "is_opt": true,
+            "prob": 0.979713,
+            "rank": 1
+          },
+          {
+            "bitstring": "001101010011001010011001010101",
+            "emb_w": 345,
+            "is_opt": false,
+            "prob": 0.000515,
+            "rank": 2
+          },
+          {
+            "bitstring": "011010000110011010011001010101",
+            "emb_w": 343,
+            "is_opt": false,
+            "prob": 0.000307,
+            "rank": 3
+          },
+          {
+            "bitstring": "100010101001100011001100101010",
+            "emb_w": 343,
+            "is_opt": false,
+            "prob": 0.000271,
+            "rank": 4
+          },
+          {
+            "bitstring": "110010001100100101100110101010",
+            "emb_w": 334,
+            "is_opt": false,
+            "prob": 0.00019,
+            "rank": 5
+          },
+          {
+            "bitstring": "100001011001100101100110101010",
+            "emb_w": 336,
+            "is_opt": false,
+            "prob": 0.000177,
+            "rank": 6
+          },
+          {
+            "bitstring": "100010011001001100110010101010",
+            "emb_w": 322,
+            "is_opt": false,
+            "prob": 0.000162,
+            "rank": 7
+          },
+          {
+            "bitstring": "100010011001100100110010101010",
+            "emb_w": 322,
+            "is_opt": false,
+            "prob": 0.000159,
+            "rank": 8
+          },
+          {
+            "bitstring": "110010001100110010011001010101",
+            "emb_w": 336,
+            "is_opt": false,
+            "prob": 0.000158,
+            "rank": 9
+          },
+          {
+            "bitstring": "110010001100110010011000100101",
+            "emb_w": 322,
+            "is_opt": false,
+            "prob": 0.000153,
+            "rank": 10
+          }
+        ],
+        "verify_wall_sec": 85.36
+      },
+      "shots_decoded_summary": {
+        "n_shots": 4096,
+        "shot_emb_opt_count": 4002,
+        "shot_emb_opt_rate": 0.977051,
+        "shot_decoded_legal_count": 4041,
+        "shot_decoded_legal_rate": 0.986572,
+        "shot_decoded_opt_count": 4009,
+        "shot_decoded_opt_rate": 0.97876,
+        "shot_center_legal_count": 4041,
+        "shot_center_legal_rate": 0.986572,
+        "shot_center_opt_count": 4009,
+        "shot_center_opt_rate": 0.97876,
+        "shot_lifted_legal_count": 4041,
+        "shot_lifted_legal_rate": 0.986572,
+        "shot_orig_exact_opt_count": 4009,
+        "shot_orig_exact_opt_rate": 0.97876,
+        "copy_line_defect_count": 55,
+        "copy_line_defect_rate": 0.013428,
+        "n_lifted_weight_identity_match": 4041,
+        "lifted_weight_histogram": {
+          "35": 4009,
+          "33": 7,
+          "32": 3,
+          "31": 15,
+          "28": 5,
+          "25": 1,
+          "24": 1
+        },
+        "top_kernel_outcomes": [
+          {
+            "state": "10100(legal=1,w=11)",
+            "count": 4009,
+            "rate": 0.97876
+          },
+          {
+            "state": "10101(legal=0,w=14)",
+            "count": 10,
+            "rate": 0.002441
+          },
+          {
+            "state": "11000(legal=0,w=13)",
+            "count": 7,
+            "rate": 0.001709
+          },
+          {
+            "state": "11010(legal=0,w=14)",
+            "count": 7,
+            "rate": 0.001709
+          },
+          {
+            "state": "01001(legal=1,w=9)",
+            "count": 7,
+            "rate": 0.001709
+          },
+          {
+            "state": "10110(legal=0,w=12)",
+            "count": 7,
+            "rate": 0.001709
+          },
+          {
+            "state": "01010(legal=1,w=7)",
+            "count": 6,
+            "rate": 0.001465
+          },
+          {
+            "state": "00110(legal=0,w=5)",
+            "count": 6,
+            "rate": 0.001465
+          },
+          {
+            "state": "00101(legal=1,w=7)",
+            "count": 5,
+            "rate": 0.001221
+          },
+          {
+            "state": "10001(legal=0,w=10)",
+            "count": 5,
+            "rate": 0.001221
+          },
+          {
+            "state": "00100(legal=1,w=4)",
+            "count": 5,
+            "rate": 0.001221
+          },
+          {
+            "state": "10000(legal=1,w=7)",
+            "count": 4,
+            "rate": 0.000977
+          }
+        ],
+        "best_lifted_solution": {
+          "weight": 35,
+          "exact_opt_weight": 35,
+          "is_exact_optimal": true,
+          "vertices": [
+            0,
+            4,
+            5,
+            6,
+            10,
+            13,
+            14,
+            16
+          ],
+          "bits": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "comparison_table": [
+    {
+      "name": "grouped_T2",
+      "mode": "grouped",
+      "T_max_us": 2.0,
+      "n_channels": 2,
+      "baseline_P_emb_opt": 0.051667,
+      "baseline_mean_emb_w": 324.5783,
+      "fine_P_emb_opt": 0.133831,
+      "fine_mean_emb_w": 337.8573,
+      "overlap_fidelity": 0.95495762,
+      "shot_emb_opt_rate": 0.134766,
+      "shot_decoded_legal_rate": 0.82251,
+      "shot_orig_exact_opt_rate": 0.151611,
+      "copy_line_defect_rate": 0.17749,
+      "max_abs_delta_MHz": 1.782024,
+      "fg_evals": 23,
+      "opt_wall_sec": 1207.03
+    },
+    {
+      "name": "per_ancilla_T2",
+      "mode": "per_ancilla",
+      "T_max_us": 2.0,
+      "n_channels": 25,
+      "baseline_P_emb_opt": 0.051667,
+      "baseline_mean_emb_w": 324.5783,
+      "fine_P_emb_opt": 0.942885,
+      "fine_mean_emb_w": 344.8677,
+      "overlap_fidelity": 0.97922895,
+      "shot_emb_opt_rate": 0.936035,
+      "shot_decoded_legal_rate": 0.974609,
+      "shot_orig_exact_opt_rate": 0.946045,
+      "copy_line_defect_rate": 0.025391,
+      "max_abs_delta_MHz": 2.454349,
+      "fg_evals": 23,
+      "opt_wall_sec": 1246.45
+    },
+    {
+      "name": "grouped_T4",
+      "mode": "grouped",
+      "T_max_us": 4.0,
+      "n_channels": 2,
+      "baseline_P_emb_opt": 0.100714,
+      "baseline_mean_emb_w": 335.9609,
+      "fine_P_emb_opt": 0.168187,
+      "fine_mean_emb_w": 340.6163,
+      "overlap_fidelity": 0.98483131,
+      "shot_emb_opt_rate": 0.161377,
+      "shot_decoded_legal_rate": 0.896729,
+      "shot_orig_exact_opt_rate": 0.175537,
+      "copy_line_defect_rate": 0.103271,
+      "max_abs_delta_MHz": 0.833376,
+      "fg_evals": 17,
+      "opt_wall_sec": 1170.45
+    },
+    {
+      "name": "per_ancilla_T4",
+      "mode": "per_ancilla",
+      "T_max_us": 4.0,
+      "n_channels": 25,
+      "baseline_P_emb_opt": 0.100714,
+      "baseline_mean_emb_w": 335.9609,
+      "fine_P_emb_opt": 0.979713,
+      "fine_mean_emb_w": 346.371,
+      "overlap_fidelity": 0.99665646,
+      "shot_emb_opt_rate": 0.977051,
+      "shot_decoded_legal_rate": 0.986572,
+      "shot_orig_exact_opt_rate": 0.97876,
+      "copy_line_defect_rate": 0.013428,
+      "max_abs_delta_MHz": 0.664891,
+      "fg_evals": 18,
+      "opt_wall_sec": 1224.44
+    }
+  ]
+}
