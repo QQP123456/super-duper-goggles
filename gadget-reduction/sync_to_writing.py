@@ -22,7 +22,22 @@ CURATED_MAP = {
         REPO_ROOT / "gadget-reduction/ablation_summary.csv",
         REPO_ROOT / "gadget-reduction/benchmark_summary.json",
         REPO_ROOT / "gadget-reduction/benchmark_summary.csv",
+        REPO_ROOT / "gadget-reduction/planB_summary.json",
+        REPO_ROOT / "gadget-reduction/planB_summary.csv",
+        REPO_ROOT / "gadget-reduction/route2_summary.json",
+        REPO_ROOT / "gadget-reduction/route2_summary.csv",
         REPO_ROOT / "reports/showcase-gadget-planA/PRESENTATION-REPORT.md",
+    ],
+    "macro_benchmarks/core30_p36_direct": [
+        DATA_ROOT / "route2_runs/core30_periph36_w/route0_direct/g_emb_direct.coords.tsv",
+        DATA_ROOT / "route2_runs/core30_periph36_w/route0_direct/g_emb_direct.json",
+        DATA_ROOT / "route2_runs/core30_periph36_w/route0_direct/g_emb_direct.metis",
+    ],
+    "macro_benchmarks/core30_p36_pure_local": [
+        DATA_ROOT / "planB_runs/core30_periph36_w/pure_local/g_emb_pl.coords.tsv",
+        DATA_ROOT / "planB_runs/core30_periph36_w/pure_local/g_emb_pl.json",
+        DATA_ROOT / "planB_runs/core30_periph36_w/pure_local/g_emb_pl.metis",
+        DATA_ROOT / "planB_runs/core30_periph36_w/pure_local/k_pl.metis",
     ],
     "k23_grape": [
         REPO_ROOT / "gadget-reduction/planA_v2_ancilla_grape_summary.json",
@@ -34,6 +49,15 @@ CURATED_MAP = {
         REPO_ROOT / "gadget-reduction/planA_v2_convergence_audit.json",
         REPO_ROOT / "gadget-reduction/planA_v2_grad_check_log.json",
         REPO_ROOT / "reports/showcase-gadget-er20-ancilla-grape/PRESENTATION-REPORT.md",
+    ],
+    "raw_runs/planA_v2_ancilla_grape": [
+        DATA_ROOT / "planA_v2_cyclic/orig_graph.json",
+        DATA_ROOT / "planA_v2_cyclic/kernel_graph.json",
+        DATA_ROOT / "planA_v2_cyclic/orig_emb.json",
+        DATA_ROOT / "planA_v2_cyclic/orig_emb.coords.tsv",
+        DATA_ROOT / "planA_v2_cyclic/kernel_emb.json",
+        DATA_ROOT / "planA_v2_cyclic/kernel_emb.coords.tsv",
+        DATA_ROOT / "planA_v2_cyclic/emb_coords.csv",
     ],
     "c5_grape": [
         REPO_ROOT / "gadget-reduction/planA_v3_c5_summary.json",
