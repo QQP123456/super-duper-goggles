@@ -1,30 +1,32 @@
-# Ancilla-Only GRAPE Showcase on `er20_cyclic_nonudg` (Best: `per_ancilla_T4`)
+# Weighted $K_{2,3}$ Ancilla-Only GRAPE Verification Suite (Best: `per_ancilla_T4`)
 
-Generated strictly following [RESULT_PRESENTATION_STANDARD.md](../../docs/notes/RESULT_PRESENTATION_STANDARD.md) and both red lines:
-1. **Locked center atoms & boundary-zero ancilla detuning**: The 5 logical center atoms (`[1, 0, 29, 19, 7]`) remain strictly at $\tilde{w}_c \Delta_{\text{base}}(t)$ for all $t \in [0, T]$; ancilla offsets use a $\sin^2(\pi t / T)$ window so $\delta_a(0)=\delta_a(T)=0$ and $H(T)$ is completely unmodified.
-2. **Strictly answer-blind objective**: Minimize $-\langle \psi(T)|\hat{W}_{\text{emb}}|\psi(T)\rangle + \lambda_{\text{smooth}} \sum (\Delta_t \delta)^2$ with zero knowledge of optimal bitstrings.
+Baseline & GRAPE rows evaluated on unified Strang-Chebyshev fine grid ($\Delta t = 0.0125\,\mu$s; 4,096 unrepaired shots).
 
-## 4-Way + Baseline Comparison (`D = 1,096,580`, 31-Atom Weighted $K_{2,3}$ Gadget)
+| Scheme | Policy | $M$ | $T_{\max}$ ($\mu$s) | Fine $P_{\text{emb,opt}}$ | $\langle W_{\text{emb}}\rangle$ / 251 | 4,096-Shot $W^*=45$ | Legal | Illegal | Fine $k_4$ Trap | Shot $k_4$ |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `baseline_T2` | `center_locked` | 0 | 2.0 | 11.69% | 238.54 | 14.72% | 83.01% | 16.99% | 15.73% | 15.50% |
+| `baseline_T4` | `center_locked` | 0 | 4.0 | 47.03% | 246.40 | 51.39% | 91.14% | 8.86% | 20.50% | 18.99% |
+| `grouped_T2` | `center_locked` | 2 | 2.0 | 50.26% | 245.71 | 51.03% | 92.02% | 7.98% | 6.22% | 5.88% |
+| `per_ancilla_T2` | `center_locked` | 26 | 2.0 | 97.77% | 250.50 | 97.95% | 99.27% | 0.73% | 0.35% | 0.29% |
+| `grouped_T4` | `center_locked` | 2 | 4.0 | 77.45% | 249.45 | 77.64% | 98.00% | 2.00% | 2.62% | 2.81% |
+| `per_ancilla_T4` | `center_locked` | 26 | 4.0 | 99.47% | 250.89 | 99.24% | 99.85% | 0.15% | 0.03% | 0.02% |
 
-| Experiment | Channels | $T_{\max}$ ($\mu$s) | Exact $P_{\text{emb,opt}}$ | $\langle W_{\text{emb}}\rangle$ / 251 | 4,096-Shot `W=45` Exact | Decoded Legal | Copy-Line Defect | $k_4$ Trap |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `baseline_T2` | 0 | 2.0 | 11.88% | 238.55 | N/A | N/A | N/A | 15.78% |
-| `baseline_T4` | 0 | 4.0 | 47.50% | 246.43 | 52.59% | 91.87% | 8.13% | 20.16% |
-| `grouped_T2` | 2 | 2.0 | 50.26% | 245.71 | 51.03% | 92.02% | 7.98% | 5.88% |
-| `per_ancilla_T2` | 26 | 2.0 | 97.77% | 250.50 | 97.95% | 99.27% | 0.73% | 0.29% |
-| `grouped_T4` | 2 | 4.0 | 77.45% | 249.45 | 77.64% | 98.00% | 2.00% | 2.81% |
-| `per_ancilla_T4` | 26 | 4.0 | 99.47% | 250.89 | 99.24% | 99.85% | 0.15% | 0.02% |
+Notes:
+- `4,096-Shot W*` is obtained from center-atom readout and two-stage exact lift-back without classical repair; this does not require all ancillas to sit in the embedded ground state and can therefore slightly exceed `Fine P_emb,opt`.
+- All GRAPE runs exited cleanly at fixed L-BFGS-B iteration caps (`STOP: TOTAL NO. of ITERATIONS REACHED LIMIT`, recorded under `stopping_status` and `fg_evals` in `planA_v2_ancilla_grape_summary.json`).
 
-## Zero-Shot Cross-Weight Generalization (`planA_nonudg_16v`, `[4,4,3,3,3]`, $W_{\text{emb}}^* = 201$)
-
-- **T = 2.0 $\mu$s (`grouped_T2` pulse, zero retraining)**: `8.87%` $\to$ **`42.45%`** (`4.79x`, `+33.58 pp`).
-- **T = 4.0 $\mu$s (`grouped_T4` pulse, zero retraining)**: `38.46%` $\to$ **`75.26%`** (`1.96x`, `+36.79 pp`).
-
-## Deliverables & SHA-256 Verification
+## SHA-256 Verification
 
 | File | SHA-256 |
 |---|---|
-| `GADGET_RESULT.png` | `2e0f7ab7f717333b196d03ed75612cc83247bfc7ce423f0048e5c778663f693d` |
-| `GADGET_KERNEL_LIFT.png` | `1ab32bea4fed18a8bf010e84fed1d44b72a6261065f0b7f377bd62ea69fa3235` |
-| `N31_RYDBERG_DENSITY.png` | `9cf0e1c5df9b611c64b073972d162f9bb060a355a2a72b26b358df2e633d3ebc` |
-| `fig7_ancilla_grape_4way_comparison.png` | `b5da121edc1074a0649015a135bd3c66cf9cdf6455987002af6388c7d1c77fbe` |
+| `N31_RYDBERG_DENSITY.png` | `ad20cce2153cb3da5379efd5c4eff7aacc53a18b13da5485cae7fe113644a38b` |
+| `fig_k23_convergence.png` | `86141b925d6e8fbbb4091aa7f0f6714066b79afc0a956e3972bc1cbd32fc9892` |
+| `fig_k23_success_rates.png` | `20e7cde0e4fc9740db3920969af0d64fbcf886b1069deb0882918865e4934b3c` |
+| `fig_k23_trap_suppression.png` | `077cbc2c0fd0fc1419ae9bee7e44813caf5ff8a37a74f3dee1ecb26a9e1a665a` |
+| `fig_k23_perf_and_traps.png` | `6af37b7bcee63dc8cab056fbcd01de97ce28ca374598c225e8b900407d45f63a` |
+| `fig_k23_mechanism_waveform.png` | `c191686c913d7950a311f677e92b922a2865b07154c4a7520d09c48c67f2d827` |
+| `fig_k23_detuning_envelope.png` | `7d8d4dc5d7a405b77528b8ea2aa15fc9bceae9b3c9345ff94bf587f3914638be` |
+| `fig_k23_top6_shots.png` | `c128f21aa93aedc5ed382f48bf62a0c30392eedce3945da86f7443b112967f6e` |
+| `fig_k23_lift_stage1.png` | `73b3a197a4dd6817b58ebc97a31282ba53e07200c60f6fee428c8f15fdf9ff56` |
+| `fig_k23_lift_stage2.png` | `c096c2a3cfa3525fac7f7d791bbf4ad39493c63fc3b002832a6c48e292fa5203` |
+| `fig_k23_rydberg_density.png` | `ad20cce2153cb3da5379efd5c4eff7aacc53a18b13da5485cae7fe113644a38b` |

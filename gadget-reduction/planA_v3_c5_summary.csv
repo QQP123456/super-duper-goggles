@@ -1,5 +1,7 @@
-name,mode,T_max_us,n_channels,baseline_P_emb_opt,baseline_mean_emb_w,fine_P_emb_opt,fine_mean_emb_w,overlap_fidelity,shot_emb_opt_rate,shot_decoded_legal_rate,shot_orig_exact_opt_rate,copy_line_defect_rate,max_abs_delta_MHz,fg_evals,opt_wall_sec
-grouped_T2,grouped,2.0,2,0.051667,324.5783,0.133831,337.8573,0.95495762,0.134766,0.82251,0.151611,0.17749,1.782024,23,1207.03
-per_ancilla_T2,per_ancilla,2.0,25,0.051667,324.5783,0.942885,344.8677,0.97922895,0.936035,0.974609,0.946045,0.025391,2.454349,23,1246.45
-grouped_T4,grouped,4.0,2,0.100714,335.9609,0.168187,340.6163,0.98483131,0.161377,0.896729,0.175537,0.103271,0.833376,17,1170.45
-per_ancilla_T4,per_ancilla,4.0,25,0.100714,335.9609,0.979713,346.371,0.99665646,0.977051,0.986572,0.97876,0.013428,0.664891,18,1224.44
+name,mode,center_control_policy,T_max_us,n_channels,baseline_P_emb_opt,baseline_mean_emb_w,fine_P_emb_opt,fine_mean_emb_w,overlap_fidelity,shot_emb_opt_rate,shot_decoded_legal_rate,shot_orig_exact_opt_rate,decoded_illegal_rate,max_abs_delta_MHz,boundary_delta_t0_MHz,boundary_delta_tT_MHz,fg_evals,stopping_status,n_weight_identity_match_stage1,opt_wall_sec
+baseline_T2,baseline_linear,center_locked,2.0,0,0.052311,324.5683,0.052311,324.5683,0.87729169,0.045654,0.756592,0.095703,0.243408,0.0,0.0,0.0,0,BASELINE_ONLY,1288,0.0
+grouped_T2,grouped,center_locked,2.0,2,0.052311,324.5683,0.133831,337.8573,0.95495762,0.134766,0.82251,0.151611,0.17749,1.782024,1.7e-05,2e-06,23,STOP: TOTAL NO. of ITERATIONS REACHED LIMIT,2899,1207.03
+per_ancilla_T2,per_ancilla,center_locked,2.0,25,0.052311,324.5683,0.942885,344.8677,0.97922895,0.936035,0.974609,0.946045,0.025391,2.454349,7e-06,1e-06,23,STOP: TOTAL NO. of ITERATIONS REACHED LIMIT,3836,1246.45
+baseline_T4,baseline_linear,center_locked,4.0,0,0.101192,335.982,0.101192,335.982,0.86042605,0.108154,0.768799,0.139404,0.231201,0.0,0.0,0.0,0,BASELINE_ONLY,2246,0.0
+grouped_T4,grouped,center_locked,4.0,2,0.101192,335.982,0.168187,340.6163,0.98483131,0.161377,0.896729,0.175537,0.103271,0.833376,0.0,0.0,17,STOP: TOTAL NO. of ITERATIONS REACHED LIMIT,3324,1170.45
+per_ancilla_T4,per_ancilla,center_locked,4.0,25,0.101192,335.982,0.979713,346.371,0.99665646,0.977051,0.986572,0.97876,0.013428,0.664891,0.0,0.0,18,STOP: TOTAL NO. of ITERATIONS REACHED LIMIT,4010,1224.44

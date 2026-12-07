@@ -1,17 +1,36 @@
 % !TEX program = xelatex
-\documentclass[10.5pt,a4paper]{ctexart}
+\documentclass[10pt,a4paper]{article}
 
-\usepackage[left=1.9cm,right=1.9cm,top=1.9cm,bottom=2.0cm]{geometry}
+\usepackage{fontspec}
+\usepackage[left=2.25cm,right=2.25cm,top=2.25cm,bottom=2.25cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs,array,multirow}
 \usepackage{graphicx}
 \usepackage{caption}
-\usepackage{placeins}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[section]{placeins}
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+% ---- Clean single-column academic headers & typography ----
+\setlength{\headheight}{13pt}
+\linespread{1.08}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\footnotesize\color{black!65} Non-UDG Weighted MWIS: Pure-Local Kernelization and Locked-Center Ancilla Control}
+\fancyhead[R]{\footnotesize\color{black!65} Research Manuscript}
+\fancyfoot[C]{\footnotesize\thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\footnotesize\thepage}}
+
+\titleformat{\section}{\large\bfseries\centering}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\raggedright}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus 0.4ex minus 0.2ex}{1.2ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{1.1ex plus 0.2ex minus 0.1ex}{0.5ex plus 0.1ex}
 
 \captionsetup{
   font=small,
@@ -20,300 +39,496 @@
   justification=raggedright,
   singlelinecheck=false
 }
-\setlength{\parskip}{0.42em}
+\setlength{\parskip}{0.38em}
 \setlength{\parindent}{0em}
-\setlist[itemize]{leftmargin=1.5em,itemsep=0.25em,topsep=0.25em}
-\setlist[enumerate]{leftmargin=1.5em,itemsep=0.25em,topsep=0.25em}
-
-\title{\Large\textbf{面向非单位圆盘图最大权独立集的纯局域核化与}\\[0.25em]
-\Large\textbf{“锁中心辅助原子脉冲塑形”量子求解框架}\\[0.4em]
-\large ——研究综述与阶段性核心实证简报——}
-\author{}
-\date{\today}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{2pt}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.75}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.2em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=1.4em,itemsep=0.2em,topsep=0.25em}
+\newcommand{\thead}[1]{\begin{tabular}{@{}c@{}}#1\end{tabular}}
 
 \begin{document}
-\maketitle
 
-\begin{abstract}
-在中性原子里德堡量子计算平台上求解任意非单位圆盘（Non-UDG）加权图的最大权独立集（MWIS）问题时，必须借助交叉与拷贝链（crossing/copy-line gadget）将其编译映射至二维规则原子阵列。然而，传统直接映射会导致物理量子比特数呈二次方膨胀（$N_{\mathrm{emb}} = O(N_{\mathrm{orig}}^2)$），显著放大读出与退相干错误；同时，拷贝链辅助原子与逻辑核心顶点之间固有的归一化权重梯度，诱使标准线性绝热扫频在拷贝链内部发生反铁磁畴壁提前冻结，造成超过 $20\%\text{--}26\%$ 的链路缺陷与低迷基态保真度。
+\begin{center}
+  {\LARGE\bfseries Pre-Embedding Pure-Local Kernelization and Locked-Center\\[0.25em]
+  Ancilla-Only Pulse Shaping for Maximum Weight Independent Set\\[0.25em]
+  on Non-Unit-Disk Graphs\par}
+  \vspace{0.55em}
+  {\small Research Manuscript \quad $\cdot$ \quad \today\par}
+\end{center}
+\vspace{0.35em}
+\noindent\rule{\textwidth}{0.7pt}
+\vspace{0.35em}
 
-针对上述双瓶颈，本工作系统构建并验证了一套\textbf{经典纯局域核化与量子局部脉冲协同框架}：(1) 在网格嵌入前执行严格的保等价局域核化，刻意排除会引发边稠密化与权重分辨率恶化的增边星形替换及经典子图穷举求解器，借由二维嵌入对核规模的二次方缩放杠杆大幅压缩阵列体积；(2) 提出严格遵循“逻辑中心静态权重锁定（$\delta_c \equiv 0$）、辅助原子边界归零微调（$\delta_a(0)=\delta_a(T)=0$）”与“免答案物理能量目标”的\textbf{锁中心辅助原子最优控制（Locked-Center Ancilla-Only GRAPE）}，打破拷贝链早冻结陷阱而不篡改终态哈密顿量；(3) 对 4,096 次无任何经典修复的原始投影采样实施双层精确回溯解码。基于 $^{87}\mathrm{Rb}$ 阵列精确 Strang--Chebyshev 演化（阻塞子空间维数 $D=1.10\times 10^6\text{--}1.19\times 10^6$）及 15 个宏观基准实例验证：在 31 原子加权二分核 $K_{2,3}$ 与 30 原子加权阻挫奇环 $C_5$ 物理阵列上（相对直接嵌入分别节省 $92.49\%$ 与 $93.38\%$ 原子），精确基态保真度由线性基线的 $11.88\%\text{--}47.50\%$ 与 $5.17\%\text{--}10.07\%$ 分别跃升至 \textbf{97.77\% / 99.47\%} 与 \textbf{94.29\% / 97.97\%}，无修复原始采样命中原图精确最优解分别达到 \textbf{99.24\%} 与 \textbf{97.88\%}；五方法控制消融与 16 权重随机迁移基准进一步量化了锁中心的极低代价（仅差 $0.03\text{--}0.49$ 个百分点）、全局调制的空间局限性以及跨实例零样本迁移的流形边界。
-\end{abstract}
+\noindent\textbf{Abstract.}\;
+Solving the maximum weight independent set (MWIS) problem on arbitrary non-unit-disk (non-UDG) weighted graphs with neutral-atom Rydberg processors requires compiling the logical graph onto a regular two-dimensional lattice using crossing and copy-line gadgets. This mapping encounters two coupled bottlenecks: direct embedding causes quadratic physical-qubit inflation ($N_{\mathrm{emb}}=O(N_{\mathrm{orig}}^2)$), amplifying single-atom control and readout errors, whereas the normalized weight gradient between copy-line ancillas and logical centers freezes antiferromagnetic domain walls prematurely along the copy lines during linear adiabatic sweeps, suppressing ground-state fidelity and generating chain defects.
 
-\section{引言与总体技术架构}
+To address both bottlenecks, we develop and validate a hybrid framework combining classical pre-embedding pure-local kernelization with ancilla pulse shaping. Before lattice embedding, exact pure-local reductions preserving equivalence (excluding sparsity-breaking edge-adding reductions, Struction, and classical exhaustive subgraph solvers) compress the physical array footprint via the quadratic area scaling of two-dimensional gadgets while preserving logical detuning resolution. Next, keeping all logical-center static weight ratios locked ($\delta_c\equiv 0$) and enforcing vanishing terminal ancilla offsets ($\delta_a(0)=\delta_a(T_{\max})=0$), locked-center ancilla-only pulse shaping minimizes an answer-free physical energy objective to overcome copy-line early freeze-out, followed by unrepaired two-stage exact lift-back decoding of 4,096 projective shots. Benchmarks across 15 macro-scale graphs and exact $^{87}\mathrm{Rb}$ state-vector simulations show macro-scale physical atom savings up to 46.1\% (over 92\% on micro-core graphs) and chip-level defect-free survival gains up to $936\times$. On a 31-atom weighted bipartite core $K_{2,3}$ and a 30-atom frustrated odd cycle $C_5$, exact ground-state fidelities rise from 11.69\%--47.03\% and 5.23\%--10.12\% under linear sweeps to 97.77\% / 99.47\% and 94.29\% / 97.97\%, yielding unrepaired original-graph exact-optimum hit rates of 97.95\% / 99.24\% and 94.60\% / 97.88\%. A five-method control-freedom ablation and 16-instance random-weight transfer test further confirm that locking all logical centers incurs only 0.03--0.49 percentage points in fidelity overhead while delineating the boundary between same-manifold zero-shot transfer and cross-manifold local re-optimization.
 
-中性原子里德堡阻塞阵列（$^{87}\mathrm{Rb}$ 光镊平台）天生匹配单位圆盘图（Unit-Disk Graph, UDG）上的最大权独立集求解。然而现实应用中的多数图论问题（如随机 Erd\H{o}s--R\'enyi 图、无标度网络与核--边缘结构）包含非平面边交叉与高重度星形扇出，无法直接与平面有限阻塞半径几何一一对应。对于已满足平面 UDG 几何条件的实例，现有“保 UDG 删除约简”可在零交叉组件开销下处理；本文专注于极具挑战性的\textbf{一般非 UDG 加权图场景}。
+\vspace{0.35em}
+\noindent\textbf{Keywords:}\;neutral-atom quantum computing; Rydberg blockade; non-unit-disk graph; maximum weight independent set; pure-local kernelization; quantum optimal control\par
+\vspace{0.25em}
+\noindent\rule{\textwidth}{0.7pt}
+\vspace{0.5em}
 
-标准加权网格映射编译（weighted unit-disk gadget mapping）虽能将任意非 UDG 图等价转化为二维 \textrm{King's-grid} 物理阵列，却同时暴露两大核心难题：
+\section{Introduction and Overall Architecture}
+
+Neutral-atom Rydberg blockade arrays (such as $^{87}\mathrm{Rb}$ optical tweezers) naturally encode the maximum weight independent set (MWIS) problem on planar unit-disk graphs (UDGs) through finite-range geometric interactions. However, graphs arising in practical combinatorial optimization---including scale-free networks, sparse Erd\H{o}s--R\'enyi (ER) graphs, and core--periphery structures---routinely contain non-planar edge crossings and high-degree fan-outs that violate planar UDG geometry. While instances already satisfying planar UDG constraints can be simplified using UDG-preserving deletion rules with zero crossing overhead, encoding and solving general non-UDG weighted graphs with high ground-state fidelity remains substantially more demanding.
+
+To overcome planar geometric constraints, Nguyen et al.~\cite{nguyen2023} formulated a universal weighted mapping from arbitrary connected graphs onto regular two-dimensional \textrm{King's-grid} arrays using orthogonal auxiliary gadgets. Three primitive physical components constitute this construction (Fig.~\ref{fig:gadget_principle}). First, a copy-line gadget propagates the excitation state of a logical center vertex across the lattice via an alternating chain of ancilla atoms; maintaining chain integrity against antiferromagnetic breaks requires setting the chain weights above the connected center weight ($w_{\mathrm{chain}} > w_c$). Second, crossing and crossing-with-edge gadgets sit at intersections of orthogonal copy lines, exploiting diagonal \textrm{King's-grid} blockade interactions to either route non-adjacent edges past each other or enforce a controlled logical repulsion within a single intersection tile. Third, endpoint and corner compensation ancillas terminate each chain or right-angle turn with reduced weights (typically $w_{\mathrm{end}} = w_{\mathrm{chain}}/2$) to balance sublattice blockade energies so that auxiliary chains act strictly as state carriers without biasing the global optimum. Although this construction guarantees combinatorial equivalence, direct application to arbitrary non-UDG weighted graphs creates two coupled physical constraints:
 \begin{enumerate}
-  \item \textbf{硬件比特数平方膨胀与噪声失控}：大量交替分布的交叉与拷贝链辅助原子使物理阵列规模迅速膨大，在有限激光相干时间与单原子操纵/读出错误率下，整阵列的无缺陷生存率与合法解输出率呈指数级衰减。
-  \item \textbf{拷贝链非绝热冻结陷阱}：为保证链传递的组合刚性，辅助链原子的归一化权重大于逻辑中心原子，导致全局线性斜坡演化期间辅助链提前固化于局部错位构型并锁死畴壁，即便是仅有 30 个原子的微型物理阵列表现亦不尽如人意。
+  \item Quadratic physical scaling and fault-tolerance degradation: each pair of non-planar edge crossings requires lattice-spanning copy lines, driving embedded atom counts up as $N_{\mathrm{emb}}=O(N_{\mathrm{orig}}^2)$; under finite coherence times and single-atom error rates, chip-wide defect-free survival and legal decoding rates decay exponentially with atom number.
+  \item Nonadiabatic copy-line early freeze-out trap: to enforce rigid state propagation, copy-line ancillas receive the largest normalized weights on the lattice (exceeding logical centers), causing them to cross the blockade phase transition earlier during global linear adiabatic sweeps and freeze into metastable antiferromagnetic domain walls that block correct center transitions.
 \end{enumerate}
-
-为此，本文建立如图~\ref{fig:pipeline} 所示的四阶段端到端协同求解框架：在经典预处理阶段仅使用局域等价规约提取不可约核心图，再进行高紧凑二维物理嵌入；在量子演化阶段保持逻辑中心失谐严格忠实于原图权重比例，仅对辅助原子施加受控边界归零局部失谐调制；最后由未经任何经典启发式修复的原始量子测量比特串双层无损还原至原非 UDG 图。
 
 \begin{figure}[htbp]
 \centering
-\resizebox{\textwidth}{!}{%
+\resizebox{0.92\textwidth}{!}{%
 \begin{tikzpicture}[
-  node distance=3.5mm and 4.2mm,
-  box/.style={draw=blue!55!black,fill=blue!4,rounded corners=3pt,align=center,font=\footnotesize,minimum height=11.0mm,inner xsep=5pt,inner ysep=4pt},
+  node distance=3.4mm and 4.0mm,
+  box/.style={draw=blue!55!black,fill=blue!4,rounded corners=3pt,align=center,font=\footnotesize,minimum height=11.5mm,inner xsep=5pt,inner ysep=4pt},
   arr/.style={-{Stealth[length=2.2mm]},thick,draw=blue!55!black}
 ]
-\node[box,text width=2.9cm] (g) {任意 2-连通无叶\\Non-UDG 加权图\\$G=(V,E,w)$};
-\node[box,right=of g,text width=3.4cm] (r) {\textbf{1. 纯局域核化}\\邻域支配/悬挂/单纯折叠\\禁用增边替换与穷举解};
-\node[box,right=of r,text width=2.8cm] (e) {\textbf{2. 网格嵌入}\\\textrm{Weighted King's Grid}\\$O(n_K^2)$ 体积压缩};
-\node[box,right=of e,text width=3.6cm] (q) {\textbf{3. 锁中心 Ancilla-GRAPE}\\中心静态锁定 $\delta_c\equiv 0$\\辅助边界归零，免答案目标};
-\node[box,below=4.5mm of q,text width=5.6cm] (d) {\textbf{4. 无修复双层精确回溯解码}\\原始 4,096 次投影测量 $\to$ 核心态（含缺陷诊断）$\to$ 原图合法独立集 $W_{\mathrm{orig}} = W_K + \mathrm{offset}$};
+\node[box,text width=2.8cm] (g) {2-Connected Leafless\\Non-UDG Graph\\$G=(V,E,w)$};
+\node[box,right=of g,text width=3.4cm] (r) {\textbf{1. Pure-Local Kernelization}\\Dominance / Pendant / Simplicial\\No Struction or Subgraph Solver};
+\node[box,right=of r,text width=2.9cm] (e) {\textbf{2. Grid Embedding}\\\textrm{Weighted King's Grid}\\$O(n_K^2)$ Volume Compression};
+\node[box,right=of e,text width=3.5cm] (q) {\textbf{3. Locked-Center GRAPE}\\Centers Locked $\delta_c\equiv 0$\\Boundary-Zero, Answer-Free};
+\node[box,right=of q,text width=3.7cm] (d) {\textbf{4. Two-Stage Exact Decoding}\\4,096 Raw Shots $\to$ Core State\\$\to G$ Solution $W_{\mathrm{orig}}=W_K+\mathrm{offset}$};
 \draw[arr] (g) -- (r);
 \draw[arr] (r) -- (e);
 \draw[arr] (e) -- (q);
 \draw[arr] (q) -- (d);
 \end{tikzpicture}}
-\caption{面向任意非单位圆盘加权图的“纯局域核化—网格嵌入—锁中心辅助原子最优控制—双层精确还原”端到端求解流程。}
+\caption{Four-stage hybrid architecture for arbitrary non-UDG weighted graphs: pre-embedding pure-local kernelization, \textrm{King's-grid} embedding, locked-center ancilla-only pulse shaping, and unrepaired two-stage exact lift-back decoding.}
 \label{fig:pipeline}
 \end{figure}
 
-\section{嵌入前纯局域核化与宏观容错收益}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth]{../../gadget-reduction/figures/fig_gadget_principle.pdf}
+\caption{Two-dimensional non-UDG gadget primitives and physical origin of copy-line early freeze-out: (a) logical graph with a non-planar crossing; (b) \textrm{King's-grid} expansion into copy lines ($w_{\mathrm{chain}}>w_c$), a central crossing gadget, and endpoint/corner compensation ancillas; (c) under a linear detuning sweep, high-weight copy lines cross the blockade transition earlier because of their steeper effective slope and freeze prematurely.}
+\label{fig:gadget_principle}
+\end{figure}
 
-\subsection{约简与嵌入的先后次序：为什么不能“先嵌入再约简”？}
+To resolve both bottlenecks jointly, we construct the four-stage end-to-end framework summarized in Fig.~\ref{fig:pipeline}. The remainder of this paper is organized as follows. Section 2 adapts classical exact reduction theory into a hardware-aligned pure-local kernelization protocol and quantifies its macro-scale gains in physical footprint, detuning resolution, and noisy fault tolerance while delimiting the quantum target regime. Section 3 introduces the $^{87}\mathrm{Rb}$ physical model, diagnoses the dynamical origin of copy-line early freeze-out, and specifies the locked-center ancilla pulse-shaping formulation---comparing 2-channel role-grouped and site-resolved control routes---along with numerical verification checks. Section 4 validates this framework on a 31-atom weighted bipartite core $K_{2,3}$ in both fast nonadiabatic ($T=2.0\,\mu\mathrm{s}$) and moderate quasi-adiabatic ($T=4.0\,\mu\mathrm{s}$) regimes, examining convergence, trap suppression, raw modulated waveforms, Rydberg excitation density, and exact two-stage lift-back. Section 5 establishes the overhead of center locking and the boundary of zero-shot generalization through a five-method ten-run ablation and 16 random-weight transfer tests. Section 6 provides independent closed-loop validation on a strongly frustrated 30-atom weighted odd cycle $C_5$, contrasting its ancilla waveforms with $K_{2,3}$ and diagnosing the 2-channel symmetry limit. Section 7 synthesizes our conclusions and outlines future experimental and full-Hilbert-space extensions.
 
-编译非 UDG 图存在两种思路：将原图直接嵌入二维网格后再在网格上执行保 UDG 约简（嵌入后约简），或先在原图上执行精确核化缩小逻辑图后再嵌入物理网格（嵌入前核化）。我们在涵盖无标度网络、稀疏随机图、核--边缘网络和正则图的 15 个宏观基准实例上进行了完整对比（图~\ref{fig:route2}）。
+\section{Pre-Embedding Pure-Local Kernelization and Macro-Scale Fault-Tolerance Gains}
+
+Classical exact MWIS solvers, exemplified by LearnAndReduce~\cite{learnandreduce2024} (arXiv:2412.14198), combine graph-neural-network guidance with diverse reduction rules---spanning local neighborhood eliminations and nonlocal structural transformations---to shrink million-vertex graphs to minimal kernels prior to concurrent local search. When ported to the front end of neutral-atom quantum hardware, however, minimizing logical vertex count alone ceases to be sufficient; hardware realizability is governed instead by two-dimensional array area and bounded laser detuning dynamic range. We therefore prune the classical reduction rules into a pure-local kernelization set tailored to two-dimensional Rydberg arrays.
+
+\subsection{Ordering Advantage of Pre-Embedding Pure-Local Kernelization}
+
+Compiling a non-UDG weighted graph first requires deciding whether to embed directly onto the two-dimensional lattice and apply UDG-preserving reductions afterward (post-embedding reduction), or to kernelize the logical graph prior to embedding (pre-embedding kernelization). On the core--periphery benchmark \texttt{Core30-P36} (66 vertices / 96 edges; Fig.~\ref{fig:macro_grid}), pre-embedding pure-local kernelization shrinks the logical core to 30 vertices at identical physical lattice scale, compressing the \textrm{King's-grid} footprint from $53\times 265$ (2,960 atoms) to $53\times 121$ (1,595 atoms). This reduces array width by 54.3\% and net atom count by 46.1\%, while bidirectional lift-back exactly reproduces the unique original optimum $W^*=255$.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{../../gadget-reduction/figures/fig4_route2_reduce_then_gadget.pdf}
-\caption{嵌入前核化与直接嵌入、嵌入后保 UDG 约简在 15 个宏观非 UDG 基准上的规模收缩与平方缩放对比（图中标注 \texttt{Route 0}、\texttt{Route 1} 与 \texttt{Route 2} 分别对应直接硬件嵌入、嵌入后保 UDG 约简及嵌入前核化）。\textbf{(a)--(b)} 以核--边缘加权图 \texttt{core30\_periph36\_w}（66 顶点 / 96 边）为例在同一物理比例尺下对比网格占地：嵌入前核化将逻辑核压至 31 顶点，网格长度由 265 缩短至 125（$-52.8\%$），总物理原子数从 2,960 降至 2,135（$-27.9\%$，精确恢复 255/255）。\textbf{(c)} 对数尺度下各图族嵌入原子数对比：嵌入后保 UDG 约简在所有非 UDG 基准上几乎停滞（最终物理原子缩减率 $\xi$ 仅 $0.02\%\text{--}2.29\%$），而嵌入前核化将三类无标度网直接完全归约至空核，并在其余所有可分核心网络上获得显著净压缩。\textbf{(d)} 实际物理原子保留率与核顶点保留率之关系：由于部分高重度核在置换约简后会发生边稠密化，散点位于线性参考线 $y=x$ 与理想平方曲线 $y=x^2$ 之间。}
-\label{fig:route2}
+\includegraphics[width=0.84\textwidth]{../../gadget-reduction/figures/fig_macro_grid_compare.pdf}
+\caption{Longitudinal \textrm{King's-grid} layout comparison on core--periphery graph \texttt{Core30-P36} (66 vertices / 96 edges) at identical physical scale: (a) direct embedding requires a $53\times 265$ array (2,960 atoms); (b) pre-embedding pure-local kernelization compresses the core to 30 vertices, yielding a $53\times 121$ array (1,595 atoms, 46.1\% net atom saving, exact lift-back to $W^*=255$).}
+\label{fig:macro_grid}
 \end{figure}
 
-物理原因十分明确：一旦进入二维网格映射，原图原本稀疏的邻域结构已被规整的四度交叉与交替链打散，常规邻域支配与悬挂折叠规则极少再有匹配空间；反之，在逻辑原图层面先行消元，能借助二维嵌入面积关于核心规模的 $O(n_K^2)$ 平方级杠杆大幅精简后端拷贝链与交叉单元数量（后文两个主物理验证基准 $G_{20}$ 与 $G_{18}$ 分别实现高达 $92.49\%$ 与 $93.38\%$ 的原子总数压缩）。
-
-\subsection{约简规则纯粹化：禁用增边式星形替换与经典穷举求解器}
-
-为防止约简规则对后端量子硬件和科学公平性产生隐性副作用，本文确立\textbf{纯局域精确核化（Pure-Local Kernelization）}准则——仅保留不破坏稀疏结构、能局部可逆展开的四/五类纯局域规则（孤立点消去、悬挂点支配/折叠、邻域支配、单纯点支配/折叠及可选的加权二度折叠），明确禁用经典子图穷举求解器与增边式星形替换操作。前者避免借助经典穷举掩盖真实量子核心演化难度；后者虽能在逻辑侧进一步消去高重度节点，但会向残余核心注入密集团簇与急剧膨胀的复合权重。
-
-我们在 15 个宏观基准上实施单原子读出翻转与原子丢失蒙特卡洛噪声测试（图~\ref{fig:planB}），定量证实了纯局域准则的双重硬件红利（表~\ref{tab:macro_summary}）：
+Extending this ordering comparison across 15 macro-scale benchmarks spanning scale-free (BA), sparse ER, core--periphery, and regular topologies---all 15/15 verified for exact classical MWIS equivalence (Fig.~\ref{fig:macro_saving})---highlights a sharp structural separation. Post-embedding UDG reduction recovers only 0.00\%--2.29\% of physical atoms because gadget compilation fragments sparse local neighborhoods into degree-4 crossings and alternating copy chains. By contrast, pre-embedding kernelization yields family-specific compression: 32.9\%--46.1\% physical atom savings on core--periphery graphs, 10.3\%--13.0\% on sparse ER graphs, and 100\% classical elimination on the low-degree scale-free networks \texttt{BA-30} and \texttt{BA-60}.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{../../gadget-reduction/figures/fig6_planB_noise_and_defects.pdf}
-\caption{跨规模阵列无缺陷生存率、纯局域核化消融与含噪声解码容错统计（图中 \texttt{Pure-Local (no struction)} 代表本文纯局域准则，\texttt{struction ON} 代表启用增边星形替换对照，\texttt{R0/R2} 分别指代直接嵌入与嵌入前核化）。\textbf{(a)} 随单原子出错率 $\epsilon$ 变化的理想无缺陷生存概率 $S(\epsilon)=(1-\epsilon)^{N_{\mathrm{emb}}}$：纯局域核化在 \texttt{core30\_periph36\_w} 上相对直接嵌入将无缺陷生存概率提升 $936\times$。\textbf{(b)} 原子规模与归一化最小失谐分辨率 $1/(2W_{\max})$ 消融对比：禁用增边替换后不仅在 \texttt{core30\_periph36\_w} 上进一步将物理原子数由 2,135 压缩至 1,595（共节省 $46.1\%$），而且在 \texttt{er\_n35\_p22\_w} 与 \texttt{er\_n45\_p18\_w} 上消除了超级权重膨胀，使硬件有效失谐分辨精度维持整整 \textbf{2 倍} 优势（$0.071$ vs. $0.036$；$0.050$ vs. $0.025$）。\textbf{(c)--(d)} 在 200 次蒙特卡洛随机比特翻转（$p_{\mathrm{err}}\in[0,2\%]$）并经过精确回溯解码后的原图解合法率与无条件近似比：在 $p_{\mathrm{err}}=1\%$ 下，纯局域核化将原图解合法率由 $69.5\%$ 抬升至 \textbf{82.0\%}（$+12.5\,\mathrm{pp}$），无条件期望近似比从 $0.689$ 升至 \textbf{0.818}。}
-\label{fig:planB}
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_macro_atom_saving.pdf}
+\caption{Physical atom savings from pure-local kernelization across 10 representative weighted and regular non-UDG benchmarks: core--periphery graphs save 32.9\%--46.1\%, sparse random graphs save 10.3\%--13.0\%, and low-degree scale-free networks achieve 100\% classical reduction, whereas post-embedding reduction saves under 2.3\%.}
+\label{fig:macro_saving}
 \end{figure}
+
+The threshold bifurcation observed in BA scale-free networks clarifies where hybrid quantum optimization adds genuine value. Sparse tree-like instances that are 100\% reduced in polynomial time by pure-local rules (such as \texttt{BA-30} and \texttt{BA-60}) yield exact global optima classically without invoking quantum hardware, avoiding artificial claims of quantum advantage. Conversely, for dense 3-cores whose minimum degree exceeds 2 and trigger 0 local reductions---such as \texttt{BA-45 ($m=3$)}---the $-4.8\%$ difference shown in Fig.~\ref{fig:macro_saving} reflects minor vertex-reordering layout variance under a unified pipeline test and vanishes completely when the compiler preserves original indexing on 0-reduction graphs. Consequently, quantum evolution and optimal control should focus strictly on hard instances that retain non-empty irreducible cores after kernelization, such as core--periphery cores and moderately sparse random graphs.
+
+\subsection{Conflict Between Classical Strong Reductions and Quantum Hardware Constraints}
+
+Classical exact reduction frameworks minimize logical core vertex count $n_K$ using aggressive rules such as sparsity-breaking edge-adding reductions (Struction) alongside branch-and-bound or treewidth-based exhaustive subgraph solvers. Struction eliminates star-shaped neighborhoods by introducing composite-weight virtual vertices and fill-in edges among surviving neighbors. Although this shrinks $n_K$ classically, it creates two direct conflicts on a neutral-atom quantum front end:
+\begin{enumerate}
+  \item Edge densification causes a two-dimensional crossing explosion: fill-in edges inserted between surviving neighbors map to new crossings and spanning copy lines on the \textrm{King's-grid}, increasing embedded physical atom count $N_{\mathrm{emb}}$ rather than reducing it.
+  \item Composite weights compress detuning resolution: summing weights onto virtual vertices raises the maximum logical weight $w_{\max}$, directly shrinking normalized logical detuning resolution $1/(2w_{\max})$ under a bounded single-atom ac-Stark shift $\Delta_{\max}$ and narrowing energy gaps between near-optimal and ground states.
+\end{enumerate}
+Furthermore, embedding a classical exhaustive subgraph solver inside preprocessing would mask the true quantum evolution difficulty of small irreducible cores. Balancing hardware feasibility and rigorous benchmarking, our pure-local kernelization rule set retains only isolated-vertex elimination, pendant folding, neighborhood dominance, simplicial folding, and optional weighted degree-2 folding, while strictly excluding classical exhaustive subgraph solvers and Struction.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_ablation_atom_count.pdf}
+\caption{Embedded physical atom count under pure-local kernelization versus sparsity-breaking edge-adding reduction (Struction): on \texttt{Core30-P36}, preserving sparsity eliminates 540 additional physical atoms relative to Struction (reaching 46.1\% total savings over direct embedding).}
+\label{fig:ablation_atoms}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_ablation_detuning_res.pdf}
+\caption{Normalized logical detuning resolution $1/(2w_{\max})$ under pure-local kernelization versus Struction: on random graphs \texttt{ER-35} and \texttt{ER-45}, pure-local reduction prevents heavy composite virtual nodes and maintains a 2.0$\times$ detuning-resolution margin.}
+\label{fig:ablation_res}
+\end{figure}
+
+Figures~\ref{fig:ablation_atoms} and \ref{fig:ablation_res} supply direct ablation evidence for both mechanisms. In array footprint (Fig.~\ref{fig:ablation_atoms}), enabling Struction on \texttt{Core30-P36} requires 2,135 embedded atoms, whereas pure-local reduction avoids fill-in edges and requires only 1,595 atoms---saving 540 extra atoms (46.1\% total compression). In detuning dynamic range (Fig.~\ref{fig:ablation_res}), Struction's composite weights depress $1/(2w_{\max})$ to 0.036 on \texttt{ER-35} and 0.025 on \texttt{ER-45}, whereas pure-local kernelization preserves an exact 2.0$\times$ margin (0.071 and 0.050).
+
+\subsection{Macro-Scale Hardware Survival and Noisy Decoding Fault Tolerance}
+
+Quadratic volume compression directly translates into hardware-level fault tolerance (Figs.~\ref{fig:macro_survival}--\ref{fig:macro_bitflip} and Table~\ref{tab:macro_mc}). Under independent single-atom failure probability $\epsilon$, the chip-wide defect-free survival probability $S(\epsilon)=(1-\epsilon)^{N_{\mathrm{emb}}}$ (Fig.~\ref{fig:macro_survival}) at $\epsilon=0.5\%$ increases by $936\times$ on \texttt{Core30-P36} under pure-local kernelization relative to direct embedding, while \texttt{BA-30} remains defect-free at $S=1.0$ owing to complete classical reduction (a $46.3\times$ gain over the direct-embedding baseline of 0.0216).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_macro_survival.pdf}
+\caption{Defect-free hardware survival probability $S(\epsilon)=(1-\epsilon)^{N_{\mathrm{emb}}}$ versus single-atom error probability $\epsilon$: at $\epsilon=0.5\%$, pure-local kernelization amplifies chip survival by $936\times$ on \texttt{Core30-P36} and $46.3\times$ on \texttt{BA-30} relative to direct embedding.}
+\label{fig:macro_survival}
+\end{figure}
+
+We further evaluate 200 Monte Carlo bit-flip trials paired with unrepaired two-stage lift-back decoding (Fig.~\ref{fig:macro_bitflip}). Two distinct noisy decoding metrics must be separated clearly: the original-graph legal decoding rate measures the fraction of decoded vertex subsets satisfying all original independence constraints, whereas the exact-optimum rate requires a legal subset to also achieve the global MWIS weight. On \texttt{Core30-P36}, Fig.~\ref{fig:macro_bitflip} tracks the legal decoding rate across noise levels: at $p_{\mathrm{err}}=0.5\%$, pure-local kernelization achieves 93.0\% legal decoding (vs. 83.0\% direct) and 89.0\% exact-optimum recovery at $W^*=255$ (vs. 72.0\% direct). At $p_{\mathrm{err}}=1.0\%$, legal decoding remains at 82.0\%, outperforming direct embedding (69.5\%) by 12.5 percentage points, raising the unconditional expected approximation ratio from 0.689 to 0.818, and boosting exact-optimum recovery under 2.0\% atom-loss noise from 50.0\% to 81.0\%. Specifications of five representative macro benchmarks and the two exact-evolution quantum cores are summarized in Tables~\ref{tab:macro_mc} and \ref{tab:quantum_specs}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_macro_mc_bitflip.pdf}
+\caption{Original-graph legal decoding rate on \texttt{Core30-P36} over 200 Monte Carlo bit-flip trials ($p_{\mathrm{err}}\in[0,2\%]$): at $p_{\mathrm{err}}=1.0\%$, the pure-local pipeline reaches 82.0\%, exceeding direct embedding (69.5\%) by 12.5 percentage points and matching the Struction ablation (80.0\%).}
+\label{fig:macro_bitflip}
+\end{figure}
+
+\FloatBarrier
 
 \begin{table}[htbp]
+\renewcommand{\thetable}{1a}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{2.8pt}
-\caption{典型跨规模非 UDG 基准的纯局域核化压缩与含噪声解码容错汇总}
-\label{tab:macro_summary}
-\begin{tabular}{@{}lccccccc@{}}
+\small
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Summary of pure-local compression and noisy decoding on five macro-scale non-UDG benchmarks}
+\label{tab:macro_mc}
+\begin{tabular}{@{}lccc@{}}
 \toprule
-代表基准图 & \shortstack{原规模\\$(n,m)$} & \shortstack{直接嵌入\\原子数} & \shortstack{纯局域\\嵌入原子} & \shortstack{较直接\\节省率} & \shortstack{失谐分辨率\\（相对增边组）} & \shortstack{$p=0.5\%$ 翻转\\精确最优率} & \shortstack{$p=2\%$ 丢失\\精确最优率} \\
+Benchmark (Family) & \thead{Physical Atom Saving\\(Direct $\to$ Pure-Local)} & \thead{Detuning Resolution\\(vs. Struction)} & \thead{Exact Optimum at $p=0.5\%$\\(vs. Direct)} \\
 \midrule
-无标度加权网 \texttt{ba\_n30\_w} & $(30, 57)$ & 765 & 0（全归约） & 100.0\% & 精确经典可解 & $100.0\%$（vs. $85.5\%$） & --- \\
-核边缘加权网 \texttt{core30\_p24\_w} & $(54, 84)$ & 2,361 & 1,584 & 32.9\% & $0.050$（持平） & $90.0\%$（vs. $74.0\%$） & --- \\
-核边缘加权网 \texttt{core30\_p36\_w} & $(66, 96)$ & 2,960 & 1,595 & \textbf{46.1\%} & $0.050$（持平） & \textbf{89.0\%}（vs. $72.0\%$） & \textbf{81.0\%}（vs. $50.0\%$） \\
-中等稀疏随机图 \texttt{er\_n35\_p22\_w} & $(35, 123)$ & 2,794 & 2,432 & 13.0\% & \textbf{0.071}（$2.0\times$） & $82.0\%$（vs. $80.0\%$） & --- \\
-较大稀疏随机图 \texttt{er\_n45\_p18\_w} & $(45, 168)$ & 4,493 & 4,032 & 10.3\% & \textbf{0.050}（$2.0\times$） & $76.5\%$（vs. $80.5\%$） & --- \\
-主二分核物理测试图 $G_{20}$ & $(20, 33)$ & 413 & \textbf{31} & \textbf{92.49\%} & $0.050$ & --- & --- \\
-第二奇环核测试图 $G_{18}$ & $(18, 41)$ & 453 & \textbf{30} & \textbf{93.38\%} & $0.015$ & --- & --- \\
+Scale-Free \texttt{BA-30} & 100.0\% (765 $\to$ 0) & Exact Classical & 100.0\% (85.5\%) \\
+Core--Periphery \texttt{Core30-P24} & 32.9\% (2,361 $\to$ 1,584) & 0.050 (1.0$\times$) & 90.0\% (74.0\%) \\
+Core--Periphery \texttt{Core30-P36} & 46.1\% (2,960 $\to$ 1,595) & 0.050 (1.0$\times$) & 89.0\% (72.0\%) \\
+Sparse Random \texttt{ER-35} & 13.0\% (2,794 $\to$ 2,432) & 0.071 (2.0$\times$) & 82.0\% (80.0\%) \\
+Larger Random \texttt{ER-45} & 10.3\% (4,493 $\to$ 4,032) & 0.050 (2.0$\times$) & 76.5\% (80.5\%) \\
+\bottomrule
+\end{tabular}
+\par\vspace{0.25em}
+\raggedright\footnotesize Note: Figure~\ref{fig:macro_bitflip} reports the original-graph legal decoding rate satisfying independence constraints (93.0\% for \texttt{Core30-P36} at $p=0.5\%$), whereas the rightmost column here reports the exact-optimum rate simultaneously achieving the global MWIS weight (89.0\%), with direct-embedding baselines in parentheses.
+\end{table}
+
+\begin{table}[htbp]
+\renewcommand{\thetable}{1b}
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Physical specifications of the two irreducible core topologies for exact quantum evolution}
+\label{tab:quantum_specs}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Graph & \thead{Original\\$(n,m)$} & Irreducible Core & \thead{Atoms\\(Direct $\to$ Pure-Local)} & \thead{Physical\\Saving} & \thead{Blockade Space\\Dimension $D$} & \thead{Gap\\(MHz)} \\
+\midrule
+$G_{20}$ & $(20,33)$ & 5-Vertex Bipartite $K_{2,3}$ & $413 \to 31$ & 92.49\% & $1{,}096{,}580$ & 0.580 \\
+$G_{18}$ & $(18,41)$ & 5-Vertex Odd Cycle $C_5$ & $453 \to 30$ & 93.38\% & $1{,}192{,}038$ & 0.491 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\FloatBarrier
-\section{拷贝链物理瓶颈与锁中心 Ancilla-Only GRAPE 方法}
+\section{Copy-Line Physical Bottleneck and Locked-Center Ancilla Control}
 
-\subsection{物理模型与拷贝链畴壁冻结根因}
+\subsection{Physical Model and Origin of Copy-Line Domain-Wall Freeze-Out}
 
-考虑二维中性原子阵列在里德堡阻塞子空间内的时间依赖多体哈密顿量（$^{87}\mathrm{Rb}\ 70S_{1/2}$ 态，范德华系数 $C_6/2\pi = 862{,}690\,\mathrm{MHz}\cdot\mu\mathrm{m}^6$，基准晶格间距 $a=5.20\,\mu\mathrm{m}$，阻塞半径 $R_b=8.20\,\mu\mathrm{m}$，最近邻严格阻塞，非相邻对保留精确 $V_{ij}=C_6/r_{ij}^6$ 尾项）：
+We model a two-dimensional regular optical-tweezer array of $^{87}\mathrm{Rb}$ atoms ($70S_{1/2}$ Rydberg state, $C_6/2\pi = 862{,}690\,\mathrm{MHz}\cdot\mu\mathrm{m}^6$, lattice spacing $a=5.20\,\mu\mathrm{m}$, blockade radius $R_b=8.20\,\mu\mathrm{m}$) within the strict nearest-neighbor blockade subspace, retaining exact van der Waals tails $V_{ij}=C_6/r_{ij}^6$ across all non-adjacent pairs:
 \begin{equation}
 \hat{H}(t) = \frac{\Omega(t)}{2}\sum_{i=1}^{N}\hat{\sigma}_i^x - \sum_{i=1}^{N}\Delta_i(t)\hat{n}_i + \sum_{i<j,\,(i,j)\notin E_{\mathrm{emb}}} V_{ij}\hat{n}_i\hat{n}_j
 \end{equation}
-其中标准全局线性参考扫描取梯形驱动 $\Omega(t)$（峰值 $\Omega_{\max}/2\pi = 3.5\,\mathrm{MHz}$，边沿斜坡 $t_{\mathrm{ramp}}=0.1\,T_{\max}$）与线性失谐斜坡 $\Delta_{\mathrm{base}}(t)/2\pi: -4 \to 16\,\mathrm{MHz}$。逻辑映射在静态基线中按各嵌合权重比例分配局域失谐 $\Delta_i^{(0)}(t) = \tilde{w}_i\,\Delta_{\mathrm{base}}(t)$，这里 $\tilde{w}_i = w_i / \max_j w_j$。
+The baseline adiabatic schedule uses a trapezoidal global Rabi drive $\Omega(t)$ (linearly ramped over $t_{\mathrm{ramp}}=0.1\,T_{\max}$ to plateau $\Omega_{\max}/2\pi = 3.5\,\mathrm{MHz}$ and symmetrically ramped down to zero) combined with a linear reference detuning sweep $\Delta_{\mathrm{base}}(t)/2\pi: -4 \to +16\,\mathrm{MHz}$. Under static weight assignment, each atom receives a proportionally scaled detuning $\Delta_i^{(0)}(t)=\tilde{w}_i\,\Delta_{\mathrm{base}}(t)$ ($\tilde{w}_i = w_i/\max_j w_j$).
 
-然而直接按此斜坡演化时，在 31 原子加权二分核 $K_{2,3}$ 物理阵列上的基态成功率在 $T=2.0\,\mu\mathrm{s}$ 时仅有 \textbf{11.88\%}，放慢到 $T=4.0\,\mu\mathrm{s}$ 也仅达到 \textbf{47.50\%}。全态矢概率谱诊断表明：基线在 $T=4.0\,\mu\mathrm{s}$ 下，仅两条局部反铁磁相错的拷贝链陷阱态（\texttt{k4} 链错锁占 \textbf{20.16\%} 与 \texttt{k2} 链错锁占 \textbf{5.37\%}）便消耗了超过四分之一的总几率流。根源在于 \textrm{King's-grid} 嵌入为确保长拷贝链严格传递布尔状态，必须将链辅助原子权重设到极大值 $\tilde{w}_a=1.0$（如 $w=20$），显著高于内部承载真实原图权重的逻辑中心原子 $\tilde{w}_c\in [0.65, 0.75]$（$w=13\text{--}15$）。在线性全局扫频时，高权重辅助链优先穿过绝热临界点固化局部反铁磁序，迫使后过阈值的中心原子受强里德堡相互作用阻挡而陷入亚稳态错误域壁。
+Even after pure-local kernelization compresses $G_{20}$ to a 31-atom weighted bipartite $K_{2,3}$ array, linear adiabatic sweeps achieve exact ground-state probabilities of only 11.69\% at $T=2.0\,\mu\mathrm{s}$ and 47.03\% at $T=4.0\,\mu\mathrm{s}$. Full state-vector spectral decomposition at $T=4.0\,\mu\mathrm{s}$ reveals that just two localized antiferromagnetic copy-line domain-wall traps ($k_4$ chain mislocking at 20.50\% and $k_2$ at 5.53\%) absorb more than one quarter of the final probability. As illustrated in Fig.~\ref{fig:gadget_principle}(c), gadget compilation assigns copy-line ancillas the maximum normalized weight ($\tilde{w}_a=1.0$ on $K_{2,3}$), substantially exceeding internal logical centers ($\tilde{w}_c\in[0.65,0.75]$). Because of their steeper detuning ramp, high-weight copy lines cross the blockade transition ahead of the logical centers and lock into metastable antiferromagnetic order.
 
-\subsection{两大严格设计原则、物理动机与精确求解器}
+\subsection{Physical Constraints and Numerical Verification Guarantees}
 
-为打破链冻结壁垒同时守住组合问题编码的物理完整性，本文提出的\textbf{锁中心辅助原子脉冲塑形（Locked-Center Ancilla-Only GRAPE）}严格贯彻两项设计约束：
+To suppress copy-line early freeze-out without altering the encoded optimization problem, we introduce Locked-Center Ancilla-Only GRAPE, enforcing two structural constraints on parameterization and optimization:
 \begin{enumerate}
-  \item \textbf{逻辑中心严格静态锁定与辅助边界归零}：设 $\mathcal{C}$ 为映射至核心顶点的中心原子集合。所有逻辑中心原子全时保持静态权重比例失谐不变；仅非中心辅助原子通道 $g(a)\in\{1,\dots,M\}$ 引入带 $\sin^2(\pi t / T_{\max})$ 包络的局部微调失谐 $\delta_{g(a), s}$：
+  \item Static logical-center locking and boundary-vanishing ancilla modulation: let $\mathcal{C}$ denote the center atoms representing kernel vertices. Throughout evolution, all centers remain locked to their static proportional ramps while only non-center ancillas, partitioned into control channels $g(a)\in\{1,\dots,M\}$, receive piecewise-constant detuning offsets $\delta_{g(a),s}$ windowed by $\sin^2(\pi t/T_{\max})$:
   \begin{equation}
-  \Delta_c(t) = \tilde{w}_c\,\Delta_{\mathrm{base}}(t)\ (\delta_c\equiv 0), \qquad \Delta_a(t) = \tilde{w}_a\,\Delta_{\mathrm{base}}(t) + \sin^2\!\left(\frac{\pi t}{T_{\max}}\right)u_{g(a), s}\quad (a\notin\mathcal{C})
+  \begin{aligned}
+  \Delta_c(t) &= \tilde{w}_c\,\Delta_{\mathrm{base}}(t) \quad (c\in\mathcal{C}), \\
+  \Delta_a(t) &= \tilde{w}_a\,\Delta_{\mathrm{base}}(t) + \sin^2\!\left(\frac{\pi t}{T_{\max}}\right)u_{g(a),s} \quad (a\notin\mathcal{C})
+  \end{aligned}
   \end{equation}
-  由此严格满足 $\delta_a(0) = \delta_a(T_{\max}) = 0$，确保物理演化终态哈密顿量 $\hat{H}(T_{\max})$ 与理论嵌入式组合最优问题\textbf{100\% 原封不动}。
-  \item \textbf{严格无答案先验的物理能量泛函}：从零微调 $u^{(0)}=0$ 出发，使用 L-BFGS-B 算法最小化纯物理负平均嵌合权重与平滑正则项：
+  The continuous envelope satisfies $\delta_a(0)=\delta_a(T_{\max})=0$ (discrete midpoint residuals on end slices of width $\Delta t_{\mathrm{slice}}=0.05\,\mu\mathrm{s}$ remain below $2\times 10^{-5}\,\mathrm{MHz}$), preserving exact equivalence between the terminal Hamiltonian $\hat{H}(T_{\max})$ and the original combinatorial problem.
+  \item Answer-free physical energy minimization: initialized from zero modulation $u^{(0)}=0$ (the linear sweep baseline) with $\Omega(t)$ fixed, bounded L-BFGS-B minimizes the negative expected embedded weight regularized by second-order temporal smoothness:
   \begin{equation}
-  J[u] = -\langle \psi(T_{\max}) | \hat{W}_{\mathrm{emb}} | \psi(T_{\max}) \rangle + \frac{0.01}{M}\sum_{m=1}^{M}\sum_{s=1}^{K-1}\left(\frac{\delta_{m,s+1}-\delta_{m,s}}{2\pi}\right)^2
+  J[u] = -\langle \psi(T_{\max})|\hat{W}_{\mathrm{emb}}|\psi(T_{\max})\rangle + \frac{0.01}{M}\sum_{m=1}^{M}\sum_{s=1}^{K-1}\left(\frac{\delta_{m,s+1}-\delta_{m,s}}{2\pi}\right)^2
   \end{equation}
-  目标函数全程\textbf{零最佳比特串、零基态投影保真度先验}，完全满足真实未知 MWIS 实例求解盲假设。
+  This objective uses only the physical observable expectation and pulse smoothness, without accessing target bitstrings or ground-state overlap.
 \end{enumerate}
 
-在机制认知上必须指明：\textbf{锁定逻辑中心并非为了缩减经典计算耗时}（精确离散伴随法在每一时间步都需要执行整条希尔伯特态矢的 $\hat{X}|\psi\rangle$ 稀疏矩阵乘，因此 $2$ 通道、$26$ 通道与 $31$ 通道的经典梯度评测代价几乎等价）。锁中心的根本物理价值体现在三个层面：
-\begin{itemize}
-  \item \textbf{逻辑权重编码保真}：中心原子的局域失谐完全受原图顶点权重严格标定，禁止优化器以任意修改逻辑权比的方式欺骗优化目标；
-  \item \textbf{辅助输运解耦与可迁移性}：使受控自由度专注于链传递动力学同步，从而在 2 通道角色分组模式下（通道 1 为高权拷贝链原子、通道 2 为低权端点/转角原子）实现跨权重零样本脉冲迁移；
-  \item \textbf{降低硬件寻址校准预算}：核心逻辑比特只承受全局静态线性斜坡与比例定标，大幅削减物理实验平台上对高敏逻辑位点做独立高速时变光场调制的激光串扰风险。
-\end{itemize}
+Locking logical centers does not reduce classical adjoint gradient evaluation time (dominated by sparse matrix-vector products $\hat{X}|\psi\rangle$ independent of $M$); instead, it provides three physical and engineering advantages: zero distortion of encoded logical problem weights, physical decoupling of state-transport control from problem-weight assignments for cross-scale reuse, and restriction of fast local ac-Stark calibration to ancillas. Depending on hardware addressing precision and transfer requirements, the framework offers two complementary control routes: 2-channel role-grouped control (Grouped Ancilla, $M=2$), which assigns one shared trajectory to chain ancillas and one to endpoint ancillas independent of total atom count for zero-shot transfer across scales and weight templates; and site-resolved ancilla control (Site-Ancilla, $M=26$ or $25$), which grants each ancilla an independent detuning channel to probe the physical fidelity ceiling under strict center locking. All quantum evolutions use second-order Strang splitting with adaptive Chebyshev propagation and cached exact adjoint gradients verified against stratified centered finite differences; final states are cross-checked under 2$\times$ and 4$\times$ finer time grids and fourth-order Yoshida symmetric splitting before drawing 4,096 unrepaired projective shots for two-stage exact lift-back.
 
-数值求积使用精确阻塞子空间上的二阶 Strang 分裂结合自适应阶切比雪夫多项式传播算符 $\exp(-i\alpha \hat{X})$（经 20 步幂迭代精确收紧谱界）与零重算全步缓存精确伴随梯度，全梯度经中心有限差分校验相对误差达 $2.39\times 10^{-8}\text{--}4.67\times 10^{-7}$；每组最终最优波形皆使用 \textbf{2 倍加密时间步长}做独立无偏验证（态重叠保真度 $0.947\text{--}0.998$，全比特串边缘概率最大偏差 $\max|\Delta P| \le 7.36\times 10^{-3}$），并从加密末态直接抽取 4,096 次无修复原始投影测量送入双层精确回溯链路。
+\section{Primary Topology Validation: 31-Atom Weighted Bipartite Core \texorpdfstring{\,$K_{2,3}$}{K2,3}}
 
-\section{主拓扑实证：31 原子加权二分核 \texorpdfstring{$K_{2,3}$}{K2,3}}
+Starting from the natural 2-connected leafless benchmark $G_{20}$ (20 vertices / 33 edges, containing an induced $K_{2,3}$ witness with exhaustive $2^{20}$ optimum $W^*=45$), pure-local kernelization yields a 5-vertex weighted bipartite core $K_{2,3}$ ($W_K^*=11$, classical folding offset $+34$), embedded as a 31-atom / 43-edge \textrm{King's-grid} array (Table~\ref{tab:quantum_specs}). Evaluations span two evolution durations: $T=2.0\,\mu\mathrm{s}$ probes the strongly nonadiabatic fast regime to test trajectory compression and decoherence avoidance, whereas $T=4.0\,\mu\mathrm{s}$ probes the moderate quasi-adiabatic regime to assess fidelity ceilings and modulation amplitude requirements.
 
-随机采样筛选获得的自然 2-连通无叶基准图 $G_{20}$（20 顶点 / 33 边，包含诱导 $K_{2,3}$ 见证，顶点权重 $[1,7]$，独立 $2^{20}$ 精确枚举 MWIS 最优解 $W^*=45$）经过纯局域核化（包含 2 次二度折叠生成超级顶点 \texttt{z20, z21}）化简为 5 顶点加权二分核心 $K_{2,3}$（偏移量 \texttt{34}，核最优解为 \texttt{00111}，核权重 $W_K^*=11$），再嵌入为 \textbf{31 原子 / 43 边} 加权 \textrm{King's-grid} 物理阵列（较直接嵌入 413 原子大幅收缩 \textbf{92.49\%}，阻塞空间维数 $D=1{,}096{,}580$，物理唯一基态 $W_{\mathrm{emb}}^*=251$，能隙 $0.580\,\mathrm{MHz}$）。
+\subsection{Answer-Free Convergence and Forward/Trap Performance Gains}
+
+Starting from zero modulation, the answer-free objective $\langle W_{\mathrm{emb}}\rangle$ climbs rapidly above the linear baselines (238.54 and 246.40) within fixed iteration budgets (20--29 gradient evaluations), with 26-channel site-resolved control converging tightly toward the theoretical upper bound $W_{\mathrm{emb}}^*=251.00$ (reaching 250.55 and 250.90; Fig.~\ref{fig:k23_conv}).
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{../../gadget-reduction/figures/fig7_ancilla_grape_4way_comparison.pdf}
-\caption{31 原子加权二分核 $K_{2,3}$ 阵列上锁中心辅助调控与线性扫频基线的综合性能对比（图中 \texttt{Grp 2ch} 与 \texttt{Anc 26ch} 分别指代 2 通道角色分组调控与 26 通道逐位点辅助调控）。\textbf{(A)} 免答案期望嵌合权重 $\langle W_{\mathrm{emb}}\rangle$ 随梯度评测次数迅速逼近经典精准上界 251。\textbf{(B)} 细网格精确基态保真度（蓝）、4,096 次原始无修复投影采样经双层精确还原命中原图最优解 $W=45$ 的比例（绿）与拷贝链缺陷率（橙）：26 通道方案在 $T=2.0\,\mu\mathrm{s}$ 即达到 \textbf{97.77\%}（远超 $T=4.0\,\mu\mathrm{s}$ 线性基线 $47.50\%$），在 $T=4.0\,\mu\mathrm{s}$ 达到 \textbf{99.47\%}（原图最优命中 \textbf{99.24\%}，缺陷仅 \textbf{0.15\%}）。\textbf{(C)} 角色分组自发学会的物理边界归零波形：算法在中段临界区域主动施加负失谐脉冲压制 $w=20$ 高权拷贝链，并温和抬高 $w=10$ 终端位点；其中 $T=4.0\,\mu\mathrm{s}$ 逐辅助调控最大幅值仅 $\pm 0.372\,\mathrm{MHz}$。\textbf{(D)} 左侧柱图证实 \texttt{k4} 拷贝链陷阱被从 $20.16\%$ 压制至 \textbf{0.02\%}；右侧展示将此 2 通道波形直接零重训迁移至未知随机权重实例 $G_{16}$（核权 $[4,4,3,3,3]$）上，在 $2.0\,\mu\mathrm{s}$ 与 $4.0\,\mu\mathrm{s}$ 分别实现 $8.87\% \to 42.45\%$（$4.79\times$）与 $38.46\% \to 75.26\%$（$1.96\times$）的正向跃升。}
-\label{fig:k23_4way}
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_k23_convergence.pdf}
+\caption{Answer-free physical objective $\langle W_{\mathrm{emb}}\rangle$ convergence on the 31-atom weighted $K_{2,3}$ array: site-resolved 26-channel control converges cleanly from zero initial offset toward the exact bound 251.00 within 20--29 gradient evaluations.}
+\label{fig:k23_conv}
 \end{figure}
 
-图~\ref{fig:k23_showcase} 与图~\ref{fig:k23_density} 进一步呈现了最优方案（$T=4.0\,\mu\mathrm{s}$，26 通道锁中心辅助调控）下的物理脉冲结构、4,096 次原始无修复测量排名、双层映射细节以及全芯片 31 原子里德堡精细激发密度分布。
+Figure~\ref{fig:k23_perf_traps} contrasts ground-state fidelity and 4,096-shot unrepaired original-graph hit rates against copy-line defect and trap suppression. On the hardware-light 2-channel role-grouped route, exact ground-state fidelity improves from 11.69\% ($2.0\,\mu\mathrm{s}$) and 47.03\% ($4.0\,\mu\mathrm{s}$) to 50.26\% and 77.45\% (under fixed step budgets, $T=2.0\,\mu\mathrm{s}$ plateaus within $+0.34$ percentage points over its final 5 evaluations, while $T=4.0\,\mu\mathrm{s}$ retains $+1.97$ percentage points of upward slope at its $\max\text{iter}=18$ cap). Releasing site-resolved ancilla freedom ($M=26$) elevates fast $T=2.0\,\mu\mathrm{s}$ performance to 97.77\% fine-grid ground-state fidelity and 97.95\% exact $W^*=45$ hit rate ($8.36\times$ and $6.65\times$ over baseline), and reaches 99.47\% fidelity and 99.24\% exact hit rate at $T=4.0\,\mu\mathrm{s}$. Simultaneously, Fig.~\ref{fig:k23_perf_traps}(b) shows total copy-line defect rates dropping from 16.99\% ($2.0\,\mu\mathrm{s}$) and 8.86\% ($4.0\,\mu\mathrm{s}$) down to 0.73\% and 0.15\%, while the dominant fine-grid antiferromagnetic trap $k_4$ falls from 20.50\% to 0.03\%.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{../../reports/showcase-gadget-er20-ancilla-grape/GADGET_RESULT.png}
-\caption{31 原子加权 $K_{2,3}$ 物理阵列最佳方案（26 通道锁中心辅助调控，$T=4.0\,\mu\mathrm{s}$）三通道物理波形、优化历史与无修复原始采样前 10 态统计。左侧证实全局拉比驱动维持预设不变、5 个逻辑中心严格维持静定比斜坡而 26 个辅助原子仅在演化的中段张开微弱平稳包络并严格收归零边界；右上显示仅用 20 次梯度评测即由 $47.50\%$ 收敛至精确验证 $99.47\%$；右中柱图表明未经任何经典修复的 4,096 次投影采样解码后，精准核心独立集 \texttt{00111}（$W_K=11$）独占 \textbf{99.24\%}，所有次优及非法缺陷态皆低于 $0.2\%$。}
-\label{fig:k23_showcase}
+\includegraphics[width=0.82\textwidth]{../../gadget-reduction/figures/fig_k23_perf_and_traps.pdf}
+\caption{Forward and trap metrics on the 31-atom weighted $K_{2,3}$ array: (a) fine-grid ground-state fidelity and unrepaired 4,096-shot $W^*=45$ hit rate (26-channel control reaches 97.77\% / 99.47\% and 97.95\% / 99.24\%); (b) dominant copy-line freeze-out trap $k_4$ and total copy-line defect rate drop from 20.50\% / 8.86\% to 0.03\% / 0.15\%.}
+\label{fig:k23_perf_traps}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.98\textwidth]{../../reports/showcase-gadget-er20-ancilla-grape/GADGET_KERNEL_LIFT.png}
-\caption{31 原子加权物理基态 $\to$ 5 顶点 $K_{2,3}$ 核 $\to$ 20 顶点非 UDG 原图双层精确还原对应图（各概率源自 31 原子物理芯片采样，20 顶点原图未直接做物理演化；Panel 3 蓝色直接保留 \texttt{v2}、蓝绿二度折叠还原 \texttt{\{v4,v11,v6,v18\}}、橙色邻域与悬挂还原合计 $W=45=11+34$，与 Panel 4 全枚举独立参考紫点严格重合）。}
-\label{fig:k23_lift}
-\end{figure}
+\FloatBarrier
+\subsection{Freeze-Out Breaking Mechanism and Boundary-Vanishing Ancilla Waveforms}
+
+Throughout pulse shaping, the global Rabi envelope $\Omega(t)$ stays fixed at the reference schedule ($\Omega_{\max}/2\pi = 3.5\,\mathrm{MHz}$, $t_{\mathrm{ramp}} = 0.1\,T_{\max}$), confining all control variables to boundary-vanishing ancilla detuning offsets. Figure~\ref{fig:k23_mech} reveals the physical freeze-out breaking mechanism at $T=4.0\,\mu\mathrm{s}$: across the mid-evolution transition window ($t/T_{\max}\approx 0.35\text{--}0.70$), optimization places a negative detuning dip on high-weight copy-line ancillas ($\tilde{w}=1.0$) to delay their passage through blockade resonance while slightly elevating endpoint compensation ancillas ($\tilde{w}=0.5$). This synchronizes chain and center ordering into the global ground-state manifold before returning smoothly to zero at both boundaries.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.49\textwidth]{../../reports/showcase-gadget-er20-ancilla-grape/N31_RYDBERG_DENSITY.png}
-\caption{31 原子芯片最优演化终态精细网格逐原子激发密度 $\langle n_i\rangle$ 分布（深蓝框标注 5 个锁死中心），选中支路链呈近 $1.00/0.00$ 锐利交替序，验证全场畴壁彻底打通。}
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_k23_mechanism_waveform.pdf}
+\caption{Learned 2-channel locked-center ancilla detuning offsets $\delta_a(t)/2\pi$ at $T=4.0\,\mu\mathrm{s}$: negative mid-sweep modulation delays the $\tilde{w}=1.0$ copy line to prevent early freeze-out while vanishing at both boundaries with all 5 centers locked at $\delta_c\equiv 0$.}
+\label{fig:k23_mech}
+\end{figure}
+
+For the optimal 26-channel site-resolved protocol ($T=4.0\,\mu\mathrm{s}$), Fig.~\ref{fig:k23_env} displays the raw unsmoothed pure ancilla detuning envelopes $\delta_a(t)/2\pi$ (min--max bands and group means, superposed on the static linear ramps $\tilde{w}_i\Delta_{\mathrm{base}}(t)$): all 5 logical centers remain locked at zero offset ($\delta_c\equiv 0$), while the 21 chain ancillas ($w=20$) and 5 endpoint ancillas ($w=10$) require only gentle mid-sweep offsets with peak excursion $\max|\delta_a|/2\pi = 0.372\,\mathrm{MHz}$ and zero terminal distortion.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_k23_detuning_envelope.pdf}
+\caption{Raw unsmoothed pure ancilla detuning offset envelopes $\delta_a(t)/2\pi$ (min--max range and group means, superposed on $\tilde{w}_i\Delta_{\mathrm{base}}(t)$) for 26-channel control on $K_{2,3}$ at $T=4.0\,\mu\mathrm{s}$: 5 centers stay locked at $\delta_c\equiv 0$, while 21 chain ($w=20$) and 5 endpoint ($w=10$) ancillas peak at $\pm 0.372\,\mathrm{MHz}$.}
+\label{fig:k23_env}
+\end{figure}
+
+\FloatBarrier
+\subsection{Site-Resolved Excitation Density and Two-Stage Exact Lift-Back}
+
+Fine-grid final Rydberg excitation densities $\langle n_i\rangle$ (Fig.~\ref{fig:k23_density}) exhibit sharp antiferromagnetic contrast between selected and blockaded branches ($0.996\text{--}0.999$ versus $<0.004$). Unrepaired two-stage exact lift-back of 4,096 projective shots (Figs.~\ref{fig:k23_lift1}--\ref{fig:k23_lift2}) first recovers the unique 5-vertex core optimum \texttt{00111} ($W_K=11$) in $4{,}065/4{,}096$ shots (99.24\%, with all copy-line illegal residuals totaling 0.15\%), and then expands along the local folding stack to the 20-vertex non-UDG graph $G_{20}$, yielding 9 selected vertices (including 4 recovered from weighted degree-2 super-vertices) with total weight $W_{\mathrm{orig}}=11+34=45$, matching one of the two tied $W^*=45$ optima verified by independent $2^{20}$ enumeration (the 5-vertex $K_{2,3}$ core optimum \texttt{00111} is unique).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_k23_rydberg_density.pdf}
+\caption{Site-resolved Rydberg excitation densities $\langle n_i\rangle$ on the 31-atom $K_{2,3}$ array for 26-channel control at $T=4.0\,\mu\mathrm{s}$ (dark-blue circles mark the 5 locked centers), showing crisp antiferromagnetic branch contrast.}
 \label{fig:k23_density}
 \end{figure}
 
-\FloatBarrier
-\section{五方法严格控制消融与 16 权重零样本迁移边界验证}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{../../gadget-reduction/figures/fig_k23_lift_stage1.pdf}
+\caption{Two-stage exact lift-back validation on weighted $K_{2,3}$ (Stage 1: physical array to logical core across 4,096 unrepaired shots): (a) optimal physical configuration on 31 atoms ($W_{\mathrm{emb}}=251$, fine-grid fidelity 99.47\%); (b) decoded 5-vertex core state \texttt{00111} ($W_K=11$, hit in $4{,}065/4{,}096$ shots, 99.24\%).}
+\label{fig:k23_lift1}
+\end{figure}
 
-为系统检验“全局脉冲微调是否已足够”、“锁定 5 个中心是否损失了重要控制上限”以及“2 通道零样本迁移的统计适用边界”，我们在同一 31 原子加权 $K_{2,3}$ 阵列上补全了覆盖\textbf{5 种控制自由度、10 组完整试验}的控制消融与\textbf{16 个随机权重测试实例}的零样本统计评测（表~\ref{tab:ablation}、表~\ref{tab:transfer16} 与图~\ref{fig:ablation_tx}）。
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{../../gadget-reduction/figures/fig_k23_lift_stage2.pdf}
+\caption{Two-stage exact lift-back validation on 31-atom weighted $K_{2,3}$ (Stage 2: logical core to original reference): (a) lossless expansion along the local folding stack to the 20-vertex non-UDG graph $G_{20}$ (9 selected vertices, total weight $45=11+34$); (b) independent $2^{20}$ exhaustive optimum (violet nodes), showing exact agreement.}
+\label{fig:k23_lift2}
+\end{figure}
+
+\section{Control-Freedom Ablation and Zero-Shot Cross-Weight Transfer Boundary}
+
+To determine whether purely global laser modulation can overcome spatially inhomogeneous copy-line freeze-out, quantify any fidelity ceiling imposed by center locking, and chart zero-shot generalization across unseen weight instances, we perform a five-method ten-run ablation alongside 16 random-weight forward transfer tests on the 31-atom $K_{2,3}$ lattice.
+
+\subsection{Five-Method Control-Freedom Ablation}
+
+Table~\ref{tab:ablation} and Fig.~\ref{fig:k23_ab_bars} summarize all ten runs across $T=2.0\,\mu\mathrm{s}$ and $4.0\,\mu\mathrm{s}$. Because global $\Omega+\Delta$ modulation applies spatially uniform time-varying detuning and Rabi envelopes across the entire array, it simultaneously shifts all 5 logical centers away from their static proportional baseline (by up to $2.25\,\mathrm{MHz}$ at $T=2.0\,\mu\mathrm{s}$ and $0.74\,\mathrm{MHz}$ at $T=4.0\,\mu\mathrm{s}$), whereas the grouped and site-resolved ancilla schemes maintain strict center locking.
 
 \begin{table}[htbp]
+\renewcommand{\thetable}{2}
 \centering
-\caption{31 原子加权二分核 $K_{2,3}$ 五方法控制自由度消融汇总（$D=1{,}096{,}580$，$a=5.20\,\mu\mathrm{m}$）}
+\small
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Five-method control-freedom ablation on the 31-atom weighted $K_{2,3}$ array}
 \label{tab:ablation}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{llccccccc}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-控制方案（图注缩写） & 优化物理自由度 & $M$ & $T_{\max}$ ($\mu$s) & 细网格 $P_{\mathrm{emb,opt}}$ & 原图 $W=45$ & 解码合法率 & 缺陷率 & $\max|\delta|$ (MHz) \\
+Control Scheme & Channels $M$ & $T_{\max}$ ($\mu$s) & \thead{Ground-State\\Fidelity} & \thead{$W^*=45$\\Hit Rate} & \thead{Legal Decoding\\Rate} & \thead{$\max|\delta|$\\(MHz)} \\
 \midrule
-线性扫描基线 (\texttt{Base}) & 无调控 & 0 & 2.0 & 11.88\% & --- & --- & --- & 0.000 \\
-全局参数优化 (\texttt{Global 2ch}) & 全局 $\Omega(t)+\Delta(t)$（中心/链比例锁定） & 2 & 2.0 & 48.63\% & 53.49\% & 89.28\% & 10.72\% & 3.005 \\
-锁中心角色分组 (\texttt{Grp 2ch}) & 2 通道辅助微调（5 中心锁死） & 2 & 2.0 & 50.26\% & 51.03\% & 92.02\% & 7.98\% & 1.855 \\
-\textbf{锁中心逐位点 (\texttt{Anc 26ch})} & \textbf{26 通道独立辅助（5 中心锁死）} & \textbf{26} & \textbf{2.0} & \textbf{97.77\%} & \textbf{97.95\%} & \textbf{99.27\%} & \textbf{0.73\%} & \textbf{1.388} \\
-全原子无约束 (\texttt{All 31ch}) & 全 31 原子失谐全部放开 & 31 & 2.0 & 98.26\% & 98.54\% & 99.63\% & 0.37\% & 1.379 \\
+Linear Baseline & 0 & 2.0 & 11.69\% & 14.72\% & 83.01\% & 0.000 \\
+Global $\Omega+\Delta$ Modulation & 2 & 2.0 & 48.63\% & 53.49\% & 89.28\% & 3.005 \\
+Locked-Center Grouped Ancilla & 2 & 2.0 & 50.26\% & 51.03\% & 92.02\% & 1.855 \\
+Locked-Center Site-Ancilla & 26 & 2.0 & 97.77\% & 97.95\% & 99.27\% & 1.388 \\
+Unconstrained All-Atom & 31 & 2.0 & 98.26\% & 98.54\% & 99.63\% & 1.379 \\
 \midrule
-线性扫描基线 (\texttt{Base}) & 无调控 & 0 & 4.0 & 47.50\% & 52.59\% & 91.87\% & 8.13\% & 0.000 \\
-全局参数优化 (\texttt{Global 2ch}) & 全局 $\Omega(t)+\Delta(t)$（中心/链比例锁定） & 2 & 4.0 & 80.57\% & 82.47\% & 97.68\% & 2.32\% & 0.985 \\
-锁中心角色分组 (\texttt{Grp 2ch}) & 2 通道辅助微调（5 中心锁死） & 2 & 4.0 & 77.45\% & 77.64\% & 98.00\% & 2.00\% & 0.925 \\
-\textbf{锁中心逐位点 (\texttt{Anc 26ch})} & \textbf{26 通道独立辅助（5 中心锁死）} & \textbf{26} & \textbf{4.0} & \textbf{99.47\%} & \textbf{99.24\%} & \textbf{99.85\%} & \textbf{0.15\%} & \textbf{0.372} \\
-全原子无约束 (\texttt{All 31ch}) & 全 31 原子失谐全部放开 & 31 & 4.0 & 99.50\% & 99.39\% & 99.73\% & 0.27\% & 0.344 \\
+Linear Baseline & 0 & 4.0 & 47.03\% & 51.39\% & 91.14\% & 0.000 \\
+Global $\Omega+\Delta$ Modulation & 2 & 4.0 & 80.57\% & 82.47\% & 97.68\% & 0.985 \\
+Locked-Center Grouped Ancilla & 2 & 4.0 & 77.45\% & 77.64\% & 98.00\% & 0.925 \\
+Locked-Center Site-Ancilla & 26 & 4.0 & 99.47\% & 99.24\% & 99.85\% & 0.372 \\
+Unconstrained All-Atom & 31 & 4.0 & 99.50\% & 99.39\% & 99.73\% & 0.344 \\
 \bottomrule
-\end{tabular}}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\caption{31 原子 $K_{2,3}$ 模板上 16 个随机权重实例（按最优解分支一分为二）零样本跨实例迁移统计}
-\label{tab:transfer16}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccc}
-\toprule
-零样本迁移脉冲方案 & 同解分支 \texttt{00111} ($n=8$) 均值 & 区间 $[\min, \max]$ & 相对基线胜率 / 倍率 & 翻转分支 \texttt{11000} ($n=8$) 均值 \\
-\midrule
-线性扫描基线 ($T=2.0 / 4.0\,\mu\mathrm{s}$) & $14.54\% / 50.04\%$ & $[10.8\%,18.3\%]/[41.5\%,57.2\%]$ & --- & $\mathbf{1.86\% / 0.55\%}$ \\
-全局 $\Omega+\Delta$ ($T=2.0 / 4.0\,\mu\mathrm{s}$) & $58.42\% / 73.37\%$ & $[44.4\%,68.7\%]/[68.5\%,80.7\%]$ & $8/8$ ($4.06\times / 1.48\times$) & $0.01\% / 0.05\%$ \\
-锁中心 2 通道分组 ($T=2.0 / 4.0\,\mu\mathrm{s}$) & $51.03\% / 72.86\%$ & $[48.6\%,54.0\%]/[68.7\%,77.6\%]$ & $8/8$ ($3.60\times / 1.47\times$) & $0.17\% / 0.18\%$ \\
-\textbf{锁中心 26 通道 ($T=2.0\,\mu\mathrm{s}$)} & \textbf{93.31\%} & \textbf{[87.88\%, 97.31\%]} & $\mathbf{8/8\ (6.64\times)}$ & $0.00\%$ \\
-全 31 原子无约束 ($T=2.0 / 4.0\,\mu\mathrm{s}$) & $94.80\% / 94.19\%$ & $[90.3\%,97.7\%]/[90.0\%,97.4\%]$ & $8/8$ ($6.73\times / 1.90\times$) & $0.00\% / 0.01\%$ \\
-\bottomrule
-\end{tabular}}
+\end{tabular}
+\par\vspace{0.25em}
+\raggedright\footnotesize Note: Total copy-line defect rate equals $1-\text{legal decoding rate}$. All evolutions were re-evaluated on unified fine time grids ($\Delta t=0.0125\,\mu\mathrm{s}$ or $0.00833\,\mu\mathrm{s}$) with 4,096 unrepaired projective shots.
 \end{table}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{../../gadget-reduction/figures/fig8_ablation_and_multiweight_transfer.pdf}
-\caption{五方法控制自由度消融与 16 组双分支随机权重零样本迁移评测。\textbf{(A)} 不同控制方案精确基态与原图 $W=45$ 命中率柱状图对比：仅调全局 $\Omega+\Delta$（\texttt{Global}）在 $2.0\,\mu\mathrm{s}$ 仅达 $48.6\%$（不及 2 通道锁中心辅助调控 $50.3\%$）、在 $4.0\,\mu\mathrm{s}$ 止步于 $80.6\%$，证实静态权重比下的拷贝链冻结无法仅靠全局脉冲突破；而锁定 5 个中心仅比全 31 原子解锁（\texttt{All 31ch}）低 $0.49\,\mathrm{pp}$（$2.0\,\mu\mathrm{s}$）和 $0.03\,\mathrm{pp}$（$4.0\,\mu\mathrm{s}$）。\textbf{(B)} 各消融组的免答案收敛轨迹对比。\textbf{(C)--(D)} $T=2.0\,\mu\mathrm{s}$ 与 $T=4.0\,\mu\mathrm{s}$ 下 16 个随机权重实例零样本测试分布：左侧同解分支组（\texttt{00111}）上锁中心 26 通道均值高达 \textbf{93.31\%}，证明跨权重的同流形鲁棒迁移性；右侧翻转分支组（\texttt{11000}）则显示即便线性绝热基线本身亦跌至 $0.55\%\text{--}1.86\%$（由 $K_{2,3}$ 两侧不对称拷贝链形成的窄避交叉引起），客观界定了单分支学得波形不可跨解流形直接套用、换流形时须触发无先验本地重优化的物理边界。}
-\label{fig:ablation_tx}
+\includegraphics[width=0.82\textwidth]{../../gadget-reduction/figures/fig_k23_ablation_bars.pdf}
+\caption{Five-method control-freedom ablation on the 31-atom weighted $K_{2,3}$ array: purely global $\Omega+\Delta$ modulation stalls at 80.57\% at $4.0\,\mu\mathrm{s}$ (18.90 percentage points below 26-channel Site-Ancilla), whereas locking all 5 logical centers costs only 0.49 and 0.03 percentage points relative to unconstrained 31-atom control at $2.0\,\mu\mathrm{s}$ and $4.0\,\mu\mathrm{s}$.}
+\label{fig:k23_ab_bars}
+\end{figure}
+
+Two key conclusions emerge from this ablation. First, spatially uniform global $\Omega+\Delta$ modulation achieves only 48.63\% at $2.0\,\mu\mathrm{s}$ (below 2-channel Grouped Ancilla at 50.26\%) and stalls at 80.57\% at $4.0\,\mu\mathrm{s}$, trailing site-resolved ancilla control by 18.90 percentage points; thus, uniform parameter schedules cannot eliminate spatially inhomogeneous copy-line freeze-out. Second, compared against unconstrained all-atom control over all 31 atoms (98.26\% and 99.50\%), locking all 5 logical centers introduces a penalty of only 0.49 percentage points ($2.0\,\mu\mathrm{s}$) and 0.03 percentage points ($4.0\,\mu\mathrm{s}$), securing exact logical weight preservation at negligible performance cost.
+
+\FloatBarrier
+\subsection{Zero-Shot Transfer Across Sixteen Random-Weight Instances and Manifold Boundaries}
+
+Keeping the $K_{2,3}$ geometry fixed, we generate 16 unseen integer center-weight assignments ($w_i\in[1,7]$), each verified under $^{87}\mathrm{Rb}$ encoding to possess a unique ground state, partitioned evenly between the same-solution branch \texttt{00111} ($n=8$) and the flipped branch \texttt{11000} ($n=8$). Forward evaluation of the pulses learned solely on $G_{20}$ without re-optimization (Table~\ref{tab:transfer16}, Figs.~\ref{fig:k23_tx_t2}--\ref{fig:k23_tx_t4}) shows consistent improvements across all 8/8 same-branch instances: 26-channel control averages 92.38\% ($6.28\times$ over baseline) at $T=2.0\,\mu\mathrm{s}$ and 93.54\% ($1.83\times$ over baseline) at $T=4.0\,\mu\mathrm{s}$, while scale-invariant 2-channel Grouped Ancilla sustains 52.14\%--73.07\% transfer (and similarly boosts the size-reduced unseen graph $G_{16}$ with core weights $[4,4,3,3,3]$ from 8.87\% to 42.45\% and from 38.46\% to 75.26\%). Conversely, on the flipped \texttt{11000} manifold, asymmetric copy-line couplings create narrow avoided-crossing gaps where even linear baselines drop to 1.86\% and 0.66\%, causing zero-shot transfer to vanish and establishing a clear operational boundary: single-branch pulses generalize zero-shot within a shared optimum manifold, whereas cross-manifold instances require local re-optimization.
+
+\begin{table}[htbp]
+\renewcommand{\thetable}{3}
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Zero-shot cross-instance transfer across 16 random-weight instances partitioned by optimal solution manifold}
+\label{tab:transfer16}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\thead{Zero-Shot Transferred Pulse\\($T=2.0 / 4.0\,\mu\mathrm{s}$)} & \thead{Same \texttt{00111}\\Mean ($n=8$)} & \thead{Range $[\min,\max]$\\(\%)} & \thead{Win Rate / Gain\\vs. Baseline} & \thead{Flipped \texttt{11000}\\Mean ($n=8$)} \\
+\midrule
+Linear Baseline & 15.18\% / 51.45\% & [11.3, 19.1] / [43.2, 58.5] & --- & 1.86\% / 0.66\% \\
+Global $\Omega+\Delta$ (2ch) & 58.72\% / 74.14\% & [44.4, 69.6] / [69.8, 81.8] & 8/8 (3.90$\times$ / 1.45$\times$) & 0.02\% / 0.07\% \\
+Locked-Center Grouped (2ch) & 52.14\% / 73.07\% & [49.3, 55.4] / [67.8, 78.4] & 8/8 (3.51$\times$ / 1.43$\times$) & 0.13\% / 0.13\% \\
+Locked-Center Site (26ch) & 92.38\% / 93.54\% & [86.6, 96.7] / [88.3, 97.2] & 8/8 (6.28$\times$ / 1.83$\times$) & 0.00\% / 0.01\% \\
+Unconstrained All-Atom (31ch) & 93.94\% / 94.03\% & [89.0, 97.2] / [88.7, 97.3] & 8/8 (6.38$\times$ / 1.84$\times$) & 0.00\% / 0.01\% \\
+\bottomrule
+\end{tabular}
+\par\vspace{0.25em}
+\raggedright\footnotesize Note: Each branch (\texttt{00111} and \texttt{11000}) comprises $n=8$ instances. All 5 schemes were evaluated at both $T=2.0$ and $4.0\,\mu\mathrm{s}$ under a unified Strang--Chebyshev fine time step $\Delta t=0.0125\,\mu\mathrm{s}$; 26-channel Site-Ancilla matches unconstrained 31-atom transfer within 1.56 ($2.0\,\mu\mathrm{s}$) and 0.49 ($4.0\,\mu\mathrm{s}$) percentage points.
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_k23_transfer_T2.pdf}
+\caption{Zero-shot transfer across 16 random-weight instances on the 31-atom $K_{2,3}$ template at $T=2.0\,\mu\mathrm{s}$ (all 5 schemes): 26-channel Site-Ancilla averages 92.38\% on \texttt{00111} (winning 8/8 against baseline), while the \texttt{11000} branch delineates the narrow-gap manifold boundary.}
+\label{fig:k23_tx_t2}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_k23_transfer_T4.pdf}
+\caption{Zero-shot transfer across 16 random-weight instances on the 31-atom $K_{2,3}$ template at $T=4.0\,\mu\mathrm{s}$ (all 5 schemes): 26-channel Site-Ancilla averages 93.54\% on \texttt{00111} (winning 8/8 against baseline and trailing unconstrained 31-atom control by only 0.49 percentage points).}
+\label{fig:k23_tx_t4}
 \end{figure}
 
 \FloatBarrier
-\section{第二不可约拓扑验证：30 原子加权阻挫奇环 \texorpdfstring{$C_5$}{C5}}
+\section{Second Irreducible Topology Validation: 30-Atom Frustrated Odd Cycle \texorpdfstring{\,$C_5$}{C5}}
 
-为充分检验方法对非二分、强几何阻挫图的普适性，有必要在第二种截然不同的不可约核心拓扑上完成端到端闭环验证。然而通过穷举全部 5 顶点和 6 顶点连通核我们证实了一条关键图论性质：\textbf{对于任意加权环 $C_k$（$k\ge 4$），其最大权顶点 $v^* = \arg\max_v w(v)$ 必满足加权二度折叠条件 $w(v^*)\ge\max(w(u),w(x))$，故标准二度折叠会无条件将奇环消除为 $C_3\to\emptyset$。}
+To verify that our framework extends beyond bipartite cores to strongly frustrated non-bipartite graphs, we perform independent closed-loop validation on a weighted odd cycle. Exhaustive analysis of connected 5- and 6-vertex cores shows that the maximum-weight vertex of any weighted cycle $C_k$ ($k\ge 4$) satisfies weighted degree-2 folding, which would collapse odd cycles if enabled unconditionally. Applying an edge-preserving four-rule pure-local reduction (without degree-2 folding) to a natural 2-connected leafless benchmark $G_{18}$ (18 vertices / 41 edges, unique optimum $W^*=35$), 6 local steps isolate a 5-vertex frustrated odd cycle $C_5$ (vertex weights $[7,6,4,1,3]$, $W_K^*=11$, folding offset $+24$). Cyclic-order layout embeds this core onto a 30-atom / 35-edge array (93.38\% atom saving vs. 453 under direct embedding, $D=1{,}192{,}038$, gap $0.491\,\mathrm{MHz}$). Moreover, this layout requires strictly excluding centers from ancilla role grouping so that the highest-weight center ($w=34$) is never aliased with copy-line ancillas ($w=28$).
 
-因此，我们采用\textbf{保边纯局域 4 规则核化}（仅保留邻域支配、悬挂折叠与单纯折叠而关闭二度融合）从自然随机分布中筛选出第二类 2-连通无叶非 UDG 基准图 $G_{18}$（18 顶点 / 41 边，精确唯一 MWIS $W^*=35$），它通过 3 次邻域支配、2 次悬挂折叠和 1 次单纯折叠等价约简为 \textbf{5 顶点阻挫加权奇环 $C_5$}（顶点权 \texttt{[7,6,4,1,3]}，核最优解 \texttt{10100}，$W_K^*=11$，偏移量 \texttt{24}），继而按环序最优排列嵌入为 \textbf{30 原子 / 35 边} 加权 \textrm{King's-grid} 物理阵列（相对直接嵌入 453 原子 / 707 边压缩 \textbf{93.38\%}，$D=1{,}192{,}038$，$a=5.20\,\mu\mathrm{m}$ 下 $^{87}\mathrm{Rb}$ 物理基态严格唯一且能隙达 $0.4909\,\mathrm{MHz}$）。此外在实测中我们还识别并修正了分组映射的边界条件：由于奇环 5 个锁死中心中存在权重高达 \texttt{34}（高于拷贝链辅助权重 \texttt{28}）的交叉节点，分组通道判别必须严格限于非中心辅助原子集合内部区分高权链（\texttt{28}）与低权端（\texttt{14}）。表~\ref{tab:c5} 与图~\ref{fig:c5_summary}--\ref{fig:c5_density} 汇总了 $C_5$ 拓扑的完整求解与跨拓扑迁移结果。
+\subsection{Edge-Preserving Pure-Local Kernelization and Frustrated-Cycle Optimization}
+
+Table~\ref{tab:c5} and Figs.~\ref{fig:c5_perf_lift}--\ref{fig:c5_conv} summarize performance on the frustrated $C_5$ array. Competition among frustrated near-degenerate states suppresses linear baselines to 5.23\% at $T=2.0\,\mu\mathrm{s}$ and 10.12\% at $T=4.0\,\mu\mathrm{s}$. Direct cross-topology reuse of the 2-channel pulse learned on $K_{2,3}$ yields modest positive transfer at $2.0\,\mu\mathrm{s}$ ($5.23\% \to 7.34\%$, $1.40\times$) but negative transfer at $4.0\,\mu\mathrm{s}$ ($10.12\% \to 6.66\%$) due to inter-topology phase mismatch. Even after local re-optimization on $C_5$, 2-channel Grouped Ancilla reaches only 13.38\% ($2.0\,\mu\mathrm{s}$) and 16.82\% ($4.0\,\mu\mathrm{s}$).
 
 \begin{table}[htbp]
+\renewcommand{\thetable}{4}
 \centering
-\caption{第二不可约拓扑（30 原子加权阻挫奇环 $C_5$）量子求解及与 $K_{2,3}$ 跨拓扑迁移对比}
+\small
+\setlength{\tabcolsep}{5.2pt}
+\renewcommand{\arraystretch}{1.22}
+\caption{Quantum optimization and cross-topology reuse on the second irreducible topology (30-atom weighted odd cycle $C_5$)}
 \label{tab:c5}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lccccccccc}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-实验与迁移方案 & $M$ & $T_{\max}$ ($\mu$s) & 基线 $P_{\mathrm{emb}}$ & 细网格 $P_{\mathrm{emb,opt}}$ & $\langle W_{\mathrm{emb}}\rangle / 347$ & 原图 $W=35$ & 合法率 & 缺陷率 & $\max|\delta_a|$ (MHz) \\
+Control / Transfer Scheme & $M$ & \thead{$T_{\max}$\\($\mu$s)} & \thead{Baseline $\to$ Controlled\\Ground-State Fidelity} & \thead{$W^*=35$\\Exact Hit} & \thead{Legal\\Rate} & \thead{$\max|\delta_a|$\\(MHz)} \\
 \midrule
-跨拓扑零样本复用（取自 $K_{2,3}$ 2ch） & 2（复用） & 2.0 & 5.23\% & 7.34\% ($1.40\times$) & 325.84 & --- & --- & --- & --- \\
-锁中心 2 通道分组（$C_5$ 重优化） & 2 & 2.0 & 5.17\% & 13.38\% & 337.86 & 15.16\% & 82.25\% & 17.75\% & 1.782 \\
-\textbf{锁中心 25 通道逐位点（$C_5$）} & \textbf{25} & \textbf{2.0} & \textbf{5.17\%} & \textbf{94.29\% ($18.25\times$)} & \textbf{344.87} & \textbf{94.60\%} & \textbf{97.46\%} & \textbf{2.54\%} & \textbf{2.454} \\
+Cross-Topology Reuse (from $K_{2,3}$) & 2 (reused) & 2.0 & 5.23\% $\to$ 7.34\% & --- & --- & 1.855 \\
+Locked-Center Grouped ($C_5$ re-opt) & 2 & 2.0 & 5.23\% $\to$ 13.38\% & 15.16\% & 82.25\% & 1.782 \\
+Locked-Center Site-Ancilla ($C_5$) & 25 & 2.0 & 5.23\% $\to$ 94.29\% & 94.60\% & 97.46\% & 2.454 \\
 \midrule
-跨拓扑零样本复用（取自 $K_{2,3}$ 2ch） & 2（复用） & 4.0 & 10.12\% & 6.66\% ($0.66\times$) & 330.76 & --- & --- & --- & --- \\
-锁中心 2 通道分组（$C_5$ 重优化） & 2 & 4.0 & 10.07\% & 16.82\% & 340.62 & 17.55\% & 89.67\% & 10.33\% & 0.833 \\
-\textbf{锁中心 25 通道逐位点（$C_5$）} & \textbf{25} & \textbf{4.0} & \textbf{10.07\%} & \textbf{97.97\% ($9.73\times$)} & \textbf{346.37} & \textbf{97.88\%} & \textbf{98.66\%} & \textbf{1.34\%} & \textbf{0.665} \\
+Cross-Topology Reuse (from $K_{2,3}$) & 2 (reused) & 4.0 & 10.12\% $\to$ 6.66\% & --- & --- & 0.925 \\
+Locked-Center Grouped ($C_5$ re-opt) & 2 & 4.0 & 10.12\% $\to$ 16.82\% & 17.55\% & 89.67\% & 0.833 \\
+Locked-Center Site-Ancilla ($C_5$) & 25 & 4.0 & 10.12\% $\to$ 97.97\% & 97.88\% & 98.66\% & 0.665 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
+\par\vspace{0.25em}
+\raggedright\footnotesize Note: Expected embedded weight $\langle W_{\mathrm{emb}}\rangle$ (theoretical optimum 347) reaches 344.87 and 346.37 under 25-channel control at $T=2.0$ and $4.0\,\mu\mathrm{s}$; ``---'' indicates cross-topology forward-only controls without 4,096-shot sampling.
 \end{table}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{../../gadget-reduction/figures/fig9_second_topology_c5.pdf}
-\caption{第二不可约拓扑（30 原子加权阻挫奇环 $C_5$ 物理阵列，$D=1.19\times 10^6$）系统实证总结。\textbf{(A)--(B)} 奇环阻挫显著压低了标准扫频基线（仅 $5.17\%\text{--}10.07\%$）；尽管直接跨拓扑迁移二分核 $K_{2,3}$ 脉冲在长时演化出现竞争负迁移（$-3.46\,\mathrm{pp}$）且仅有 2 通道分组难以解决多向阻挫位相差，但逐位点锁中心辅助控制（25 通道）在 $C_5$ 上同样以极高鲁棒性快速收敛至 \textbf{94.29\%}（$2.0\,\mu\mathrm{s}$）与 \textbf{97.97\%}（$4.0\,\mu\mathrm{s}$）。\textbf{(C)} 4,096 次无修复原始测量经双层精确回溯至 18 顶点原图（41 边）唯一精确最优解 $W=35$ 达 \textbf{97.88\%}（合法还原率 \textbf{98.66\%}）。\textbf{(D)} $C_5$ 与 $K_{2,3}$ 两种拓扑学得的 2 通道边界归零波形归一化对照。}
-\label{fig:c5_summary}
+\includegraphics[width=0.82\textwidth]{../../gadget-reduction/figures/fig_c5_perf_and_lift.pdf}
+\caption{Summary performance on the 30-atom weighted odd cycle $C_5$: (a) fine-grid ground-state fidelity and cross-topology reuse (25-channel Site-Ancilla reaches 94.29\% at $2.0\,\mu\mathrm{s}$ and 97.97\% at $4.0\,\mu\mathrm{s}$); (b) unrepaired 4,096-shot two-stage decoding on $G_{18}$ yields 97.46\% / 98.66\% legal decoding and 94.60\% / 97.88\% exact $W^*=35$ recovery.}
+\label{fig:c5_perf_lift}
+\end{figure}
+
+Fine-grained inspection of L-BFGS-B histories and final state vectors clarifies why 2-channel control stalls on $C_5$. Neither run encounters the $\pm 12\,\mathrm{MHz}$ amplitude bounds ($\max|\delta_a|=1.782$ and $0.833\,\mathrm{MHz}$), terminating cleanly at fixed iteration caps (22 and 16 evaluations); at $2.0\,\mu\mathrm{s}$, fidelity peaks at 13.78\% at evaluation 16 before edging down to 13.27\%, while at $4.0\,\mu\mathrm{s}$ the final step adds only 0.04 percentage points (16.82\%). Fine-grid spectral analysis reveals two competing metastable traps at $W_{\mathrm{emb}}=343$ retaining the highest probabilities (16.20\% at $2.0\,\mu\mathrm{s}$; 23.32\% and 20.85\% at $4.0\,\mu\mathrm{s}$), surpassing the $W_{\mathrm{emb}}=347$ ground state. Thus, 2-channel saturation reflects a structural degrees-of-freedom boundary---two uniform group channels cannot break asymmetric inter-chain frustration across an odd cycle---rather than premature optimizer stopping. Unlocking 25-channel site-resolved ancilla control (Fig.~\ref{fig:c5_conv}) overcomes this frustration barrier in under 12 gradient evaluations, raising ground-state fidelity to 94.29\% ($2.0\,\mu\mathrm{s}$, $18.02\times$ baseline) and 97.97\% ($4.0\,\mu\mathrm{s}$, $9.68\times$ baseline), while delivering 97.46\% / 98.66\% legal decoding and 94.60\% / 97.88\% exact $W^*=35$ recovery across 4,096 unrepaired shots (Fig.~\ref{fig:c5_perf_lift}(b)).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_c5_convergence.pdf}
+\caption{Answer-free gradient convergence on the 30-atom frustrated odd cycle $C_5$ (legend ordered top-to-bottom by final curve height): 25-channel site-resolved control clears the frustration barrier within 12 evaluations, whereas 2-channel grouped control plateaus near 13\%--17\%.}
+\label{fig:c5_conv}
+\end{figure}
+
+\FloatBarrier
+\subsection{Ancilla Waveform Divergence Between Frustrated and Bipartite Topologies}
+
+Under the same fixed trapezoidal Rabi drive, Fig.~\ref{fig:c5_wf} compares the 2-channel boundary-vanishing waveforms learned on frustrated $C_5$ and bipartite $K_{2,3}$ at $T=4.0\,\mu\mathrm{s}$: opposite mid-sweep phase coordination between chain and endpoint channels explains why direct cross-topology reuse produces negative transfer at $4.0\,\mu\mathrm{s}$. For the optimal 25-channel control on $C_5$ ($T=4.0\,\mu\mathrm{s}$), Fig.~\ref{fig:c5_env} shows the raw unsmoothed pure ancilla detuning offset envelopes $\delta_a(t)/2\pi$ (min--max bands and group means superposed on $\tilde{w}_i\Delta_{\mathrm{base}}(t)$): all 5 logical centers stay locked at zero offset, while the 18 chain ancillas ($w=28$, $\tilde{w}=0.824$) and 7 endpoint ancillas ($w=14$, $\tilde{w}=0.412$) apply smooth mid-sweep excursions bounded within $\pm 0.665\,\mathrm{MHz}$ and return to zero at both endpoints.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{../../gadget-reduction/figures/fig_c5_vs_k23_waveforms.pdf}
+\caption{Comparison of 2-channel boundary-vanishing ancilla waveforms on frustrated $C_5$ versus bipartite $K_{2,3}$ at $T=4.0\,\mu\mathrm{s}$: opposing mid-sweep timing between chain suppression and endpoint compensation accounts for negative cross-topology transfer.}
+\label{fig:c5_wf}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{../../reports/showcase-gadget-er20-c5-ancilla-grape/GADGET_RESULT.png}
-\caption{30 原子加权奇环 $C_5$ 最佳演化方案（25 通道锁中心辅助调控，$T=4.0\,\mu\mathrm{s}$）脉冲波形与原始采样统计。左下方 5 个逻辑中心严格维持静定权重比斜坡，两层辅助原子仅用最高 $0.665\,\mathrm{MHz}$ 温和包络实现边界归零微调；右中柱图显示无经典修复原始采样下奇环精确核心解 \texttt{10100}（$W_K=11$）稳居 \textbf{97.88\%}（$4,009/4,096$ 次）。}
-\label{fig:c5_showcase}
+\includegraphics[width=0.75\textwidth]{../../gadget-reduction/figures/fig_c5_detuning_envelope.pdf}
+\caption{Raw unsmoothed pure ancilla detuning offset envelopes $\delta_a(t)/2\pi$ (min--max range and group means, superposed on $\tilde{w}_i\Delta_{\mathrm{base}}(t)$) for 25-channel control on $C_5$ at $T=4.0\,\mu\mathrm{s}$: 5 centers remain locked at zero, while 18 chain ($w=28$) and 7 endpoint ($w=14$) ancillas stay within $\pm 0.665\,\mathrm{MHz}$.}
+\label{fig:c5_env}
 \end{figure}
+
+\FloatBarrier
+\subsection{Excitation Density Verification and Edge-Preserving Two-Stage Lift-Back}
+
+Fine-grid final excitation densities on $C_5$ (Fig.~\ref{fig:c5_density}) show that 25-channel control at $T=4.0\,\mu\mathrm{s}$ maintains Rydberg excitation probabilities of 0.986--0.994 along the selected centers $k_0(v_0), k_2(v_4)$ and their alternating copy chains while suppressing competing branches below 0.011. Unrepaired two-stage exact lift-back across 4,096 shots (Figs.~\ref{fig:c5_lift1}--\ref{fig:c5_lift2}) recovers the odd-cycle solution \texttt{10100} ($\{v_0, v_4\}$, $W_K=11$) in $4{,}009/4{,}096$ shots (97.88\%), and expands cleanly along the 6-step edge-preserving stack to the 18-vertex 41-edge non-UDG graph $G_{18}$ (8 selected vertices, $W_{\mathrm{orig}}=11+24=35$), agreeing exactly with independent $2^{18}$ exhaustive enumeration.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.98\textwidth]{../../reports/showcase-gadget-er20-c5-ancilla-grape/GADGET_KERNEL_LIFT.png}
-\caption{30 原子 $C_5$ 物理基态 $\to$ 5 顶点正五边形核心 $\to$ 18 顶点非 UDG 原图双层精确还原对应图（概率源自 30 原子量子演化；因关闭二度折叠实现严格保边约简，核心顶点 \texttt{\{v0,v4\}} 与 6 个恢复顶点精确合计 $W=35=11+24$，完全匹配全枚举唯一最优参考紫点）。}
-\label{fig:c5_lift}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.49\textwidth]{../../reports/showcase-gadget-er20-c5-ancilla-grape/N30_RYDBERG_DENSITY.png}
-\caption{30 原子 $C_5$ 阵列精细网格逐原子激发密度分布 $\langle n_i\rangle$，中心 \texttt{k0(v0), k2(v4)} 及其交替辅助链精确处于 $0.986\text{--}0.994$，其余支路低于 $0.011$。}
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_c5_rydberg_density.pdf}
+\caption{Site-resolved Rydberg excitation densities $\langle n_i\rangle$ on the 30-atom $C_5$ array under 25-channel control at $T=4.0\,\mu\mathrm{s}$: selected centers $k_0(v_0), k_2(v_4)$ and alternating copy chains reach 0.986--0.994 while competing frustrated paths remain below 0.011.}
 \label{fig:c5_density}
 \end{figure}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{../../gadget-reduction/figures/fig_c5_lift_stage1.pdf}
+\caption{Two-stage exact lift-back validation on 30-atom $C_5$ (Stage 1: physical array to odd-cycle core across 4,096 unrepaired shots): (a) optimal 30-atom configuration ($W_{\mathrm{emb}}=347$, fine-grid fidelity 97.97\%); (b) decoded 5-vertex independent set \texttt{10100} ($W_K=11$, hit in $4{,}009/4{,}096$ shots, 97.88\%).}
+\label{fig:c5_lift1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{../../gadget-reduction/figures/fig_c5_lift_stage2.pdf}
+\caption{Two-stage exact lift-back validation on 30-atom $C_5$ (Stage 2: odd-cycle core to original reference): (a) lossless expansion along 6 edge-preserving steps to 18-vertex non-UDG $G_{18}$ (8 selected vertices, total weight $35=11+24$); (b) independent $2^{18}$ exhaustive optimum (violet nodes), in exact agreement.}
+\label{fig:c5_lift2}
+\end{figure}
+
 \FloatBarrier
-\section{结论与后续拓展方向}
+\section{Conclusions and Outlook}
 
-本工作针对一般非单位圆盘（Non-UDG）加权图 MWIS 在中性原子量子硬件上的高开销与动力学陷阱难题，完整确立并验证了一套端到端协同解决方案：
-\begin{enumerate}
-  \item 在压缩架构层面，证明了“嵌入前纯局域核化”相对“嵌入后约简”和“增边星形替换”的压倒性物理优势，通过二维嵌入二次方杠杆缩减超过 $92\%$ 微型核心原子数，并在千原子尺度实现最高 $46.1\%$ 净减容与 $2\times$ 失谐分辨保留；
-  \item 在量子控制层面，首创严格守恒终态权重编码的“锁中心辅助原子 GRAPE”，以微弱毫赫兹级边界归零微调彻底打通二分 $K_{2,3}$ 与阻挫奇环 $C_5$ 阵列上的拷贝链壁垒，将基态保真度推升至 $97.77\%\text{--}99.47\%$ 与 $94.29\%\text{--}97.97\%$，4,096 次无修复原始测量精确还原原图 MWIS 最优解高达 $99.24\%$ 与 $97.88\%$；
-  \item 在物理机理与适用边界层面，通过十组控制消融证实锁中心几无性能损失且远胜纯全局扫频，同时利用十六权重与双拓扑对照严谨标定了单分支零样本迁移的适用范围。
-\end{enumerate}
+We have established and end-to-end validated a hybrid framework combining pre-embedding pure-local kernelization with locked-center ancilla-only pulse shaping to overcome quadratic qubit inflation and copy-line early freeze-out when solving non-UDG weighted MWIS problems on two-dimensional neutral-atom arrays. On the classical compilation front, pruning exhaustive subgraph solvers and sparsity-breaking edge-adding reductions (Struction) preserves 100\% classical equivalence across 15 diverse benchmarks while achieving up to 46.1\% macro-scale physical atom compression, a $936\times$ chip survival enhancement, and a $2.0\times$ detuning-resolution margin, separating classically solvable tree-like graphs from genuine irreducible-core quantum targets. On the quantum control front, locking all logical centers ($\delta_c\equiv 0$) and applying boundary-vanishing ancilla detuning offsets optimized via an answer-free physical energy objective raises ground-state fidelities on 31-atom $K_{2,3}$ and 30-atom $C_5$ arrays (each compressed by over 92\%) to 97.77\% / 99.47\% and 94.29\% / 97.97\%, yielding 97.95\% / 99.24\% and 94.60\% / 97.88\% exact original-graph recovery across 4,096 unrepaired projective shots; meanwhile, five-method ablations confirm that purely global $\Omega+\Delta$ control cannot remove localized chain freeze-out, whereas center locking costs only 0.03--0.49 percentage points.
 
-后续进一步面向真实冷原子实验部署的推进方向主要包括：引入 $^{87}\mathrm{Rb}$ 黑体辐射退相干及光强/原子位置静态噪声模型，定量揭示 $2.0\,\mu\mathrm{s}$ 超快受控演化相对长时 $4.0\,\mu\mathrm{s}$ 的实机净胜优势；以及在代表性局部交叉构型上开展全 $2^N$ 空间非阻塞激发泄漏核验。
+Regarding control routing and transferability, tests across 16 random-weight instances demonstrate reliable zero-shot generalization within a shared optimum manifold (26-channel control averaging 92.38\% at $T=2.0\,\mu\mathrm{s}$ and 93.54\% at $T=4.0\,\mu\mathrm{s}$), while identifying clear boundaries---cross-manifold weight flips with narrow avoided crossings and asymmetric frustration in 2-channel odd cycles---where local re-optimization or site-resolved ancilla addressing remains necessary. Two extensions will bridge directly toward cold-atom experiments: incorporating finite-temperature 300 K $^{87}\mathrm{Rb}$ spontaneous scattering, blackbody-radiation decoherence, laser intensity fluctuations, and thermal atomic position jitter to quantify the net experimental advantage of $T=2.0\,\mu\mathrm{s}$ fast control over longer adiabatic ramps; and performing full $2^N$ Hilbert-space simulations on representative crossing gadgets beyond the nearest-neighbor hard-blockade truncation to characterize and suppress non-blockaded double-excitation leakage at high Rydberg density.
+
+\begin{thebibliography}{9}
+\bibitem{nguyen2023} M.-T. Nguyen, J.-G. Liu, J. Wurtz, M. D. Lukin, S.-T. Wang, and H. Pichler, ``Quantum Optimization with Arbitrary Connectivity Using Rydberg Atom Arrays,'' \textit{PRX Quantum} 4, 010316 (2023).
+\bibitem{learnandreduce2024} E. Gro\ss mann, K. Langedal, and C. Schulz, ``Accelerating Reductions Using Graph Neural Networks and a New Concurrent Local Search for the Maximum Weight Independent Set Problem,'' arXiv:2412.14198 (2024).
+\end{thebibliography}
 
 \end{document}

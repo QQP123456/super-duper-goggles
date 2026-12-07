@@ -15,6 +15,7 @@ push!(ARGS, "--skip-main")
 include(joinpath(@__DIR__, "planA_v2_ancilla_grape.jl"))
 
 using Statistics
+using Serialization
 
 function load_pulse_csv_mat(path::AbstractString)
     lines = readlines(path)
@@ -35,12 +36,20 @@ function load_pulse_csv_mat(path::AbstractString)
     return delta_mat, T_max, slice_dt, M
 end
 
+"""
+reweight_problem(base, w_in) assumes the K_{2,3} Gadget Weight Template:
+  All non-center ancilla weights are exact multiples (1*base_scale or 2*base_scale),
+  while all 5 center atoms follow base-1 shifted weights w_scale + w_in[k].
+"""
 function reweight_problem(base::ProblemData, w_in::Vector{Int}; a_um::Float64=5.2)
-    @assert length(w_in) == 5
+    @assert length(w_in) == length(base.center_atoms) == 5
+    base_max = maximum(base.emb_weights)
+    @assert iseven(base_max)
+    base_scale = base_max ÷ 2
+    @assert all(base_scale < base.emb_weights[c + 1] < base_max for c in base.center_atoms) "reweight_problem requires base-1 shifted K23 center weights"
     w_scale = 2 * maximum(w_in)
     new_emb_w = copy(base.emb_weights)
     # Template from base (where ancillas are either 2*base_scale or 1*base_scale)
-    base_max = maximum(base.emb_weights)
     for i in 1:base.n
         if !((i - 1) in Set(base.center_atoms))
             new_emb_w[i] = (base.emb_weights[i] == base_max) ? (2 * w_scale) : w_scale
@@ -140,7 +149,8 @@ end
 
 function eval_method(prob::ProblemData, method_name::String, mode::String,
                      delta_mat::Matrix{Float64}, T_max::Float64, slice_dt::Float64, ws::Workspace)
-    sched = build_schedule(prob, T_max, 0.025; slice_dt=slice_dt)
+    # Evaluate on unified Strang fine grid (dt_target = 0.0125 us, matching main tables)
+    sched = build_schedule(prob, T_max, 0.0125; slice_dt=slice_dt)
     psi = if mode == "baseline"
         atom_to_ch, _ = build_channel_map(prob.n, prob.center_atoms, prob.emb_weights, "grouped")
         forward_only(prob, sched, zeros(Float64, 2, sched.K), atom_to_ch, ws)
@@ -198,14 +208,20 @@ function main()
         ("baseline_T4", "baseline", zeros(2, 80), 4.0, 0.05),
         ("global_T4", "global_od", load_pulse_csv_mat(joinpath(grape_data, "global_T4", "best_pulse.csv"))[1:3]...),
         ("grouped_T4", "grouped", load_pulse_csv_mat(joinpath(grape_data, "grouped_T4", "best_pulse.csv"))[1:3]...),
+        ("per_ancilla_T4", "per_ancilla", load_pulse_csv_mat(joinpath(grape_data, "per_ancilla_T4", "best_pulse.csv"))[1:3]...),
         ("all31_T4", "all_atoms", load_pulse_csv_mat(joinpath(grape_data, "all31_T4", "best_pulse.csv"))[1:3]...),
     ]
 
     all_methods = vcat(pulses_T2, pulses_T4)
-    records = Dict{String,Any}[]
+    ckpt_path = joinpath(@__DIR__, "planA_v2_multiweight_transfer.ckpt.jls")
+    records_by_id = isfile(ckpt_path) ? deserialize(ckpt_path) : Dict{Int,Dict{String,Any}}()
     t0 = time()
 
     for (idx, inst) in enumerate(instances)
+        if haskey(records_by_id, idx)
+            @printf("[%2d/16] Resumed from checkpoint.\n", idx)
+            continue
+        end
         rec = Dict{String,Any}(
             "id" => idx,
             "side" => inst.side,
@@ -220,8 +236,9 @@ function main()
             P_opt, mw = eval_method(inst.prob, mname, mode, dmat, tmax, sdt, ws)
             rec["results"][mname] = Dict("P_emb_opt" => round(P_opt; digits=6), "mean_emb_w" => round(mw; digits=4))
         end
-        push!(records, rec)
-        @printf("[%2d/16 | %.1fs] %-17s w=%s | T2: base=%.3f glob=%.3f grp=%.3f anc26=%.3f all31=%.3f | T4: base=%.3f glob=%.3f grp=%.3f all31=%.3f\n",
+        records_by_id[idx] = rec
+        serialize(ckpt_path, records_by_id)
+        @printf("[%2d/16 | %.1fs] %-17s w=%s | T2: base=%.3f glob=%.3f grp=%.3f anc26=%.3f all31=%.3f | T4: base=%.3f glob=%.3f grp=%.3f anc26=%.3f all31=%.3f\n",
                 idx, time() - t0, inst.side, string(inst.w_in),
                 rec["results"]["baseline_T2"]["P_emb_opt"],
                 rec["results"]["global_T2"]["P_emb_opt"],
@@ -231,9 +248,11 @@ function main()
                 rec["results"]["baseline_T4"]["P_emb_opt"],
                 rec["results"]["global_T4"]["P_emb_opt"],
                 rec["results"]["grouped_T4"]["P_emb_opt"],
+                rec["results"]["per_ancilla_T4"]["P_emb_opt"],
                 rec["results"]["all31_T4"]["P_emb_opt"])
         flush(stdout)
     end
+    records = [records_by_id[i] for i in 1:length(instances)]
 
     # Compute aggregate summaries
     agg = Dict{String,Any}()
@@ -255,12 +274,12 @@ function main()
     out_json = joinpath(@__DIR__, "planA_v2_multiweight_transfer.json")
     out_csv = joinpath(@__DIR__, "planA_v2_multiweight_transfer.csv")
     open(out_json, "w") do io
-        println(io, to_json(Dict("instances" => records, "summary" => agg)))
+        println(io, to_json(Dict("eval_dt_us" => 0.0125, "instances" => records, "summary" => agg)))
     end
     open(out_csv, "w") do io
         cols = ["id", "side", "w_in", "k_opt", "k_gap", "opt_emb_w", "gs_gap_MHz",
                 "baseline_T2", "global_T2", "grouped_T2", "per_ancilla_T2", "all31_T2",
-                "baseline_T4", "global_T4", "grouped_T4", "all31_T4"]
+                "baseline_T4", "global_T4", "grouped_T4", "per_ancilla_T4", "all31_T4"]
         println(io, join(cols, ","))
         for r in records
             wstr = join(r["w_in"], "-")
@@ -272,6 +291,7 @@ function main()
             println(io, join(vals, ","))
         end
     end
+    isfile(ckpt_path) && rm(ckpt_path; force=true)
     println("\nSaved $out_json and $out_csv")
 end
 

@@ -53,6 +53,19 @@ def decode_udm_shots(mapping_jls: Path, shots_txt: Path, out_decoded: Path, out_
     return json.loads(out_json.read_text(encoding="utf-8"))
 
 
+def ensure_udm_decoded(mapping_jls: Path, run_dir: Path) -> dict:
+    out_decoded = run_dir / "shots_decoded_kernel.txt"
+    out_json = run_dir / "shots_udm_decode.json"
+    if (
+        out_decoded.exists()
+        and out_decoded.stat().st_size > 0
+        and out_json.exists()
+        and out_json.stat().st_size > 0
+    ):
+        return json.loads(out_json.read_text(encoding="utf-8"))
+    return decode_udm_shots(mapping_jls, run_dir / "shots_emb.txt", out_decoded, out_json)
+
+
 def lift_and_analyze(run_dir: Path, orig_info: dict, kernel_info: dict, res, orig_adj) -> dict:
     n_orig = orig_info["n"]
     orig_weights = orig_info["weights"]
@@ -127,8 +140,9 @@ def lift_and_analyze(run_dir: Path, orig_info: dict, kernel_info: dict, res, ori
         "shot_lifted_legal_rate": round(n_lifted_legal / n_shots, 6),
         "shot_orig_exact_opt_count": n_orig_exact_opt,
         "shot_orig_exact_opt_rate": round(n_orig_exact_opt / n_shots, 6),
-        "copy_line_defect_count": n_shots - n_decoded_legal,
-        "copy_line_defect_rate": round((n_shots - n_decoded_legal) / n_shots, 6),
+        "decoded_illegal_count": n_shots - n_decoded_legal,
+        "decoded_illegal_rate": round((n_shots - n_decoded_legal) / n_shots, 6),
+        "n_weight_identity_match_stage1": udm["n_weight_identity_match"],
         "n_lifted_weight_identity_match": n_weight_identity,
         "lifted_weight_histogram": {str(k): v for k, v in sorted(lifted_weight_hist.items(), reverse=True)},
         "top_kernel_outcomes": top_kernel_outcomes,
@@ -158,38 +172,44 @@ def main() -> None:
     orig_adj, _ = build_adj(n_orig, orig_edges)
     res = reduce_mwis(n_orig, orig_edges, orig_weights, enable_fold2=False)
 
+    baseline_runs: dict[str, dict] = {}
     runs_out: dict[str, dict] = {}
     csv_rows: list[dict] = []
 
-    for rname in RUN_NAMES:
+    for rname in ["baseline_T2", "grouped_T2", "per_ancilla_T2", "baseline_T4", "grouped_T4", "per_ancilla_T4"]:
         rdir = C5_DATA / rname
-        print(f"Decoding C_5 {rname} ...")
-        decode_udm_shots(
-            mapping_jls,
-            rdir / "shots_emb.txt",
-            rdir / "shots_decoded_kernel.txt",
-            rdir / "shots_udm_decode.json",
-        )
+        print(f"Ensuring decoded C_5 {rname} ...")
+        ensure_udm_decoded(mapping_jls, rdir)
         info = lift_and_analyze(rdir, orig_info, kernel_info, res, orig_adj)
-        runs_out[rname] = info
+        if rname.startswith("baseline_"):
+            baseline_runs[rname] = info
+        else:
+            runs_out[rname] = info
         qs = info["quantum_summary"]
         ds = info["shots_decoded_summary"]
+        is_base = rname.startswith("baseline_")
+        ref_base_q = baseline_runs["baseline_T2" if qs["T_max_us"] <= 2.5 else "baseline_T4"]["quantum_summary"]
         csv_rows.append({
             "name": rname,
             "mode": qs["mode"],
+            "center_control_policy": qs["center_control_policy"],
             "T_max_us": qs["T_max_us"],
-            "n_channels": qs["n_channels"],
-            "baseline_P_emb_opt": round(qs["baseline_P_emb_opt"], 6),
-            "baseline_mean_emb_w": round(qs["baseline_mean_emb_w"], 4),
+            "n_channels": 0 if is_base else qs["n_channels"],
+            "baseline_P_emb_opt": round(ref_base_q["fine_grid_P_emb_opt"], 6),
+            "baseline_mean_emb_w": round(ref_base_q["fine_grid_mean_emb_w"], 4),
             "fine_P_emb_opt": round(qs["fine_grid_P_emb_opt"], 6),
             "fine_mean_emb_w": round(qs["fine_grid_mean_emb_w"], 4),
             "overlap_fidelity": round(qs["overlap_fidelity_opt_vs_fine"], 8),
             "shot_emb_opt_rate": ds["shot_emb_opt_rate"],
             "shot_decoded_legal_rate": ds["shot_decoded_legal_rate"],
             "shot_orig_exact_opt_rate": ds["shot_orig_exact_opt_rate"],
-            "copy_line_defect_rate": ds["copy_line_defect_rate"],
+            "decoded_illegal_rate": ds["decoded_illegal_rate"],
             "max_abs_delta_MHz": qs["max_abs_delta_MHz"],
+            "boundary_delta_t0_MHz": qs["boundary_delta_t0_MHz"],
+            "boundary_delta_tT_MHz": qs["boundary_delta_tT_MHz"],
             "fg_evals": qs["fg_evals"],
+            "stopping_status": qs.get("stop_reason", qs.get("lbfgs_task", "FIXED_ITER_BUDGET")),
+            "n_weight_identity_match_stage1": ds["n_weight_identity_match_stage1"],
             "opt_wall_sec": qs["opt_wall_sec"],
         })
 
@@ -199,11 +219,23 @@ def main() -> None:
         if p.exists():
             cross_topo[f"T{t_val}"] = json.loads(p.read_text(encoding="utf-8"))
 
+    bt2_q = baseline_runs["baseline_T2"]["quantum_summary"]
+    bt4_q = baseline_runs["baseline_T4"]["quantum_summary"]
     summary = {
         "instance": orig_info["name"],
         "orig_graph": orig_info,
         "kernel_graph": kernel_info,
         "embed_summary": embed_info,
+        "baseline_reference": {
+            "integrator": "Strang-Chebyshev fine grid (dt=0.0125 us)",
+            "T2_P_emb_opt": bt2_q["fine_grid_P_emb_opt"],
+            "T2_mean_emb_w": bt2_q["fine_grid_mean_emb_w"],
+            "T2_shots_decoded_summary": baseline_runs["baseline_T2"]["shots_decoded_summary"],
+            "T4_P_emb_opt": bt4_q["fine_grid_P_emb_opt"],
+            "T4_mean_emb_w": bt4_q["fine_grid_mean_emb_w"],
+            "T4_shots_decoded_summary": baseline_runs["baseline_T4"]["shots_decoded_summary"],
+        },
+        "baseline_runs": baseline_runs,
         "cross_topology_transfer_from_K23": cross_topo,
         "runs": runs_out,
         "comparison_table": csv_rows,

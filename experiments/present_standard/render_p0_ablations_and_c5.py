@@ -1,8 +1,18 @@
-"""Render Phase 4 publication figures & 12-point standard C_5 showcase suite:
-  1. gadget-reduction/figures/fig8_ablation_and_multiweight_transfer.{png,pdf}
-  2. gadget-reduction/figures/fig9_second_topology_c5.{png,pdf}
-  3. reports/showcase-gadget-er20-c5-ancilla-grape/{GADGET_RESULT,GADGET_KERNEL_LIFT,N30_RYDBERG_DENSITY}.png
-     + PRESENTATION-REPORT.md + PRESENTATION_HASHES.json (and SHA-256 identical mirrors to DATA).
+"""Render the refactored ablation, zero-shot transfer, and C_5 second-topology figures:
+  Uniform single-column figures in gadget-reduction/figures/:
+    1. fig_k23_ablation_bars.{png,pdf}
+    2. fig_k23_ablation_convergence.{png,pdf}
+    3. fig_k23_transfer_T2.{png,pdf}         (standalone T=2.0 us transfer ↑)
+    4. fig_k23_transfer_T4.{png,pdf}         (standalone T=4.0 us transfer ↑)
+    5. fig_c5_success_rates.{png,pdf}
+    6. fig_c5_convergence.{png,pdf}
+    7. fig_c5_double_lift_rates.{png,pdf}
+    8. fig_c5_vs_k23_waveforms.{png,pdf}
+    9. fig_c5_detuning_envelope.{png,pdf}
+   10. fig_c5_top6_shots.{png,pdf}
+   11. fig_c5_lift_stage1.{png,pdf}          (1x2: Physical 30-Atom C_5 Gadget -> 5-Vertex Kernel)
+   12. fig_c5_lift_stage2.{png,pdf}          (1x2: Double-Lifted G18 -> Exact 2^18 Reference)
+   13. fig_c5_rydberg_density.{png,pdf}      (landscape N=30 site density; mirrored as N30_RYDBERG_DENSITY.png)
 """
 from __future__ import annotations
 
@@ -32,6 +42,29 @@ DENSITY_CMAP = LinearSegmentedColormap.from_list(
 )
 
 
+def configure_matplotlib() -> None:
+    plt.rcParams.update(
+        {
+            "figure.facecolor": "white",
+            "axes.facecolor": "white",
+            "savefig.facecolor": "white",
+            "font.family": "sans-serif",
+            "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
+            "font.size": 10.2,
+            "axes.titlesize": 10.8,
+            "axes.titleweight": "bold",
+            "axes.labelsize": 9.8,
+            "xtick.labelsize": 8.8,
+            "ytick.labelsize": 8.8,
+            "legend.fontsize": 8.4,
+            "axes.edgecolor": "#94A3B8",
+            "axes.linewidth": 0.9,
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
+        }
+    )
+
+
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -39,6 +72,16 @@ def sha256(path: Path) -> str:
 def read_csv_rows(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
+
+
+def _save_both(fig: plt.Figure, out_dir: Path, stem: str) -> tuple[Path, Path]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_png = out_dir / f"{stem}.png"
+    out_pdf = out_dir / f"{stem}.pdf"
+    fig.savefig(out_png, dpi=220, facecolor="white", bbox_inches="tight")
+    fig.savefig(out_pdf, facecolor="white", bbox_inches="tight")
+    plt.close(fig)
+    return out_png, out_pdf
 
 
 def compute_graph_layout(orig_json: dict, min_dist: float = 0.30) -> dict[int, tuple[float, float]]:
@@ -88,274 +131,394 @@ def compute_graph_layout(orig_json: dict, min_dist: float = 0.30) -> dict[int, t
     return {i: (float(coords[i, 0]), float(coords[i, 1])) for i in range(n)}
 
 
-def render_fig8_ablation_and_transfer(
-    ablation_csv: Path,
-    transfer_json: Path,
-    grape_data_dir: Path,
-    fig_dir: Path,
-) -> tuple[Path, Path]:
-    fig_dir.mkdir(parents=True, exist_ok=True)
+def render_ablation_bars(ablation_csv: Path, fig_dir: Path) -> tuple[Path, Path]:
+    """Standalone Fig: Five-Method Control Ablation Bars on G20 -> K_{2,3} (↑)."""
     ab_rows = {r["name"]: r for r in read_csv_rows(ablation_csv)}
-    tx_data = json.loads(transfer_json.read_text(encoding="utf-8"))
-    tx_insts = tx_data["instances"]
-
-    fig, axes = plt.subplots(2, 2, figsize=(16.0, 12.2), layout="constrained")
-    fig.patch.set_facecolor("white")
-
-    # ---- Panel (A): 5-Method Ablation on er20_cyclic_nonudg (T=2.0 & T=4.0 us) ----
-    axA = axes[0, 0]
     order_T2 = [
-        ("baseline_T2", "Base\nT=2"),
-        ("global_T2", "Global\nT=2"),
-        ("grouped_T2", "Grp 2ch\nT=2"),
-        ("per_ancilla_T2", "Anc 26ch\nT=2"),
-        ("all31_T2", "All 31ch\nT=2"),
+        ("baseline_T2", "Linear\nBase"),
+        ("global_T2", "Global\n(2ch)"),
+        ("grouped_T2", "Grouped\n(2ch)"),
+        ("per_ancilla_T2", "Site-Anc\n(26ch)"),
+        ("all31_T2", "All-Atom\n(31ch)"),
     ]
     order_T4 = [
-        ("baseline_T4", "Base\nT=4"),
-        ("global_T4", "Global\nT=4"),
-        ("grouped_T4", "Grp 2ch\nT=4"),
-        ("per_ancilla_T4", "Anc 26ch\nT=4"),
-        ("all31_T4", "All 31ch\nT=4"),
+        ("baseline_T4", "Linear\nBase"),
+        ("global_T4", "Global\n(2ch)"),
+        ("grouped_T4", "Grouped\n(2ch)"),
+        ("per_ancilla_T4", "Site-Anc\n(26ch)"),
+        ("all31_T4", "All-Atom\n(31ch)"),
     ]
-    x_pos = np.array([0, 1.08, 2.16, 3.24, 4.32, 5.9, 6.98, 8.06, 9.14, 10.22])
+    x_pos = np.array([0, 1.15, 2.30, 3.45, 4.60, 6.25, 7.40, 8.55, 9.70, 10.85])
     combined = order_T2 + order_T4
     p_emb = [100.0 * float(ab_rows[k]["fine_P_emb_opt"]) for k, _ in combined]
-    p_shot = [
-        100.0 * float(ab_rows[k]["shot_orig_exact_opt_rate"])
-        if ab_rows[k]["shot_orig_exact_opt_rate"]
-        else 0.0
-        for k, _ in combined
-    ]
-    w_bar = 0.40
-    b1 = axA.bar(x_pos - w_bar / 2, p_emb, width=w_bar, color="#2563eb", label=r"Exact $P_{\mathrm{emb,opt}}$ (31a GS)")
-    b2 = axA.bar(x_pos + w_bar / 2, p_shot, width=w_bar, color="#10b981", label="Lifted 20v MWIS W=45 (4,096 shots)")
-    b2[0].set_alpha(0.18)
+    p_shot = [100.0 * float(ab_rows[k]["shot_orig_exact_opt_rate"]) for k, _ in combined]
+    w_bar = 0.36
 
-    for idx_b, (bar, v) in enumerate(zip(b1, p_emb)):
-        axA.text(bar.get_x() + bar.get_width() / 2 - 0.02, v + 1.1, f"{v:.1f}", ha="center", va="bottom", fontsize=6.8, color="#1e3a8a")
-    for idx_b, (bar, v) in enumerate(zip(b2, p_shot)):
-        lbl = "N/A" if idx_b == 0 else f"{v:.1f}"
-        axA.text(bar.get_x() + bar.get_width() / 2 + 0.02, v + 1.1, lbl, ha="center", va="bottom", fontsize=6.7,
-                 color="#64748b" if idx_b == 0 else "#065f46")
+    fig, ax = plt.subplots(figsize=(7.0, 4.2), dpi=220, facecolor="white", layout="constrained")
+    b1 = ax.bar(x_pos - w_bar / 2, p_emb, width=w_bar, color="#2563EB", label=r"Exact 31-Atom GS $P_{\mathrm{emb,opt}}$")
+    b2 = ax.bar(x_pos + w_bar / 2, p_shot, width=w_bar, color="#10B981", label=r"Lifted 20v MWIS $W^*=45$ (4,096 shots)")
+    for bar, v in zip(b1, p_emb):
+        ax.text(bar.get_x() + bar.get_width() / 2, v + 1.4, f"{v:.1f}%", ha="center", va="bottom",
+                rotation=90, fontsize=7.4, color="#1E3A8A", fontweight="bold")
+    for bar, v in zip(b2, p_shot):
+        ax.text(bar.get_x() + bar.get_width() / 2, v + 1.4, f"{v:.1f}%", ha="center", va="bottom",
+                rotation=90, fontsize=7.4, color="#065F46", fontweight="bold")
 
-    axA.axvline(5.11, color="#64748b", ls="--", lw=1.1)
-    axA.text(2.16, 108.5, r"Fast quench ($T = 2.0\,\mu\mathrm{s}$)", ha="center", fontsize=8.8, weight="bold", color="#334155")
-    axA.text(8.06, 108.5, r"Moderate quench ($T = 4.0\,\mu\mathrm{s}$)", ha="center", fontsize=8.8, weight="bold", color="#334155")
-    axA.set_xticks(x_pos, [lbl for _, lbl in combined], fontsize=7.9)
-    axA.set_ylim(0, 128)
-    axA.set(ylabel="Exact / Lifted Success (%)", title=r"(A) Five-Method Control Ablation on er20_cyclic_nonudg ($D=1.10\times 10^6$)")
-    axA.grid(axis="y", alpha=0.25)
-    axA.legend(fontsize=8.1, loc="upper center", ncol=2, frameon=True)
+    ax.axvline(5.425, color="#64748B", ls="--", lw=1.1)
+    ax.text(2.30, 131.0, r"Fast Evolution ($T = 2.0\,\mu$s)", ha="center", fontsize=8.8, weight="bold", color="#334155")
+    ax.text(8.55, 131.0, r"Moderate Evolution ($T = 4.0\,\mu$s)", ha="center", fontsize=8.8, weight="bold", color="#334155")
+    ax.annotate("Center-lock gap:\n0.49 pp", xy=(4.025, 113.0), xytext=(4.025, 121.0),
+                ha="center", va="center", fontsize=7.5, fontweight="bold", color="#0F766E",
+                bbox=dict(boxstyle="round,pad=0.20", facecolor="#F0FDFA", edgecolor="#0D9488", lw=0.75))
+    ax.annotate("Center-lock gap:\n0.03 pp", xy=(10.275, 114.0), xytext=(10.275, 121.0),
+                ha="center", va="center", fontsize=7.5, fontweight="bold", color="#0F766E",
+                bbox=dict(boxstyle="round,pad=0.20", facecolor="#F0FDFA", edgecolor="#0D9488", lw=0.75))
+    ax.set_xticks(x_pos, [lbl for _, lbl in combined], fontsize=8.2)
+    ax.set_ylim(0, 146)
+    ax.set(ylabel="Success Probability / Rate (%)")
+    ax.set_title(r"Five-Method Control Ablation on $G_{20}\to K_{2,3}$ ($D=1.10\times 10^6$)", pad=28)
+    ax.grid(axis="y", alpha=0.25)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(fontsize=8.1, loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, frameon=True)
+    return _save_both(fig, fig_dir, "fig_k23_ablation_bars")
 
-    # ---- Panel (B): FG Convergence Curves Across Ablations ----
-    axB = axes[0, 1]
+
+def render_ablation_convergence(grape_data_dir: Path, fig_dir: Path) -> tuple[Path, Path]:
+    """Standalone Fig: Answer-blind convergence at T=4.0 us (4 key controls, ↑)."""
     curve_specs = [
-        ("global_T2", "#f59e0b", "--", "o", "Global Ω+Δ 2ch (T=2μs)"),
-        ("grouped_T2", "#0ea5e9", "--", "^", "Grp Anc 2ch (T=2μs)"),
-        ("per_ancilla_T2", "#0d9488", "--", "s", "Per-Anc 26ch (T=2μs)"),
-        ("all31_T2", "#9333ea", "--", "v", "All-31 Unlocked (T=2μs)"),
-        ("global_T4", "#d97706", "-", "o", "Global Ω+Δ 2ch (T=4μs)"),
-        ("grouped_T4", "#2563eb", "-", "^", "Grp Anc 2ch (T=4μs)"),
-        ("per_ancilla_T4", "#047857", "-", "D", "Per-Anc 26ch (T=4μs)"),
-        ("all31_T4", "#4c1d95", "-", "P", "All-31 Unlocked (T=4μs)"),
+        ("global_T4", "#D97706", "--", "o", r"Global $\Omega+\Delta$ (2ch, $T=4\,\mu$s)"),
+        ("grouped_T4", "#2563EB", "--", "^", r"Grouped Ancilla (2ch, $T=4\,\mu$s)"),
+        ("per_ancilla_T4", "#0D9488", "-", "D", r"Site-Ancilla Locked-Center (26ch, $T=4\,\mu$s)"),
+        ("all31_T4", "#7C3AED", ":", "s", r"All-Atom Unlocked Upper Bound (31ch, $T=4\,\mu$s)"),
     ]
+    fig, ax = plt.subplots(figsize=(6.5, 4.0), dpi=220, facecolor="white", layout="constrained")
     for rname, col, ls, mk, lbl in curve_specs:
         hrows = read_csv_rows(grape_data_dir / rname / "optimization_history.csv")
         fgs = [int(r["fg_eval"]) for r in hrows]
         pops = [100.0 * float(r["P_emb_opt"]) for r in hrows]
-        axB.plot(fgs, pops, color=col, ls=ls, marker=mk, markersize=3.8, lw=1.6, alpha=0.92, label=lbl)
-    axB.set_ylim(-2, 108)
-    axB.set(
-        xlabel="L-BFGS-B FG evaluation",
-        ylabel=r"Gadget ground-state probability $P_{\mathrm{emb,opt}}$ (%)",
-        title="(B) Answer-Blind Energy Optimization Convergence",
+        ax.plot(fgs, pops, color=col, ls=ls, marker=mk, markersize=4.6, lw=2.1, alpha=0.92, label=lbl)
+
+    ax.annotate(
+        "Locking all 5 centers incurs\nonly 0.03 pp gap (99.47% vs 99.50%)",
+        xy=(20, 99.47), xytext=(14.6, 88.5),
+        ha="center", va="center", fontsize=8.2, fontweight="bold", color="#0F766E",
+        bbox=dict(boxstyle="round,pad=0.28", facecolor="#F0FDFA", edgecolor="#0D9488", lw=0.85),
+        arrowprops=dict(arrowstyle="->", color="#0D9488", lw=1.0),
     )
-    axB.grid(alpha=0.25)
-    axB.legend(fontsize=7.7, loc="lower right", ncol=2, frameon=True)
+    ax.set_ylim(40, 106)
+    ax.set(
+        xlabel="Gradient-Evaluation Step",
+        ylabel=r"Exact Ground-State Probability $P_{\mathrm{emb,opt}}$ (%)",
+        title=r"Answer-Blind Convergence at $T = 4.0\,\mu$s (4 Key Controls)",
+    )
+    ax.grid(alpha=0.25)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(fontsize=8.2, loc="lower right", frameon=True)
+    return _save_both(fig, fig_dir, "fig_k23_ablation_convergence")
 
-    # ---- Panels (C) & (D): 16-Weight Zero-Shot Transfer at T=2.0 and T=4.0 us ----
-    def plot_transfer_panel(ax, methods: list[tuple[str, str, str]], t_label: str, panel_letter: str) -> None:
-        same_rows = [r for r in tx_insts if r["side"] == "same_opt_00111"]
-        flip_rows = [r for r in tx_insts if r["side"] == "flipped_opt_11000"]
-        nm = len(methods)
-        x_same = np.arange(nm, dtype=float)
-        x_flip = np.arange(nm, dtype=float) + (nm + 1.1)
-        rng = np.random.default_rng(42)
 
-        for idx_m, (mkey, mlbl, col) in enumerate(methods):
-            vals_s = np.array([100.0 * float(r["results"][mkey]["P_emb_opt"]) for r in same_rows])
-            vals_f = np.array([100.0 * float(r["results"][mkey]["P_emb_opt"]) for r in flip_rows])
-            mean_s = float(vals_s.mean())
-            mean_f = float(vals_f.mean())
+def _render_single_transfer_fig(
+    tx_insts: list[dict],
+    methods: list[tuple[str, str, str]],
+    title: str,
+    fig_dir: Path,
+    stem: str,
+) -> tuple[Path, Path]:
+    same_rows = [r for r in tx_insts if r["side"] == "same_opt_00111"]
+    flip_rows = [r for r in tx_insts if r["side"] == "flipped_opt_11000"]
+    nm = len(methods)
+    x_same = np.arange(nm, dtype=float) * 1.25
+    x_flip = np.arange(nm, dtype=float) * 1.25 + (nm * 1.25 + 0.95)
+    rng = np.random.default_rng(42)
 
-            ax.bar(x_same[idx_m], mean_s, width=0.62, color=col, alpha=0.28, edgecolor=col, linewidth=1.4)
-            ax.bar(x_flip[idx_m], mean_f, width=0.62, color=col, alpha=0.28, edgecolor=col, linewidth=1.4)
+    fig, ax = plt.subplots(figsize=(6.6, 4.0), dpi=220, facecolor="white", layout="constrained")
+    for idx_m, (mkey, _, col) in enumerate(methods):
+        vals_s = np.array([100.0 * float(r["results"][mkey]["P_emb_opt"]) for r in same_rows])
+        vals_f = np.array([100.0 * float(r["results"][mkey]["P_emb_opt"]) for r in flip_rows])
+        mean_s = float(vals_s.mean())
+        mean_f = float(vals_f.mean())
 
-            jit_s = rng.uniform(-0.14, 0.14, size=len(vals_s))
-            jit_f = rng.uniform(-0.14, 0.14, size=len(vals_f))
-            ax.scatter(x_same[idx_m] + jit_s, vals_s, s=24, color=col, edgecolors="#1e293b", linewidths=0.5, zorder=4)
-            ax.scatter(x_flip[idx_m] + jit_f, vals_f, s=24, color=col, edgecolors="#1e293b", linewidths=0.5, zorder=4)
+        ax.bar(x_same[idx_m], mean_s, width=0.66, color=col, alpha=0.28, edgecolor=col, linewidth=1.4)
+        ax.bar(x_flip[idx_m], mean_f, width=0.66, color=col, alpha=0.28, edgecolor=col, linewidth=1.4)
 
-            ax.text(x_same[idx_m], max(vals_s.max(), mean_s) + 2.0, f"μ={mean_s:.1f}%",
-                    ha="center", va="bottom", fontsize=7.6, weight="bold", color="#0f172a")
-            ax.text(x_flip[idx_m], max(vals_f.max(), mean_f) + 2.0, f"μ={mean_f:.2f}%",
-                    ha="center", va="bottom", fontsize=7.4, color="#334155")
+        jit_s = rng.uniform(-0.14, 0.14, size=len(vals_s))
+        jit_f = rng.uniform(-0.14, 0.14, size=len(vals_f))
+        ax.scatter(x_same[idx_m] + jit_s, vals_s, s=24, color=col, edgecolors="#1E293B", linewidths=0.5, zorder=4)
+        ax.scatter(x_flip[idx_m] + jit_f, vals_f, s=24, color=col, edgecolors="#1E293B", linewidths=0.5, zorder=4)
 
-        sep_x = nm + 0.05
-        ax.axvline(sep_x, color="#64748b", ls="--", lw=1.1)
-        ax.text(0.5 * (x_same[0] + x_same[-1]), 106.5, "Same-Opt Branch 00111 (n=8)",
-                ha="center", fontsize=9.0, weight="bold", color="#065f46")
-        ax.text(0.5 * (x_flip[0] + x_flip[-1]), 106.5, "Flipped-Opt Branch 11000 (n=8)",
-                ha="center", fontsize=9.0, weight="bold", color="#9a3412")
-        all_xticks = list(x_same) + list(x_flip)
-        all_xlabels = [lbl for _, lbl, _ in methods] * 2
-        ax.set_xticks(all_xticks, all_xlabels, fontsize=8.0)
-        ax.set_ylim(0, 115)
-        ax.set(
-            ylabel=r"Zero-shot $P_{\mathrm{emb,opt}}$ (%)",
-            title=f"({panel_letter}) 16-Weight Zero-Shot Transfer at {t_label} (Zero Retraining)",
-        )
-        ax.grid(axis="y", alpha=0.25)
+        ax.text(x_same[idx_m], max(vals_s.max(), mean_s) + 2.5, f"Mean\n{mean_s:.1f}%",
+                ha="center", va="bottom", fontsize=7.6, weight="bold", color="#0F172A", linespacing=0.95)
+        ax.text(x_flip[idx_m], max(vals_f.max(), mean_f) + 2.5, f"{mean_f:.2f}%",
+                ha="center", va="bottom", fontsize=7.7, color="#334155")
 
+    sep_x = 0.5 * (x_same[-1] + x_flip[0])
+    ax.axvline(sep_x, color="#64748B", ls="--", lw=1.1)
+    ax.text(0.5 * (x_same[0] + x_same[-1]), 117.0, "Same-Opt Branch 00111 (n=8)",
+            ha="center", fontsize=8.6, weight="bold", color="#065F46")
+    ax.text(0.5 * (x_flip[0] + x_flip[-1]), 117.0, "Flipped Branch 11000 (n=8)",
+            ha="center", fontsize=8.6, weight="bold", color="#9A3412")
+    all_xticks = list(x_same) + list(x_flip)
+    all_xlabels = [lbl for _, lbl, _ in methods] * 2
+    ax.set_xticks(all_xticks, all_xlabels, fontsize=7.9)
+    ax.set_ylim(0, 127)
+    ax.set(
+        ylabel=r"Zero-Shot Ground-State $P_{\mathrm{emb,opt}}$ (%)",
+        title=title,
+    )
+    ax.grid(axis="y", alpha=0.25)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    return _save_both(fig, fig_dir, stem)
+
+
+def render_transfer_split_figs(transfer_json: Path, fig_dir: Path) -> tuple[tuple[Path, Path], tuple[Path, Path]]:
+    """Split zero-shot transfer into two uniform standalone panels: T=2.0 us (5 schemes) & T=4.0 us (4 schemes)."""
+    tx_insts = json.loads(transfer_json.read_text(encoding="utf-8"))["instances"]
     methods_T2 = [
-        ("baseline_T2", "Base", "#64748b"),
-        ("global_T2", "Global\n2ch", "#f59e0b"),
-        ("grouped_T2", "Grp\n2ch", "#0ea5e9"),
-        ("per_ancilla_T2", "Anc\n26ch", "#0d9488"),
-        ("all31_T2", "All\n31ch", "#7c3aed"),
+        ("baseline_T2", "Linear\nBase", "#64748B"),
+        ("global_T2", "Global\n2ch", "#F59E0B"),
+        ("grouped_T2", "Grouped\n2ch", "#0EA5E9"),
+        ("per_ancilla_T2", "Site\n26ch", "#0D9488"),
+        ("all31_T2", "All\n31ch", "#7C3AED"),
     ]
     methods_T4 = [
-        ("baseline_T4", "Base", "#64748b"),
-        ("global_T4", "Global\n2ch", "#d97706"),
-        ("grouped_T4", "Grp\n2ch", "#2563eb"),
-        ("all31_T4", "All\n31ch", "#4c1d95"),
+        ("baseline_T4", "Linear\nBase", "#64748B"),
+        ("global_T4", "Global\n2ch", "#D97706"),
+        ("grouped_T4", "Grouped\n2ch", "#2563EB"),
     ]
-    plot_transfer_panel(axes[1, 0], methods_T2, r"$T = 2.0\,\mu\mathrm{s}$", "C")
-    plot_transfer_panel(axes[1, 1], methods_T4, r"$T = 4.0\,\mu\mathrm{s}$", "D")
-
-    fig.suptitle(
-        r"P0 Validation: Control Ablations & 16-Instance Zero-Shot Weight Transfer on 31-Atom $K_{2,3}$ Gadget",
-        fontsize=14.2, weight="bold",
+    if tx_insts and "per_ancilla_T4" in tx_insts[0]["results"]:
+        methods_T4.append(("per_ancilla_T4", "Site\n26ch", "#0D9488"))
+    methods_T4.append(("all31_T4", "All\n31ch", "#4C1D95"))
+    p_t2 = _render_single_transfer_fig(
+        tx_insts, methods_T2,
+        rf"16-Instance Zero-Shot Transfer at $T = 2.0\,\mu\mathrm{{s}}$ ({len(methods_T2)} Schemes)",
+        fig_dir, "fig_k23_transfer_T2",
     )
-    out_png = fig_dir / "fig8_ablation_and_multiweight_transfer.png"
-    out_pdf = fig_dir / "fig8_ablation_and_multiweight_transfer.pdf"
-    fig.savefig(out_png, dpi=220, facecolor="white")
-    fig.savefig(out_pdf, facecolor="white")
-    plt.close(fig)
-    return out_png, out_pdf
+    p_t4 = _render_single_transfer_fig(
+        tx_insts, methods_T4,
+        rf"16-Instance Zero-Shot Transfer at $T = 4.0\,\mu\mathrm{{s}}$ ({len(methods_T4)} Schemes)",
+        fig_dir, "fig_k23_transfer_T4",
+    )
+    return p_t2, p_t4
 
 
-def render_fig9_c5_topology(
-    c5_summary: dict,
-    c5_data_dir: Path,
-    k23_data_dir: Path,
-    fig_dir: Path,
-) -> tuple[Path, Path]:
-    fig_dir.mkdir(parents=True, exist_ok=True)
+def render_c5_success_rates(c5_summary: dict, fig_dir: Path) -> tuple[Path, Path]:
+    """Standalone Fig: C_5 Exact 30-Atom GS P_emb,opt & Cross-Topology Transfer Bars (↑)."""
     runs = c5_summary["runs"]
     xtopo = c5_summary["cross_topology_transfer_from_K23"]
-
-    fig, axes = plt.subplots(2, 2, figsize=(15.5, 11.8), layout="constrained")
-    fig.patch.set_facecolor("white")
-
-    # ---- Panel (A): C_5 Exact P_emb,opt & Cross-Topology Transfer Bars ----
-    axA = axes[0, 0]
     cats = [
-        ("Base\nT=2μs", 100.0 * xtopo["T2"]["baseline_P_emb_opt"], None),
-        ("K23→C5\nZero-Shot T=2", 100.0 * xtopo["T2"]["transfer_P_emb_opt"], None),
-        ("C5 Grp 2ch\nT=2μs", 100.0 * runs["grouped_T2"]["quantum_summary"]["fine_grid_P_emb_opt"],
+        ("Linear\nBase", 100.0 * xtopo["T2"]["baseline_P_emb_opt"], None),
+        ("K2,3->C5\nReuse", 100.0 * xtopo["T2"]["transfer_P_emb_opt"], None),
+        ("C5 Grp\n2ch", 100.0 * runs["grouped_T2"]["quantum_summary"]["fine_grid_P_emb_opt"],
          100.0 * runs["grouped_T2"]["shots_decoded_summary"]["shot_orig_exact_opt_rate"]),
-        ("C5 Anc 25ch\nT=2μs", 100.0 * runs["per_ancilla_T2"]["quantum_summary"]["fine_grid_P_emb_opt"],
+        ("C5 Anc\n25ch", 100.0 * runs["per_ancilla_T2"]["quantum_summary"]["fine_grid_P_emb_opt"],
          100.0 * runs["per_ancilla_T2"]["shots_decoded_summary"]["shot_orig_exact_opt_rate"]),
-        ("Base\nT=4μs", 100.0 * xtopo["T4"]["baseline_P_emb_opt"], None),
-        ("K23→C5\nZero-Shot T=4", 100.0 * xtopo["T4"]["transfer_P_emb_opt"], None),
-        ("C5 Grp 2ch\nT=4μs", 100.0 * runs["grouped_T4"]["quantum_summary"]["fine_grid_P_emb_opt"],
+        ("Linear\nBase", 100.0 * xtopo["T4"]["baseline_P_emb_opt"], None),
+        ("K2,3->C5\nReuse", 100.0 * xtopo["T4"]["transfer_P_emb_opt"], None),
+        ("C5 Grp\n2ch", 100.0 * runs["grouped_T4"]["quantum_summary"]["fine_grid_P_emb_opt"],
          100.0 * runs["grouped_T4"]["shots_decoded_summary"]["shot_orig_exact_opt_rate"]),
-        ("C5 Anc 25ch\nT=4μs", 100.0 * runs["per_ancilla_T4"]["quantum_summary"]["fine_grid_P_emb_opt"],
+        ("C5 Anc\n25ch", 100.0 * runs["per_ancilla_T4"]["quantum_summary"]["fine_grid_P_emb_opt"],
          100.0 * runs["per_ancilla_T4"]["shots_decoded_summary"]["shot_orig_exact_opt_rate"]),
     ]
-    xA = np.array([0, 1, 2, 3, 4.4, 5.4, 6.4, 7.4])
+    xA = np.array([0.0, 1.05, 2.25, 3.45, 4.90, 5.95, 7.15, 8.35])
     wA = 0.36
-    vals_emb = [c[1] for c in cats]
-    vals_shot = [c[2] if c[2] is not None else 0.0 for c in cats]
-    b1 = axA.bar(xA - wA / 2, vals_emb, width=wA, color="#2563eb", label=r"Exact $P_{\mathrm{emb,opt}}$ (30a GS)")
-    b2 = axA.bar(xA + wA / 2, vals_shot, width=wA, color="#10b981", label="Lifted 18v MWIS W=35 (4,096 shots)")
-    for idx_b, (bar, v) in enumerate(zip(b1, vals_emb)):
-        axA.text(bar.get_x() + bar.get_width() / 2, v + 1.2, f"{v:.1f}", ha="center", va="bottom", fontsize=7.4, color="#1e3a8a")
-    for idx_b, (bar, v) in enumerate(zip(b2, vals_shot)):
-        if cats[idx_b][2] is None:
-            bar.set_alpha(0.0)
-        else:
-            axA.text(bar.get_x() + bar.get_width() / 2, v + 1.2, f"{v:.1f}", ha="center", va="bottom", fontsize=7.3, color="#065f46")
-    axA.axvline(3.7, color="#64748b", ls="--", lw=1.1)
-    axA.text(1.5, 107.0, r"$T = 2.0\,\mu\mathrm{s}$", ha="center", fontsize=9.2, weight="bold", color="#334155")
-    axA.text(5.9, 107.0, r"$T = 4.0\,\mu\mathrm{s}$", ha="center", fontsize=9.2, weight="bold", color="#334155")
-    axA.set_xticks(xA, [c[0] for c in cats], fontsize=7.8)
-    axA.set_ylim(0, 126)
-    axA.set(ylabel="Success Probability / Rate (%)", title=r"(A) Second Topology er18_cyclic_to_c5 ($D=1.19\times 10^6$, 30 Atoms)")
-    axA.grid(axis="y", alpha=0.25)
-    axA.legend(fontsize=8.2, loc="upper center", ncol=2, frameon=True)
 
-    # ---- Panel (B): FG Convergence Curves on C_5 ----
-    axB = axes[0, 1]
-    styles_B = [
-        ("grouped_T2", "#0ea5e9", "--", "^", "C5 Grp 2ch (T=2μs)"),
-        ("per_ancilla_T2", "#0d9488", "--", "s", "C5 Anc 25ch (T=2μs)"),
-        ("grouped_T4", "#2563eb", "-", "^", "C5 Grp 2ch (T=4μs)"),
-        ("per_ancilla_T4", "#7c3aed", "-", "D", "C5 Anc 25ch (T=4μs)"),
+    fig, ax = plt.subplots(figsize=(6.8, 4.1), dpi=220, facecolor="white", layout="constrained")
+    b1_handle = None
+    b2_handle = None
+    for i, (_, v_emb, v_shot) in enumerate(cats):
+        if v_shot is None:
+            bar1 = ax.bar(xA[i], v_emb, width=wA * 1.15, color="#2563EB",
+                          label=r"Exact 30-Atom GS $P_{\mathrm{emb,opt}}$" if b1_handle is None else None)
+            if b1_handle is None:
+                b1_handle = bar1
+            ax.text(xA[i], v_emb + 1.6, f"{v_emb:.1f}", ha="center", va="bottom",
+                    fontsize=7.5, color="#1E3A8A", fontweight="bold")
+        else:
+            bar1 = ax.bar(xA[i] - wA / 2, v_emb, width=wA, color="#2563EB",
+                          label=r"Exact 30-Atom GS $P_{\mathrm{emb,opt}}$" if b1_handle is None else None)
+            bar2 = ax.bar(xA[i] + wA / 2, v_shot, width=wA, color="#10B981",
+                          label=r"Lifted 18v MWIS $W^*=35$ (4,096 shots)" if b2_handle is None else None)
+            if b1_handle is None:
+                b1_handle = bar1
+            if b2_handle is None:
+                b2_handle = bar2
+            ax.text(xA[i] - wA / 2 - 0.045, v_emb + 1.6, f"{v_emb:.1f}", ha="center", va="bottom",
+                    fontsize=7.3, color="#1E3A8A", fontweight="bold")
+            ax.text(xA[i] + wA / 2 + 0.045, v_shot + 1.6, f"{v_shot:.1f}", ha="center", va="bottom",
+                    fontsize=7.3, color="#065F46", fontweight="bold")
+    ax.axvline(4.175, color="#64748B", ls="--", lw=1.1)
+    ax.text(1.70, 108.0, r"Fast ($T = 2.0\,\mu$s)", ha="center", fontsize=8.8, weight="bold", color="#334155")
+    ax.text(6.65, 108.0, r"Moderate ($T = 4.0\,\mu$s)", ha="center", fontsize=8.8, weight="bold", color="#334155")
+    ax.set_xticks(xA, [c[0] for c in cats], fontsize=8.1)
+    ax.set_ylim(0, 127)
+    ax.set(
+        ylabel="Success Probability / Rate (%)",
+        title=r"Second Topology $G_{18}\to C_5$: Ground State & Cross-Topology Reuse",
+    )
+    ax.grid(axis="y", alpha=0.25)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(fontsize=8.0, loc="upper center", ncol=2, frameon=True)
+    return _save_both(fig, fig_dir, "fig_c5_success_rates")
+
+
+def render_c5_perf_and_lift(c5_summary: dict, fig_dir: Path) -> tuple[Path, Path]:
+    """Merged stacked 2-panel Fig for C_5: (a) GS fidelity & cross-topology reuse, (b) double-lift legality & exact MWIS."""
+    runs = c5_summary["runs"]
+    xtopo = c5_summary["cross_topology_transfer_from_K23"]
+    cats = [
+        ("Linear\nBase", 100.0 * xtopo["T2"]["baseline_P_emb_opt"], None),
+        ("K2,3->C5\nReuse", 100.0 * xtopo["T2"]["transfer_P_emb_opt"], None),
+        ("C5 Grp\n2ch", 100.0 * runs["grouped_T2"]["quantum_summary"]["fine_grid_P_emb_opt"],
+         100.0 * runs["grouped_T2"]["shots_decoded_summary"]["shot_orig_exact_opt_rate"]),
+        ("C5 Anc\n25ch", 100.0 * runs["per_ancilla_T2"]["quantum_summary"]["fine_grid_P_emb_opt"],
+         100.0 * runs["per_ancilla_T2"]["shots_decoded_summary"]["shot_orig_exact_opt_rate"]),
+        ("Linear\nBase", 100.0 * xtopo["T4"]["baseline_P_emb_opt"], None),
+        ("K2,3->C5\nReuse", 100.0 * xtopo["T4"]["transfer_P_emb_opt"], None),
+        ("C5 Grp\n2ch", 100.0 * runs["grouped_T4"]["quantum_summary"]["fine_grid_P_emb_opt"],
+         100.0 * runs["grouped_T4"]["shots_decoded_summary"]["shot_orig_exact_opt_rate"]),
+        ("C5 Anc\n25ch", 100.0 * runs["per_ancilla_T4"]["quantum_summary"]["fine_grid_P_emb_opt"],
+         100.0 * runs["per_ancilla_T4"]["shots_decoded_summary"]["shot_orig_exact_opt_rate"]),
     ]
-    for rname, col, ls, mk, lbl in styles_B:
+    xA = np.array([0.0, 1.05, 2.25, 3.45, 4.90, 5.95, 7.15, 8.35])
+    wA = 0.36
+
+    rnames = ["grouped_T2", "per_ancilla_T2", "grouped_T4", "per_ancilla_T4"]
+    rlabels = ["Grouped 2ch\nT=2.0 us", "Site-Anc 25ch\nT=2.0 us", "Grouped 2ch\nT=4.0 us", "Site-Anc 25ch\nT=4.0 us"]
+    opt_rates = [100.0 * runs[k]["shots_decoded_summary"]["shot_orig_exact_opt_rate"] for k in rnames]
+    leg_rates = [100.0 * runs[k]["shots_decoded_summary"]["shot_decoded_legal_rate"] for k in rnames]
+    xC = np.arange(len(rnames), dtype=float)
+    wC = 0.32
+
+    fig, (ax_top, ax_bot) = plt.subplots(
+        2, 1, figsize=(6.9, 6.4), dpi=220, facecolor="white",
+        gridspec_kw={"hspace": 0.44}, layout="constrained",
+    )
+
+    b1_handle, b2_handle = None, None
+    for i, (_, v_emb, v_shot) in enumerate(cats):
+        if v_shot is None:
+            bar1 = ax_top.bar(xA[i], v_emb, width=wA * 1.15, color="#2563EB",
+                              label=r"Fine-Grid 30-Atom GS $P_{\mathrm{emb,opt}}$" if b1_handle is None else None)
+            if b1_handle is None:
+                b1_handle = bar1
+            ax_top.text(xA[i], v_emb + 1.8, f"{v_emb:.1f}%", ha="center", va="bottom",
+                        rotation=90, fontsize=7.3, color="#1E3A8A", fontweight="bold")
+        else:
+            bar1 = ax_top.bar(xA[i] - wA / 2, v_emb, width=wA, color="#2563EB",
+                              label=r"Fine-Grid 30-Atom GS $P_{\mathrm{emb,opt}}$" if b1_handle is None else None)
+            bar2 = ax_top.bar(xA[i] + wA / 2, v_shot, width=wA, color="#10B981",
+                              label=r"Lifted 18v MWIS $W^*=35$ (4,096 shots)" if b2_handle is None else None)
+            if b1_handle is None:
+                b1_handle = bar1
+            if b2_handle is None:
+                b2_handle = bar2
+            ax_top.text(xA[i] - wA / 2, v_emb + 1.8, f"{v_emb:.1f}%", ha="center", va="bottom",
+                        rotation=90, fontsize=7.2, color="#1E3A8A", fontweight="bold")
+            ax_top.text(xA[i] + wA / 2, v_shot + 1.8, f"{v_shot:.1f}%", ha="center", va="bottom",
+                        rotation=90, fontsize=7.2, color="#065F46", fontweight="bold")
+    ax_top.axvline(4.175, color="#64748B", ls="--", lw=1.1)
+    ax_top.text(1.70, 124.0, r"Fast ($T = 2.0\,\mu$s)", ha="center", fontsize=8.4, weight="bold", color="#334155")
+    ax_top.text(6.65, 124.0, r"Moderate ($T = 4.0\,\mu$s)", ha="center", fontsize=8.4, weight="bold", color="#334155")
+    ax_top.set_xticks(xA, [c[0] for c in cats], fontsize=7.9)
+    ax_top.set_ylim(0, 136)
+    ax_top.set_ylabel("Success Probability / Rate (%)")
+    ax_top.set_title(r"(a) Second Topology $G_{18}\to C_5$: Ground State & Cross-Topology Reuse", loc="left", pad=24)
+    ax_top.grid(axis="y", alpha=0.25)
+    ax_top.spines["top"].set_visible(False)
+    ax_top.spines["right"].set_visible(False)
+    ax_top.legend(fontsize=7.8, loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, frameon=True)
+
+    bc1 = ax_bot.bar(xC - wC / 2, leg_rates, width=wC, color="#60A5FA", label="Legal Decoded 18v Rate")
+    bc2 = ax_bot.bar(xC + wC / 2, opt_rates, width=wC, color="#10B981", label=r"Exact Optimal MWIS $W^*=35$")
+    for bar, v in zip(bc1, leg_rates):
+        ax_bot.text(bar.get_x() + bar.get_width() / 2 - 0.03, v + 1.6, f"{v:.1f}%", ha="center", va="bottom",
+                    fontsize=7.7, weight="bold", color="#1E3A8A")
+    for bar, v in zip(bc2, opt_rates):
+        ax_bot.text(bar.get_x() + bar.get_width() / 2 + 0.03, v + 1.6, f"{v:.1f}%", ha="center", va="bottom",
+                    fontsize=7.7, weight="bold", color="#065F46")
+    ax_bot.axvline(1.5, color="#94A3B8", ls="--", lw=1.1)
+    ax_bot.set_xticks(xC, rlabels, fontsize=8.3)
+    ax_bot.set_ylim(0, 120)
+    ax_bot.set_ylabel("Decoded Rate (%)")
+    ax_bot.set_title(r"(b) Unrepaired 4,096-Shot Double-Lift Legality & Optimal Recovery on $G_{18}$", loc="left", pad=24)
+    ax_bot.grid(axis="y", alpha=0.25)
+    ax_bot.spines["top"].set_visible(False)
+    ax_bot.spines["right"].set_visible(False)
+    ax_bot.legend(fontsize=7.9, loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, frameon=True)
+    return _save_both(fig, fig_dir, "fig_c5_perf_and_lift")
+
+
+def render_c5_convergence(c5_data_dir: Path, fig_dir: Path) -> tuple[Path, Path]:
+    """Standalone Fig: Answer-blind convergence on frustrated odd cycle C_5 (legend ordered top-to-bottom)."""
+    styles = [
+        ("per_ancilla_T4", "#7C3AED", "-", "D", r"$C_5$ Site-Ancilla 25ch ($T=4.0\,\mu$s)"),
+        ("per_ancilla_T2", "#0D9488", "--", "s", r"$C_5$ Site-Ancilla 25ch ($T=2.0\,\mu$s)"),
+        ("grouped_T4", "#2563EB", "-", "^", r"$C_5$ Grouped 2ch ($T=4.0\,\mu$s)"),
+        ("grouped_T2", "#0EA5E9", "--", "o", r"$C_5$ Grouped 2ch ($T=2.0\,\mu$s)"),
+    ]
+    fig, ax = plt.subplots(figsize=(6.5, 4.0), dpi=220, facecolor="white", layout="constrained")
+    for rname, col, ls, mk, lbl in styles:
         hrows = read_csv_rows(c5_data_dir / rname / "optimization_history.csv")
         fgs = [int(r["fg_eval"]) for r in hrows]
         pops = [100.0 * float(r["P_emb_opt"]) for r in hrows]
-        axB.plot(fgs, pops, color=col, ls=ls, marker=mk, markersize=4.4, lw=1.9, label=lbl)
-    axB.set_ylim(-2, 108)
-    axB.set(
-        xlabel="L-BFGS-B FG evaluation",
-        ylabel=r"Gadget ground-state probability $P_{\mathrm{emb,opt}}$ (%)",
-        title=r"(B) Answer-Blind Convergence on Frustrated Odd Cycle $C_5$",
+        ax.plot(fgs, pops, color=col, ls=ls, marker=mk, markersize=4.6, lw=2.0, label=lbl)
+    ax.set_ylim(-2, 108)
+    ax.set(
+        xlabel="Gradient-Evaluation Step",
+        ylabel=r"Ground-State Probability $P_{\mathrm{emb,opt}}$ (%)",
+        title=r"Answer-Blind Convergence on Frustrated Odd Cycle $C_5$",
     )
-    axB.grid(alpha=0.25)
-    axB.legend(fontsize=8.4, loc="lower right")
+    ax.grid(alpha=0.25)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(fontsize=8.1, loc="center right", bbox_to_anchor=(0.985, 0.54), frameon=True)
+    return _save_both(fig, fig_dir, "fig_c5_convergence")
 
-    # ---- Panel (C): 4,096-Shot Double-Lift Breakdown ----
-    axC = axes[1, 0]
+
+def render_c5_double_lift_rates(c5_summary: dict, fig_dir: Path) -> tuple[Path, Path]:
+    """Standalone Fig: Unrepaired 4,096-shot double-lift legality & exact MWIS W*=35 on G_18."""
+    runs = c5_summary["runs"]
     rnames = ["grouped_T2", "per_ancilla_T2", "grouped_T4", "per_ancilla_T4"]
-    rlabels = ["C5 Grp 2ch\nT=2μs", "C5 Anc 25ch\nT=2μs", "C5 Grp 2ch\nT=4μs", "C5 Anc 25ch\nT=4μs"]
+    rlabels = ["Grouped 2ch\nT=2.0 us", "Site-Anc 25ch\nT=2.0 us", "Grouped 2ch\nT=4.0 us", "Site-Anc 25ch\nT=4.0 us"]
     opt_rates = [100.0 * runs[k]["shots_decoded_summary"]["shot_orig_exact_opt_rate"] for k in rnames]
-    leg_sub = [
-        100.0 * (
-            runs[k]["shots_decoded_summary"]["shot_decoded_legal_rate"]
-            - runs[k]["shots_decoded_summary"]["shot_orig_exact_opt_rate"]
-        )
-        for k in rnames
-    ]
-    def_rates = [100.0 * runs[k]["shots_decoded_summary"]["copy_line_defect_rate"] for k in rnames]
-    xC = np.arange(len(rnames))
-    axC.bar(xC, opt_rates, width=0.52, color="#10b981", label="Exact Lifted 18v MWIS (W=35)")
-    axC.bar(xC, leg_sub, width=0.52, bottom=opt_rates, color="#60a5fa", label="Legal Lifted Suboptimal (W<35)")
-    axC.bar(xC, def_rates, width=0.52, bottom=np.array(opt_rates) + np.array(leg_sub), color="#f97316", label="Copy-Line Defect (invalid)")
-    for i_c in range(len(rnames)):
-        if opt_rates[i_c] > 6.0:
-            axC.text(xC[i_c], opt_rates[i_c] / 2, f"{opt_rates[i_c]:.1f}%", ha="center", va="center", fontsize=8.4, weight="bold", color="white")
-        else:
-            axC.text(xC[i_c], opt_rates[i_c] + 1.5, f"{opt_rates[i_c]:.1f}%", ha="center", va="bottom", fontsize=7.8, weight="bold", color="#065f46")
-        axC.text(xC[i_c], 101.2, f"legal={opt_rates[i_c] + leg_sub[i_c]:.1f}%", ha="center", va="bottom", fontsize=7.8, color="#1e293b")
-    axC.set_xticks(xC, rlabels, fontsize=8.5)
-    axC.set_ylim(0, 124)
-    axC.set(ylabel="Share of 4,096 Raw Shots (%)", title="(C) 4,096-Shot Double-Lift Outcome Breakdown (No Repair)")
-    axC.grid(axis="y", alpha=0.25)
-    axC.legend(fontsize=7.9, loc="upper center", ncol=2, frameon=True)
+    leg_rates = [100.0 * runs[k]["shots_decoded_summary"]["shot_decoded_legal_rate"] for k in rnames]
+    xC = np.arange(len(rnames), dtype=float)
+    wC = 0.34
 
-    # ---- Panel (D): 2-Channel Ancilla Modulation Overlay (C_5 vs K_{2,3}) ----
-    axD = axes[1, 1]
+    fig, ax = plt.subplots(figsize=(6.5, 4.0), dpi=220, facecolor="white", layout="constrained")
+    bc1 = ax.bar(xC - wC / 2, leg_rates, width=wC, color="#60A5FA", label="Legal Decoded 18v Rate")
+    bc2 = ax.bar(xC + wC / 2, opt_rates, width=wC, color="#10B981", label=r"Exact Optimal MWIS $W^*=35$")
+    for bar, v in zip(bc1, leg_rates):
+        ax.text(bar.get_x() + bar.get_width() / 2 - 0.03, v + 1.5, f"{v:.1f}%", ha="center", va="bottom",
+                fontsize=7.8, weight="bold", color="#1E3A8A")
+    for bar, v in zip(bc2, opt_rates):
+        ax.text(bar.get_x() + bar.get_width() / 2 + 0.03, v + 1.5, f"{v:.1f}%", ha="center", va="bottom",
+                fontsize=7.8, weight="bold", color="#065F46")
+    ax.set_xticks(xC, rlabels, fontsize=8.5)
+    ax.set_ylim(0, 120)
+    ax.set(
+        ylabel="Decoded Success Rate (%)",
+        title=r"Unrepaired Double-Lift Legality & Exact Optimal on $G_{18}$",
+    )
+    ax.grid(axis="y", alpha=0.25)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(fontsize=8.2, loc="upper left", frameon=True)
+    return _save_both(fig, fig_dir, "fig_c5_double_lift_rates")
+
+
+def render_c5_vs_k23_waveforms(c5_data_dir: Path, k23_data_dir: Path, fig_dir: Path) -> tuple[Path, Path]:
+    """Standalone Fig: 2-channel boundary-zero waveforms at T=4.0 us (C_5 vs K_{2,3})."""
+    fig, ax = plt.subplots(figsize=(6.5, 4.0), dpi=220, facecolor="white", layout="constrained")
     specs_D = [
-        (c5_data_dir / "grouped_T2" / "best_pulse.csv", "#0ea5e9", "#f59e0b", "--", "C5", "T=2μs"),
-        (c5_data_dir / "grouped_T4" / "best_pulse.csv", "#2563eb", "#dc2626", "-", "C5", "T=4μs"),
-        (k23_data_dir / "grouped_T4" / "best_pulse.csv", "#475569", "#9333ea", ":", "K2,3", "T=4μs"),
+        (c5_data_dir / "grouped_T4" / "best_pulse.csv", "#2563EB", "#DC2626", "-", r"$C_5$ (frustrated)"),
+        (k23_data_dir / "grouped_T4" / "best_pulse.csv", "#64748B", "#9333EA", "--", r"$K_{2,3}$ (bipartite)"),
     ]
-    for pcsv, col_c, col_e, ls, topo, tlbl in specs_D:
+    for pcsv, col_c, col_e, ls, topo in specs_D:
         prows = read_csv_rows(pcsv)
         cols = list(prows[0].keys())
         ch_cols = [c for c in cols if c.endswith("_delta_MHz")]
@@ -365,216 +528,125 @@ def render_fig9_c5_topology(
         t_f = np.concatenate(([0.0], t_m / t_max_p, [1.0]))
         d_ch = np.concatenate(([0.0], [float(r[ch_cols[0]]) for r in prows], [0.0]))
         d_en = np.concatenate(([0.0], [float(r[ch_cols[1]]) for r in prows], [0.0]))
-        axD.plot(t_f, d_ch, color=col_c, ls=ls, lw=1.9, label=f"{topo} Chain ({tlbl})")
-        axD.plot(t_f, d_en, color=col_e, ls=ls, lw=1.6, label=f"{topo} End ({tlbl})")
-    axD.axhline(0.0, color="#111827", lw=1.3, ls="-.", label=r"Locked centers ($\delta_c\equiv 0$)")
-    axD.set(
-        xlabel="Normalized time t / T_max",
-        ylabel=r"Learned ancilla offset $\delta_a(t)/2\pi$ (MHz)",
-        title=r"(D) Boundary-Zero 2-Channel Waveforms ($C_5$ vs $K_{2,3}$)",
+        ax.plot(t_f, d_ch, color=col_c, ls=ls, lw=2.1, label=f"{topo}: Chain")
+        ax.plot(t_f, d_en, color=col_e, ls=ls, lw=1.8, label=f"{topo}: Endpoint")
+    ax.axhline(0.0, color="#111827", lw=1.3, ls=":", label=r"Locked centers ($\delta_c\equiv 0$)")
+    ax.set_ylim(-1.08, 1.25)
+    ax.set(
+        xlabel=r"Normalized Evolution Time $t / T_{\max}$",
+        ylabel=r"Ancilla Detuning Offset $\delta_a(t)/2\pi$ (MHz)",
+        title=r"2-Channel Boundary-Zero Waveforms at $T=4.0\,\mu$s ($C_5$ vs. $K_{2,3}$)",
     )
-    axD.grid(alpha=0.25)
-    axD.legend(fontsize=7.6, loc="lower left", ncol=2)
+    ax.grid(alpha=0.25)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(fontsize=8.0, loc="upper center", ncol=2, frameon=True)
+    return _save_both(fig, fig_dir, "fig_c5_vs_k23_waveforms")
 
-    fig.suptitle(
-        r"Second Irreducible Topology Validation: Edge-Preserving Reduction $\to$ 30-Atom Weighted $C_5$ Gadget",
-        fontsize=14.0, weight="bold",
+
+def render_c5_detuning_envelope(run_dir: Path, run_info: dict, fig_dir: Path) -> tuple[Path, Path]:
+    """Standalone Fig: C_5 pure ancilla detuning offsets delta_a(t)/2pi (raw unsmoothed, MHz) vs. 5 locked centers."""
+    qs = run_info["quantum_summary"]
+    t_max = float(qs["T_max_us"])
+    pulse_rows = read_csv_rows(run_dir / "best_pulse.csv")
+    atom_det_rows = read_csv_rows(run_dir / "best_atom_detuning_MHz.csv")
+
+    t_mid = np.array([float(r["t_mid_us"]) for r in pulse_rows])
+    t_full = np.concatenate(([0.0], t_mid, [t_max]))
+
+    pcols = list(pulse_rows[0].keys())
+    cen_cols = [c for c in atom_det_rows[0].keys() if "center_locked" in c]
+    anc_cols_hi = [c for c in pcols if c.startswith("anc_") and "_w28_delta_MHz" in c]
+    anc_cols_lo = [c for c in pcols if c.startswith("anc_") and "_w14_delta_MHz" in c]
+    assert len(cen_cols) == 5 and len(anc_cols_hi) == 18 and len(anc_cols_lo) == 7, (
+        f"Unexpected C5 counts: centers={len(cen_cols)}, w28={len(anc_cols_hi)}, w14={len(anc_cols_lo)}"
     )
-    out_png = fig_dir / "fig9_second_topology_c5.png"
-    out_pdf = fig_dir / "fig9_second_topology_c5.pdf"
-    fig.savefig(out_png, dpi=220, facecolor="white")
-    fig.savefig(out_pdf, facecolor="white")
-    plt.close(fig)
-    return out_png, out_pdf
+
+    mat_hi = np.array([[float(r[c]) for c in anc_cols_hi] for r in pulse_rows])
+    mat_lo = np.array([[float(r[c]) for c in anc_cols_lo] for r in pulse_rows])
+    full_hi = np.vstack([np.zeros((1, mat_hi.shape[1])), mat_hi, np.zeros((1, mat_hi.shape[1]))])
+    full_lo = np.vstack([np.zeros((1, mat_lo.shape[1])), mat_lo, np.zeros((1, mat_lo.shape[1]))])
+
+    fig, ax = plt.subplots(figsize=(6.8, 4.4), dpi=220, facecolor="white", layout="constrained")
+    ax.axhspan(-0.72, 0.72, color="#F8FAFC", alpha=0.6, zorder=0)
+
+    hi_min, hi_max, hi_mean = full_hi.min(axis=1), full_hi.max(axis=1), full_hi.mean(axis=1)
+    lo_min, lo_max, lo_mean = full_lo.min(axis=1), full_lo.max(axis=1), full_lo.mean(axis=1)
+
+    ax.fill_between(t_full, hi_min, hi_max, color="#0EA5E9", alpha=0.22,
+                    label=rf"Chain ancillas ({len(anc_cols_hi)} sites, $w=28$, $\tilde{{w}}=0.824$)", zorder=1)
+    ax.plot(t_full, hi_min, color="#0284C7", lw=0.85, alpha=0.65, zorder=2)
+    ax.plot(t_full, hi_max, color="#0284C7", lw=0.85, alpha=0.65, zorder=2)
+    ax.plot(t_full, hi_mean, color="#0369A1", lw=2.0, label="Chain ancillas (raw group mean)", zorder=4)
+
+    ax.fill_between(t_full, lo_min, lo_max, color="#F59E0B", alpha=0.20,
+                    label=rf"Endpoint ancillas ({len(anc_cols_lo)} sites, $w=14$, $\tilde{{w}}=0.412$)", zorder=1)
+    ax.plot(t_full, lo_min, color="#D97706", lw=0.85, alpha=0.65, ls=":", zorder=2)
+    ax.plot(t_full, lo_max, color="#D97706", lw=0.85, alpha=0.65, ls=":", zorder=2)
+    ax.plot(t_full, lo_mean, color="#B45309", lw=2.0, ls="-.", label="Endpoint ancillas (raw group mean)", zorder=4)
+
+    ax.axhline(0.0, color="#111827", ls="--", lw=1.5,
+               label=rf"5 locked centers ($\delta_c\equiv 0$ atop $\tilde{{w}}_c\Delta_{{\mathrm{{base}}}}$)", zorder=5)
+
+    max_abs = max(float(np.max(np.abs(full_hi))), float(np.max(np.abs(full_lo))))
+    ax.text(0.985, 0.04,
+            rf"Raw unsmoothed optimizer output | $\max|\delta_a|/2\pi = {max_abs:.3f}\,\mathrm{{MHz}}$" + "\n" +
+            r"Total detuning: $\Delta_i(t)=\tilde{w}_i\Delta_{\mathrm{base}}(t)+\delta_i(t)$",
+            transform=ax.transAxes, ha="right", va="bottom", fontsize=7.4, color="#334155",
+            bbox=dict(boxstyle="round,pad=0.26", facecolor="white", edgecolor="#CBD5E1", lw=0.75))
+
+    ax.set_xlim(0.0, t_max)
+    ax.set_ylim(-0.76, 0.76)
+    ax.grid(alpha=0.25)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(fontsize=7.3, loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, labelspacing=0.24, frameon=True)
+    ax.set(
+        xlabel=r"Evolution Time $t$ ($\mu$s)",
+        ylabel=r"Pure Ancilla Offset $\delta_a(t)/2\pi$ (MHz)",
+    )
+    ax.set_title(rf"$C_5$ Site-Ancilla (25ch) Pure Detuning Offsets ($T={t_max:.1f}\,\mu$s, Raw)", pad=44)
+    return _save_both(fig, fig_dir, "fig_c5_detuning_envelope")
 
 
-def render_c5_gadget_result(
-    run_name: str,
-    run_dir: Path,
-    run_info: dict,
-    orig_json: dict,
-    kern_json: dict,
-    embed_info: dict,
-    out_dir: Path,
-) -> Path:
+def render_c5_top6_shots(run_info: dict, fig_dir: Path) -> tuple[Path, Path]:
+    """Standalone Fig: Top-6 raw observed decoded C_5 kernel outcomes from 4,096 shots (↑)."""
     qs = run_info["quantum_summary"]
     dl = run_info["shots_decoded_summary"]
     t_max = float(qs["T_max_us"])
 
-    pulse_rows = read_csv_rows(run_dir / "best_pulse.csv")
-    atom_det_rows = read_csv_rows(run_dir / "best_atom_detuning_MHz.csv")
-    hist_rows = read_csv_rows(run_dir / "optimization_history.csv")
-
-    t_mid = np.array([float(r["t_mid_us"]) for r in pulse_rows])
-    t_full = np.concatenate(([0.0], t_mid, [t_max]))
-    om_mid = np.array([float(r["omega_MHz"]) for r in pulse_rows])
-    om_full = np.concatenate(([0.0], om_mid, [0.0]))
-    db_mid = np.array([float(r["delta_base_MHz"]) for r in pulse_rows])
-    db_full = np.concatenate(([db_mid[0]], db_mid, [db_mid[-1]]))
-
-    fig, axes = plt.subplots(3, 2, figsize=(15, 14), layout="constrained")
-    fig.patch.set_facecolor("white")
-
-    ax = axes[0, 0]
-    ax.plot(t_full, om_full, color="#2563eb", lw=2.0, label="Optimized run (global Omega fixed)")
-    ax.plot(t_full, om_full, "--", color="#f97316", lw=1.4, label="Initial baseline sweep")
-    ax.legend(fontsize=9)
-    ax.set(xlabel="Time (\u03bcs)", ylabel="\u03a9_re / 2\u03c0 (MHz)",
-           title="Physical pulse channel: omega_re (untouched by ancilla-GRAPE)")
-
-    ax = axes[1, 0]
-    ax.plot(t_full, np.zeros_like(t_full), color="#2563eb", lw=2.0, label="Optimized (real drive = 0)")
-    ax.plot(t_full, np.zeros_like(t_full), "--", color="#f97316", lw=1.4, label="Initial = 0")
-    ax.set_ylim(-1.0, 1.0)
-    ax.legend(fontsize=9)
-    ax.set(xlabel="Time (\u03bcs)", ylabel="\u03a9_im / 2\u03c0 (MHz)", title="Physical pulse channel: omega_im")
-
-    ax = axes[2, 0]
-    ax.plot(t_full, 1.0 * db_full, "--", color="#94a3b8", lw=1.4, label=r"Initial reference ($\tilde{w}=1.0$)")
-    ax.plot(t_full, 0.411765 * db_full, ":", color="#94a3b8", lw=1.4, label=r"Initial ancilla endpoint ($\tilde{w}=0.41$)")
-
-    all_cols = list(atom_det_rows[0].keys())
-    cen_cols = [c for c in all_cols if "center_locked" in c]
-    anc_cols = [c for c in all_cols if "ancilla_grape" in c]
-    anc_w_vals = sorted({int(c.split("_w")[-1]) for c in anc_cols}, reverse=True)
-    max_anc_w, min_anc_w = anc_w_vals[0], anc_w_vals[-1]
-    anc_cols_hi = [c for c in anc_cols if c.endswith(f"_w{max_anc_w}")]
-    anc_cols_lo = [c for c in anc_cols if c.endswith(f"_w{min_anc_w}")]
-
-    mat_hi = np.array([[float(r[c]) for c in anc_cols_hi] for r in atom_det_rows])
-    mat_lo = np.array([[float(r[c]) for c in anc_cols_lo] for r in atom_det_rows])
-    wt_hi = max_anc_w / float(max(max_anc_w, 34))
-    wt_lo = min_anc_w / float(max(max_anc_w, 34))
-    # Infer exact w_tilde boundaries from last slice ratio
-    wt_hi_exact = round(float(mat_hi[-1, 0]) / float(db_mid[-1]), 4)
-    wt_lo_exact = round(float(mat_lo[-1, 0]) / float(db_mid[-1]), 4)
-
-    for mat_g, wt_g, fc, lc, lbl_tag in (
-        (mat_hi, wt_hi_exact, "#0ea5e9", "#0284c7", f"chain w={max_anc_w} ({len(anc_cols_hi)}x)"),
-        (mat_lo, wt_lo_exact, "#f59e0b", "#d97706", f"end w={min_anc_w} ({len(anc_cols_lo)}x)"),
-    ):
-        gmin = np.concatenate(([wt_g * db_full[0]], mat_g.min(axis=1), [wt_g * db_full[-1]]))
-        gmax = np.concatenate(([wt_g * db_full[0]], mat_g.max(axis=1), [wt_g * db_full[-1]]))
-        gmean = np.concatenate(([wt_g * db_full[0]], mat_g.mean(axis=1), [wt_g * db_full[-1]]))
-        ax.fill_between(t_full, gmin, gmax, color=fc, alpha=0.22, label=f"GRAPE {lbl_tag} spread")
-        ax.plot(t_full, gmean, color=lc, lw=1.9, label=f"GRAPE {lbl_tag} mean")
-
-    c_styles = [("#1e3a8a", "-"), ("#4338ca", "-."), ("#7c3aed", (0, (4, 1.5, 1, 1.5))), ("#be123c", ":"), ("#0f766e", (0, (2, 1)))]
-    seen_cw = set()
-    for c in cen_cols:
-        arr = np.array([float(r[c]) for r in atom_det_rows])
-        wt = round(arr[-1] / db_mid[-1], 3)
-        if wt in seen_cw:
-            continue
-        col, ls = c_styles[len(seen_cw) % len(c_styles)]
-        seen_cw.add(wt)
-        full_arr = np.concatenate(([wt * db_full[0]], arr, [wt * db_full[-1]]))
-        ax.plot(t_full, full_arr, color=col, ls=ls, lw=1.7, label=rf"Center LOCKED ($\tilde{{w}}$={wt:.2f})")
-
-    ax.legend(fontsize=7.1, loc="upper left", ncol=1)
-    ax.set(
-        xlabel="Time (\u03bcs)",
-        ylabel="\u0394_i / 2\u03c0 (MHz)",
-        title=r"Local detuning: locked centers ($\delta_c\equiv 0$) vs GRAPE ancillas ($\delta_a(0)=\delta_a(T)=0$)",
-    )
-
-    ax_hist = axes[0, 1]
-    fgs = [int(r["fg_eval"]) for r in hist_rows]
-    e_costs = [float(r["energy_cost"]) for r in hist_rows]
-    ax_hist.plot(fgs, e_costs, ".-", color="#2563eb", lw=1.8, markersize=6.5,
-                 label=r"Energy cost $-\langle W_{\mathrm{emb}}\rangle$ (answer-blind)")
-    opt_emb_w = int(qs["opt_emb_weight"])
-    ax_hist.axhline(-opt_emb_w, color="#8b5cf6", ls=":", lw=1.7,
-                    label=f"Classical exact gadget optimum = -{opt_emb_w}")
-    ax_hist.annotate(
-        f"Init baseline\n<W>={qs['baseline_mean_emb_w']:.2f}\nP_opt={100*qs['baseline_P_emb_opt']:.1f}%",
-        (fgs[0], e_costs[0]),
-        xytext=(36, -24),
-        textcoords="offset points",
-        fontsize=8.3,
-        color="#475569",
-        arrowprops=dict(arrowstyle="->", color="#94a3b8", lw=0.8),
-    )
-    best_fg_idx = int(np.argmin(e_costs))
-    ax_hist.annotate(
-        f"Fine-grid verified\n<W>={qs['fine_grid_mean_emb_w']:.2f}\nP_opt={100*qs['fine_grid_P_emb_opt']:.2f}%",
-        (fgs[best_fg_idx], e_costs[best_fg_idx]),
-        xytext=(-125, 24),
-        textcoords="offset points",
-        fontsize=8.5,
-        weight="bold",
-        color="#1e3a8a",
-        arrowprops=dict(arrowstyle="->", color="#1e3a8a", lw=0.9),
-    )
-    ax_hist.set_ylim(min(-opt_emb_w - 2.5, min(e_costs) - 2.5), max(e_costs) + 3.0)
-    ax_hist.legend(fontsize=8.6, loc="upper right")
-    ax_hist.set(
-        xlabel="L-BFGS-B FG evaluation (not accepted iter)",
-        ylabel="Gadget energy cost (-\u27e8W_emb\u27e9)",
-        title=f"Ancilla-GRAPE convergence ({run_name}, M={qs['n_channels']} ancilla channels, T={t_max:.1f} \u03bcs)",
-    )
-
-    ax_top = axes[1, 1]
+    fig, ax = plt.subplots(figsize=(6.5, 4.0), dpi=220, facecolor="white", layout="constrained")
     pat = re.compile(r"^([01]+)\(legal=([01]),w=(\d+)\)$")
     labels, pcts, cols = [], [], []
-    for item in dl["top_kernel_outcomes"][:10]:
+    for item in dl["top_kernel_outcomes"][:6]:
         m = pat.match(item["state"])
         assert m
         bs, leg, w = m.group(1), int(m.group(2)), int(m.group(3))
-        labels.append(f"{bs}  W={w}" + ("" if leg == 1 else "  invalid"))
+        labels.append(f"{bs}  (W_K={w})" + ("" if leg == 1 else " [defect]"))
         pcts.append(100.0 * float(item["rate"]))
-        cols.append("#32936f" if leg == 1 else "#e58f65")
-    bars = ax_top.barh(labels[::-1], pcts[::-1], color=cols[::-1])
-    ax_top.bar_label(bars, fmt="%.2f%%", padding=3, fontsize=8.8)
-    ax_top.set_xlim(0, max(pcts) * 1.24)
-    ax_top.tick_params(axis="y", labelsize=8.8)
-    ax_top.set(
-        xlabel="Observed frequency across 4,096 raw shots (%)",
-        title=r"Top decoded $C_5$ kernel states from 4,096 shots (green: independent)",
+        cols.append("#10B981" if leg == 1 else "#F97316")
+    bars = ax.barh(labels[::-1], pcts[::-1], color=cols[::-1], height=0.60)
+    ax.bar_label(bars, fmt="%.2f%%", padding=5, fontsize=9.0, fontweight="bold")
+    ax.set_xlim(0, max(pcts) * 1.23)
+    ax.tick_params(axis="y", labelsize=9.2)
+    ax.grid(axis="x", alpha=0.25)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.set(
+        xlabel="Observed Frequency Across 4,096 Unrepaired Shots (%)",
+        title=rf"Decoded $C_5$ Outcomes (Top-6 of 4,096 Shots, 25ch $T={t_max:.1f}\,\mu$s)",
     )
-
-    ax_sum = axes[2, 1]
-    ax_sum.axis("off")
-    r0_n = embed_info["route0_direct"]["n_emb"]
-    r2_n = embed_info["route2_kernel"]["n_emb"]
-    n_shots = int(dl["n_shots"])
-    kw_opt = int(kern_json["opt_weight"])
-    offset = int(orig_json["opt_weight"]) - kw_opt
-    text = (
-        f"Ancilla-Only GRAPE ({run_name}) on er18_cyclic_to_c5 -> 30-atom C_5 Gadget\n\n"
-        f"Red Line 1 (Locked centers): 5 centers {qs['center_atoms_locked']} strictly at w_tilde * Delta_base(t);\n"
-        f"  {qs['n_channels']} ancilla channels modulated with sin^2(pi*t/T) so delta_a(0)=delta_a(T)=0 (H(T) intact).\n"
-        f"Red Line 2 (Answer-blind): Minimize -<W_emb> + {qs['lambda_smooth']:.5f}*smooth (zero bitstring knowledge).\n"
-        f"Edge-preserving 4-rule reduction: 18v (41e, 2-connected leaf-free) -> 5v C_5 (enable_fold2=False), offset={offset}\n"
-        f"King's-grid gadget: {r2_n} atoms / {qs['m_emb']} edges (vs {r0_n} direct, -{100*(1-r2_n/r0_n):.2f}% atoms), D={qs['D']:,}\n\n"
-        f"Optimization: {qs['iters_accepted']} accepted iters, {qs['fg_evals']} FG evals ({qs['opt_wall_sec']:.1f}s)\n"
-        f"  max|delta_a| = {qs['max_abs_delta_MHz']:.3f} MHz | dt_opt={qs['dt_opt_us']:.5f} us -> dt_verify={qs['dt_verify_us']:.5f} us\n"
-        f"  Fine-grid verification: overlap={qs['overlap_fidelity_opt_vs_fine']:.6f}, max|dP|={qs['max_prob_diff_opt_vs_fine']:.2e}, norm_err={qs['norm_err_fine']:.2e}\n"
-        f"  Exact P_emb,opt: {100*qs['baseline_P_emb_opt']:.2f}% (baseline) -> {100*qs['fine_grid_P_emb_opt']:.2f}% (verified)\n"
-        f"  <W_emb>: {qs['baseline_mean_emb_w']:.2f} -> {qs['fine_grid_mean_emb_w']:.2f} / {opt_emb_w}\n\n"
-        f"{n_shots:,} raw projective shots (NO classical repair):\n"
-        f"  Exact 30-atom GS: {100*dl['shot_emb_opt_rate']:.2f}% ({dl['shot_emb_opt_count']}/{n_shots})\n"
-        f"  Decoded legal on C_5 & lifted legal on 18v: {100*dl['shot_decoded_legal_rate']:.2f}% ({dl['shot_decoded_legal_count']}/{n_shots})\n"
-        f"  Exact 18v original MWIS W={orig_json['opt_weight']} ({kw_opt}+{offset}): {100*dl['shot_orig_exact_opt_rate']:.2f}% ({dl['shot_orig_exact_opt_count']}/{n_shots})\n"
-        f"  Gadget copy-line defect (invalid): {100*dl['copy_line_defect_rate']:.2f}% ({dl['copy_line_defect_count']}/{n_shots})\n"
-    )
-    ax_sum.text(0.0, 1.0, text, va="top", fontsize=8.4, wrap=True)
-
-    out_path = out_dir / "GADGET_RESULT.png"
-    fig.savefig(out_path, dpi=160, facecolor="white")
-    plt.close(fig)
-    return out_path
+    return _save_both(fig, fig_dir, "fig_c5_top6_shots")
 
 
-def render_c5_kernel_lift(
-    run_name: str,
+def render_c5_lift_stage1(
     run_info: dict,
-    orig_json: dict,
     kern_json: dict,
     g_emb,
     emb_rows: list[dict[str, str]],
-    out_dir: Path,
-) -> Path:
+    fig_dir: Path,
+) -> tuple[Path, Path]:
+    """Split 1x2 Stage 1: Physical 30-Atom C_5 Gadget -> Decoded 5-Vertex Pentagon Kernel."""
     qs = run_info["quantum_summary"]
     dl = run_info["shots_decoded_summary"]
     centers = qs["center_atoms_locked"]
@@ -584,26 +656,16 @@ def render_c5_kernel_lift(
     assert qs["top10_fine"][0]["is_opt"]
     opt_emb_sel = {i for i, ch in enumerate(opt_emb_bs) if ch == "1"}
     kern_sel = set(kern_json["opt_vertices"])
-    lifted_sel = set(dl["best_lifted_solution"]["vertices"])
-    classical_sel = set(orig_json["opt_vertices"])
-    assert lifted_sel == classical_sel
 
-    retained_direct = set(kern_json["kernel_to_internal"])
-    restored_other = sorted(lifted_sel - (retained_direct & lifted_sel))
-    offset = int(orig_json["opt_weight"]) - int(kern_json["opt_weight"])
+    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(7.4, 4.45), dpi=220, facecolor="white")
+    fig.subplots_adjust(left=0.03, right=0.97, bottom=0.14, top=0.81, wspace=0.10)
 
-    fig, axes = plt.subplots(1, 4, figsize=(24, 8.8))
-    fig.patch.set_facecolor("white")
-    fig.subplots_adjust(left=0.02, right=0.98, bottom=0.25, top=0.84, wspace=0.08)
-
-    # Panel 1: 30-atom King's-grid GS
-    ax0 = axes[0]
     emb_pos = {int(r["idx"]): (float(r["grid_x"]), float(r["grid_y"])) for r in emb_rows}
     for i, nbrs in enumerate(g_emb.adj):
         for j in nbrs:
             if i < j:
                 ax0.plot([emb_pos[i][0], emb_pos[j][0]], [emb_pos[i][1], emb_pos[j][1]],
-                         c="#9aaabd", lw=0.75, alpha=0.55, zorder=0)
+                         c="#9AAABD", lw=0.8, alpha=0.55, zorder=0)
     xs_g = [emb_pos[int(r["idx"])][0] for r in emb_rows]
     ys_g = [emb_pos[int(r["idx"])][1] for r in emb_rows]
     xmid = 0.5 * (min(xs_g) + max(xs_g))
@@ -612,251 +674,235 @@ def render_c5_kernel_lift(
         x, y = emb_pos[i]
         sel = i in opt_emb_sel
         is_c = i in center_to_k
-        col = ("#2563eb" if sel else "#eef2f7") if is_c else ("#60a5fa" if sel else "#eef2f7")
-        ec = "#1e3a8a" if is_c else ("#1d4ed8" if sel else "#64748b")
-        sz = 230 if is_c else (115 if sel else 70)
-        lw = 2.0 if is_c else 0.9
+        col = ("#2563EB" if sel else "#EEF2F7") if is_c else ("#60A5FA" if sel else "#EEF2F7")
+        ec = "#1E3A8A" if is_c else ("#1D4ED8" if sel else "#64748B")
+        sz = 155 if is_c else (80 if sel else 50)
+        lw = 1.7 if is_c else 0.85
         ax0.scatter(x, y, s=sz, c=col, edgecolors=ec, linewidths=lw, zorder=2)
         if is_c:
             k = center_to_k[i]
             vid = kern_json["kernel_to_internal"][k]
             if y >= max(ys_g) - 0.6:
-                dx, dy, ha = 0, 15, "center"
+                dx, dy, ha, va = 0, 12, "center", "bottom"
             else:
-                dx = 14 if x >= xmid else -14
-                dy = -7 if y <= min(ys_g) + 0.6 else 7
+                dx = 11 if x >= xmid else -11
+                dy = -5 if y <= min(ys_g) + 0.6 else 5
                 ha = "left" if dx > 0 else "right"
-            ax0.annotate(
-                f"k{k}/v{vid}\n(a{i})", (x, y), xytext=(dx, dy), textcoords="offset points",
-                ha=ha, va="center", fontsize=7.6, weight="bold", color="#1e3a8a", zorder=4,
-            )
-    ax0.set_xlim(min(xs_g) - 1.8, max(xs_g) + 2.2)
-    ax0.set_ylim(min(ys_g) - 1.5, max(ys_g) + 1.4)
+                va = "center"
+            ax0.annotate(f"k{k}/v{vid}\n(a{i})", (x, y), xytext=(dx, dy), textcoords="offset points",
+                         ha=ha, va=va, fontsize=7.5, weight="bold", color="#1E3A8A", zorder=4)
+    ax0.set_xlim(min(xs_g) - 2.3, max(xs_g) + 2.5)
+    ax0.set_ylim(min(ys_g) - 1.5, max(ys_g) + 3.0)
     ax0.set_aspect("equal")
     ax0.axis("off")
     ax0.set_title(
-        f"1. Weighted King's-grid gadget: 30 atoms\n"
-        f"W_emb={qs['opt_emb_weight']}, p_exact={100*qs['fine_grid_P_emb_opt']:.2f}% (shots {100*dl['shot_emb_opt_rate']:.2f}%)",
-        fontsize=11.3,
+        f"(a) Physical King's-Grid Gadget (30 Atoms)\n"
+        f"W_emb={qs['opt_emb_weight']}, P_opt={100*qs['fine_grid_P_emb_opt']:.2f}% (shots {100*dl['shot_emb_opt_rate']:.2f}%)",
+        fontsize=9.8, pad=8,
     )
 
-    # Panel 2: Decoded 5v C_5 kernel on a regular pentagon
-    ax1 = axes[1]
     k_pos = {
         k: (0.72 * float(np.cos(np.pi / 2 - 2 * np.pi * k / 5)), 0.72 * float(np.sin(np.pi / 2 - 2 * np.pi * k / 5)))
         for k in range(5)
     }
     for u, v in kern_json["edges"]:
-        ax1.plot([k_pos[u][0], k_pos[v][0]], [k_pos[u][1], k_pos[v][1]], c="#9aaabd", lw=1.25, alpha=0.70, zorder=0)
+        ax1.plot([k_pos[u][0], k_pos[v][0]], [k_pos[u][1], k_pos[v][1]], c="#9AAABD", lw=1.25, alpha=0.70, zorder=0)
     for k, (x, y) in k_pos.items():
         sel = k in kern_sel
         vid = kern_json["kernel_to_internal"][k]
-        ax1.scatter(x, y, s=340, c="#2563eb" if sel else "#eef2f7",
-                    edgecolors="#1e3a8a" if sel else "#64748b", lw=1.2, zorder=2)
-        dy_off = 15 if y >= -0.1 else -24
-        ax1.annotate(
-            f"k{k} / v{vid}\nw{kern_json['weights'][k]} (a{centers[k]})",
-            (x, y), xytext=(0, dy_off), textcoords="offset points", ha="center", fontsize=8.2, zorder=3,
-        )
-    ax1.set_xlim(-1.25, 1.25)
-    ax1.set_ylim(-1.15, 1.15)
+        ax1.scatter(x, y, s=260, c="#2563EB" if sel else "#EEF2F7",
+                    edgecolors="#1E3A8A" if sel else "#64748B", lw=1.2, zorder=2)
+        dy_off, va_txt = (12, "bottom") if y >= -0.1 else (-13, "top")
+        ax1.annotate(f"k{k} / v{vid}\nw={kern_json['weights'][k]} (a{centers[k]})",
+                     (x, y), xytext=(0, dy_off), textcoords="offset points", ha="center", va=va_txt,
+                     fontsize=7.9, linespacing=0.92, zorder=3)
+    ax1.set_xlim(-1.22, 1.22)
+    ax1.set_ylim(-1.12, 1.12)
     ax1.set_aspect("equal")
     ax1.axis("off")
     ax1.set_title(
-        f"2. Decoded $C_5$ kernel: 5 vertices (rank #1)\n"
-        f"W={kern_json['opt_weight']}, p(decoded)={100*dl['shot_decoded_opt_rate']:.2f}% ({dl['shot_decoded_opt_count']:,}/4,096 shots)",
-        fontsize=11.3,
+        rf"(b) Decoded $C_5$ Kernel (5 Vertices)" + "\n"
+        rf"$W_K={kern_json['opt_weight']}$, rate={100*dl['shot_decoded_opt_rate']:.2f}% ({dl['shot_decoded_opt_count']:,}/4,096)",
+        fontsize=9.8,
     )
 
-    # Panel 3 & 4: Double-lifted 18v ER non-UDG & Independent classical exact reference
+    corresp = "  |  ".join(f"a{centers[k]}->k{k}->v{kern_json['kernel_to_internal'][k]}" for k in sorted(kern_sel))
+    fig.text(
+        0.5, 0.045,
+        f"Selected kernel mapping: {corresp}   (blue = selected in 4,096 unrepaired shots)",
+        ha="center", fontsize=8.2, color="#334155",
+    )
+    return _save_both(fig, fig_dir, "fig_c5_lift_stage1")
+
+
+def render_c5_lift_stage2(
+    run_info: dict,
+    orig_json: dict,
+    kern_json: dict,
+    fig_dir: Path,
+) -> tuple[Path, Path]:
+    """Split 1x2 Stage 2: Edge-Preserving Double-Lifted G18 vs. Exact 2^18 Reference."""
+    dl = run_info["shots_decoded_summary"]
+    lifted_sel = set(dl["best_lifted_solution"]["vertices"])
+    classical_sel = set(orig_json["opt_vertices"])
+    assert lifted_sel == classical_sel
+
+    retained_direct = set(kern_json["kernel_to_internal"])
+    restored_other = sorted(lifted_sel - (retained_direct & lifted_sel))
+    offset = int(orig_json["opt_weight"]) - int(kern_json["opt_weight"])
+
+    fig, (ax2, ax3) = plt.subplots(1, 2, figsize=(7.4, 4.4), dpi=220, facecolor="white")
+    fig.subplots_adjust(left=0.03, right=0.97, bottom=0.15, top=0.84, wspace=0.08)
+
     o_pos = compute_graph_layout(orig_json)
-    for panel, ax in ((2, axes[2]), (3, axes[3])):
+    for panel, ax in ((2, ax2), (3, ax3)):
         for u, v in orig_json["edges"]:
-            ax.plot([o_pos[u][0], o_pos[v][0]], [o_pos[u][1], o_pos[v][1]], c="#9aaabd", lw=0.85, alpha=0.45, zorder=0)
+            ax.plot([o_pos[u][0], o_pos[v][0]], [o_pos[u][1], o_pos[v][1]], c="#9AAABD", lw=0.85, alpha=0.45, zorder=0)
         for v, (x, y) in o_pos.items():
             sel = v in (lifted_sel if panel == 2 else classical_sel)
             if panel == 2:
                 if sel:
-                    col, ec = ("#2563eb", "#1e3a8a") if v in retained_direct else ("#f59e0b", "#92400e")
-                    sz, lw = 230, 1.4
+                    col, ec = ("#2563EB", "#1E3A8A") if v in retained_direct else ("#F59E0B", "#92400E")
+                    sz, lw = 165, 1.3
                 else:
-                    col = "#eef2f7"
-                    ec = "#2563eb" if v in retained_direct else "#64748b"
-                    sz = 110 if v in retained_direct else 80
-                    lw = 1.6 if v in retained_direct else 0.85
+                    col = "#EEF2F7"
+                    ec = "#2563EB" if v in retained_direct else "#64748B"
+                    sz = 85 if v in retained_direct else 62
+                    lw = 1.5 if v in retained_direct else 0.85
             else:
-                col = "#8b5cf6" if sel else "#eef2f7"
-                ec = "#4c1d95" if sel else "#64748b"
-                sz, lw = (230 if sel else 80), 0.9
+                col = "#8B5CF6" if sel else "#EEF2F7"
+                ec = "#4C1D95" if sel else "#64748B"
+                sz, lw = (165 if sel else 62), 0.9
             ax.scatter(x, y, s=sz, c=col, edgecolors=ec, linewidths=lw, zorder=2)
-            label = f"v{v}\nw{orig_json['weights'][v]}" if (sel or v in retained_direct) else f"v{v}"
-            ax.annotate(
-                label, (x, y), xytext=(0, 8 if sel else 6), textcoords="offset points", ha="center",
-                fontsize=7.3 if sel else 6.6,
-                color="#1d4ed8" if (panel == 2 and not sel and v in retained_direct) else "#111827",
-                zorder=3,
-            )
+            label = f"v{v}\nw={orig_json['weights'][v]}" if (sel or v in retained_direct) else f"v{v}"
+            ax.annotate(label, (x, y), xytext=(0, 7 if sel else 5.5), textcoords="offset points", ha="center",
+                        fontsize=7.0 if sel else 6.6, linespacing=0.88,
+                        color="#1D4ED8" if (panel == 2 and not sel and v in retained_direct) else "#111827", zorder=3)
         ax.set_xlim(-1.26, 1.26)
-        ax.set_ylim(-1.24, 1.28)
+        ax.set_ylim(-1.22, 1.26)
         ax.set_aspect("equal")
         ax.axis("off")
 
-    axes[2].set_title(
-        f"3. Double-lifted 2-connected non-UDG: 18v (41e)\n"
-        f"W={dl['best_lifted_solution']['weight']} = {kern_json['opt_weight']} + offset {offset} ({len(lifted_sel)} vertices selected)",
-        fontsize=11.3,
+    ax2.set_title(
+        f"(a) Double-Lifted Non-UDG $G_{{18}}$ (18v, 41e)\n"
+        f"W={dl['best_lifted_solution']['weight']} = {kern_json['opt_weight']} + offset {offset} ({len(lifted_sel)} vertices)",
+        fontsize=9.8,
     )
-    axes[3].set_title(
-        f"4. Independent classical exact reference\n"
-        f"Original MWIS W={orig_json['opt_weight']} (unique, exact $2^{{18}}$ enum)",
-        fontsize=11.3,
-    )
-
-    fig.suptitle(
-        rf"Ancilla-Only GRAPE ({run_name}, T={qs['T_max_us']:.1f} $\mu$s): 30-atom King's-grid -> 5v $C_5$ (edge-preserving) -> 18v cyclic ER non-UDG",
-        fontsize=15.0,
+    ax3.set_title(
+        f"(b) Independent Exact Classical Reference\n"
+        rf"MWIS $W^*={orig_json['opt_weight']}$ (unique, exact $2^{{18}}$ enumeration)",
+        fontsize=9.8,
     )
 
-    corresp = ";   ".join(f"a{centers[k]} -> k{k} -> v{kern_json['kernel_to_internal'][k]}" for k in sorted(kern_sel))
-    fig.text(0.5, 0.17, f"Selected double-lift correspondence (0-based): {corresp}", ha="center", fontsize=10.3)
     fig.text(
-        0.5, 0.125,
-        "Blue: direct retained from C_5 kernel (v0, v4)   |   Orange: restored via nbr_dom / pendant_fold / simplicial_fold   |   Purple: exact opt",
-        ha="center", fontsize=10.0,
+        0.5, 0.048,
+        "Blue: direct kernel (v0, v4)   |   Amber: local-rule restored ("
+        + ",".join(f"v{v}" for v in restored_other) + f", +{offset})   |   Purple: exact reference",
+        ha="center", fontsize=8.0, color="#334155",
     )
-    fig.text(
-        0.5, 0.08,
-        f"Restored original vertices ({len(restored_other)}): {', '.join(f'v{v}' for v in restored_other)}   |   offset {offset} = {orig_json['opt_weight']} - {kern_json['opt_weight']}",
-        ha="center", fontsize=9.8,
-    )
-    fig.text(
-        0.5, 0.04,
-        "Probabilities belong to the 30-atom King's-grid quantum evolution (4,096 raw shots, no repair). The 18-vertex non-UDG was not directly quantum-evolved.",
-        ha="center", fontsize=9.8, color="#475569",
-    )
-
-    out_path = out_dir / "GADGET_KERNEL_LIFT.png"
-    fig.savefig(out_path, dpi=170, facecolor="white")
-    plt.close(fig)
-    return out_path
+    return _save_both(fig, fig_dir, "fig_c5_lift_stage2")
 
 
 def render_c5_rydberg_density(
-    run_name: str,
     run_dir: Path,
     run_info: dict,
     kern_json: dict,
     g_emb,
     emb_rows: list[dict[str, str]],
+    fig_dir: Path,
     out_dir: Path,
-) -> Path:
+) -> tuple[Path, Path]:
+    """Landscape N=30 Rydberg Excitation Density (y horizontal, x vertical)."""
     qs = run_info["quantum_summary"]
-    dl = run_info["shots_decoded_summary"]
     centers = qs["center_atoms_locked"]
     center_to_k = {a: k for k, a in enumerate(centers)}
 
     dens_rows = read_csv_rows(run_dir / "site_densities.csv")
     dens_map = {int(r["atom_idx"]): float(r["rydberg_density"]) for r in dens_rows}
-    pts_raw = np.array([[float(r["pos_x_um"]), float(r["pos_y_um"])] for r in emb_rows])
-    pts = pts_raw - pts_raw.min(axis=0) + np.array([5.0, 5.0])
+
+    raw_y = np.array([float(r["pos_y_um"]) for r in emb_rows])
+    raw_x = np.array([float(r["pos_x_um"]) for r in emb_rows])
+    pts = np.column_stack([raw_y - raw_y.min() + 5.0, raw_x - raw_x.min() + 5.0])
     dens = np.array([dens_map[int(r["idx"])] for r in emb_rows])
 
-    fig, ax = plt.subplots(1, 1, figsize=(8.2, 8.6), layout="constrained")
-    fig.patch.set_facecolor("white")
-
+    fig, ax = plt.subplots(1, 1, figsize=(6.6, 4.5), dpi=220, facecolor="white", layout="constrained")
     for i, nbrs in enumerate(g_emb.adj):
         for j in nbrs:
             if i < j:
-                ax.plot(pts[[i, j], 0], pts[[i, j], 1], color="#c8cfda", lw=1.25, zorder=1)
+                ax.plot(pts[[i, j], 0], pts[[i, j], 1], color="#C8CFDA", lw=1.2, zorder=1)
 
     c_idx = [int(r["idx"]) for r in emb_rows if int(r["idx"]) in center_to_k]
-    ax.scatter(
-        pts[c_idx, 0], pts[c_idx, 1],
-        s=620, facecolors="none", edgecolors="#1e3a8a", lw=2.0, zorder=2,
-        label="Locked center atom (k0..k4)",
-    )
-    dots = ax.scatter(
-        pts[:, 0], pts[:, 1],
-        c=dens, vmin=0.0, vmax=1.0, cmap=DENSITY_CMAP,
-        s=340, edgecolors="#263141", lw=0.85, zorder=3,
-    )
+    ax.scatter(pts[c_idx, 0], pts[c_idx, 1], s=255, facecolors="none", edgecolors="#1E3A8A", lw=1.9,
+               zorder=2, label="Locked logical center")
+    dots = ax.scatter(pts[:, 0], pts[:, 1], c=dens, vmin=0.0, vmax=1.0, cmap=DENSITY_CMAP,
+                      s=140, edgecolors="#263141", lw=0.8, zorder=3)
 
-    xmid = 0.5 * (pts[:, 0].min() + pts[:, 0].max())
-    for i, ((x, y), p) in enumerate(zip(pts, dens)):
-        ax.annotate(
-            f"{i}", (x, y), xytext=(0, 0), textcoords="offset points",
-            ha="center", va="center", weight="bold", fontsize=8.5,
-            color="black" if p > 0.22 else "white", zorder=4,
-        )
-        ax.annotate(
-            f"{p:.2f}", (x, y), xytext=(0, -13), textcoords="offset points",
-            ha="center", va="top", color="#242f40", fontsize=7.5, zorder=4,
-        )
+    label_offsets = {
+        0: (-13, 0, "right", "center"),
+        1: (-13, 0, "right", "center"),
+        7: (0, 13, "center", "bottom"),
+        18: (-12, 10, "right", "bottom"),
+        27: (13, 0, "left", "center"),
+    }
+    for i, ((px, py), p) in enumerate(zip(pts, dens)):
+        ax.annotate(f"{i}", (px, py), xytext=(0, 0), textcoords="offset points", ha="center", va="center",
+                    weight="bold", fontsize=7.0, color="black" if p > 0.22 else "white", zorder=4)
+        y_den_off = -10.5 if i in center_to_k else -7.8
+        ax.annotate(f"{p:.2f}", (px, py), xytext=(0, y_den_off), textcoords="offset points", ha="center", va="top",
+                    color="#242F40", fontsize=6.2, zorder=4)
         if i in center_to_k:
             k = center_to_k[i]
             vid = kern_json["kernel_to_internal"][k]
-            if y >= pts[:, 1].max() - 1.5:
-                dx, dy, ha = 0, 18, "center"
-            else:
-                dx = 18 if x > xmid else -18
-                dy = 8
-                ha = "left" if dx > 0 else "right"
-            ax.annotate(
-                f"k{k}(v{vid})", (x, y), xytext=(dx, dy), textcoords="offset points",
-                ha=ha, va="center", fontsize=8.6, weight="bold", color="#1e3a8a", zorder=5,
-            )
+            dx, dy, ha, va = label_offsets[i]
+            ax.annotate(f"k{k}(v{vid})", (px, py), xytext=(dx, dy), textcoords="offset points",
+                        ha=ha, va=va, fontsize=8.0, weight="bold", color="#1E3A8A", zorder=5)
 
-    pad = 6.0
-    ax.set_xlim(pts[:, 0].min() - pad - 1.5, pts[:, 0].max() + pad + 3.0)
-    ax.set_ylim(pts[:, 1].min() - pad, pts[:, 1].max() + pad)
+    ax.set_xlim(pts[:, 0].min() - 12.0, pts[:, 0].max() + 12.0)
+    ax.set_ylim(pts[:, 1].min() - 6.0, pts[:, 1].max() + 7.5)
     ax.set_aspect("equal")
-    ax.set_xlabel("x (\u03bcm)")
-    ax.set_ylabel("y (\u03bcm)")
-    ax.legend(loc="upper left", fontsize=8.8, frameon=True, markerscale=0.52)
+    ax.set_xlabel(r"Long Axis $y$ ($\mu$m)")
+    ax.set_ylabel(r"Short Axis $x$ ($\mu$m)")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(loc="upper left", fontsize=8.2, frameon=True, markerscale=0.55)
     ax.set_title(
-        f"C_5 Ancilla-GRAPE ({run_name}, T = {qs['T_max_us']:.1f} \u03bcs, D = {qs['D']:,})\n"
-        f"a = {qs['a_um']:.2f} \u03bcm, Rb = {qs['Rb_um']:.2f} \u03bcm, P_emb,opt = {100*qs['fine_grid_P_emb_opt']:.2f}%, "
-        f"P_orig,opt (shots) = {100*dl['shot_orig_exact_opt_rate']:.2f}%",
-        fontsize=10.0,
+        rf"$G_{{18}}\to C_5$ Site Excitation $\langle n_i \rangle$ (30 Atoms, 25ch, $T={qs['T_max_us']:.1f}\,\mu$s, "
+        rf"$P_{{\mathrm{{emb,opt}}}}={100*qs['fine_grid_P_emb_opt']:.2f}\%$)",
+        fontsize=10.2, fontweight="bold", pad=8,
     )
-    cbar = fig.colorbar(dots, ax=ax, fraction=0.048, pad=0.03)
-    cbar.set_label(r"Rydberg excitation probability $\langle n_i \rangle$ (fine-grid wavefunction)")
-    fig.suptitle(
-        rf"N30 $C_5$ Ancilla-GRAPE ({run_name}) • Site-resolved Rydberg density",
-        fontsize=11.8, weight="bold",
-    )
+    cbar = fig.colorbar(dots, ax=ax, fraction=0.038, pad=0.025)
+    cbar.set_label(r"Rydberg Excitation $\langle n_i \rangle$", fontsize=9.2)
 
-    out_path = out_dir / "N30_RYDBERG_DENSITY.png"
-    fig.savefig(out_path, dpi=170, facecolor="white")
-    plt.close(fig)
-    return out_path
+    out_png, out_pdf = _save_both(fig, fig_dir, "fig_c5_rydberg_density")
+    shutil.copy2(out_png, out_dir / "N30_RYDBERG_DENSITY.png")
+    return out_png, out_pdf
 
 
 def write_c5_report(best_name: str, summary: dict, report_dir: Path, hashes: dict[str, str]) -> None:
     rows = summary["comparison_table"]
-    xt = summary["cross_topology_transfer_from_K23"]
+    best_q = summary["runs"][best_name]["quantum_summary"]
+    best_d = summary["runs"][best_name]["shots_decoded_summary"]
+    opt_emb_w = int(best_q["opt_emb_weight"])
+    opt_orig_w = int(best_d["best_lifted_solution"]["exact_opt_weight"])
     lines = [
-        f"# Second-Topology Showcase: `er18_cyclic_to_c5` (Best: `{best_name}`)",
+        f"# Second-Topology Showcase: $G_{{18}} \\to C_5$ (Best: `{best_name}`)",
         "",
-        "Generated strictly following [RESULT_PRESENTATION_STANDARD.md](../../docs/notes/RESULT_PRESENTATION_STANDARD.md) and both red lines.",
+        "All baselines & GRAPE runs evaluated on unified Strang-Chebyshev fine grid ($\\Delta t = 0.0125\\,\\mu$s or $0.00833\\,\\mu$s; 4,096 shots).",
         "",
-        "## $C_5$ 30-Atom Weighted Gadget (`D = 1,192,038`, 5 Locked Centers `[0, 27, 18, 1, 7]`)",
-        "",
-        "| Run | Channels | $T_{\\max}$ ($\\mu$s) | Base $P_{\\text{emb,opt}}$ | Fine $P_{\\text{emb,opt}}$ | $\\langle W_{\\text{emb}}\\rangle$ / 347 | 4,096-Shot `W=35` | Decoded Legal | Defect |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        f"| Run | Policy | $M$ | $T_{{\\max}}$ ($\\mu$s) | Base $P_{{\\text{{emb,opt}}}}$ | Fine $P_{{\\text{{emb,opt}}}}$ | $\\langle W_{{\\text{{emb}}}}\\rangle$ / {opt_emb_w} | 4,096-Shot $W^*={opt_orig_w}$ | Legal | Illegal |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in rows:
         lines.append(
-            f"| `{r['name']}` | {r['n_channels']} | {r['T_max_us']:.1f} | {100*r['baseline_P_emb_opt']:.2f}% | "
+            f"| `{r['name']}` | `{r['center_control_policy']}` | {r['n_channels']} | {r['T_max_us']:.1f} | {100*r['baseline_P_emb_opt']:.2f}% | "
             f"{100*r['fine_P_emb_opt']:.2f}% | {r['fine_mean_emb_w']:.2f} | {100*r['shot_orig_exact_opt_rate']:.2f}% | "
-            f"{100*r['shot_decoded_legal_rate']:.2f}% | {100*r['copy_line_defect_rate']:.2f}% |"
+            f"{100*r['shot_decoded_legal_rate']:.2f}% | {100*r['decoded_illegal_rate']:.2f}% |"
         )
     lines.extend([
         "",
-        "## Cross-Topology Zero-Shot Transfer ($K_{2,3}$ 2-ch $\\to C_5$)",
-        "",
-        f"- **T = 2.0 $\\mu$s**: `{100*xt['T2']['baseline_P_emb_opt']:.2f}%` $\\to$ **`{100*xt['T2']['transfer_P_emb_opt']:.2f}%`** (`{xt['T2']['gain_P_opt_ratio']:.2f}x`, `{xt['T2']['gain_P_opt_pp']:+.2f} pp`)",
-        f"- **T = 4.0 $\\mu$s**: `{100*xt['T4']['baseline_P_emb_opt']:.2f}%` $\\to$ **`{100*xt['T4']['transfer_P_emb_opt']:.2f}%`** (`{xt['T4']['gain_P_opt_ratio']:.2f}x`, `{xt['T4']['gain_P_opt_pp']:+.2f} pp`)",
+        "Notes:",
+        "- `4,096-Shot W*` is obtained from center-atom readout and two-stage exact lift-back without classical repair; this does not require all ancillas to sit in the embedded ground state and can therefore slightly exceed `Fine P_emb,opt`.",
+        "- All GRAPE runs exited cleanly at fixed L-BFGS-B iteration caps (`STOP: TOTAL NO. of ITERATIONS REACHED LIMIT`, recorded under `stopping_status` and `fg_evals` in `planA_v3_c5_summary.json`).",
         "",
         "## SHA-256 Verification",
         "",
@@ -869,8 +915,8 @@ def write_c5_report(best_name: str, summary: dict, report_dir: Path, hashes: dic
 
 
 def main() -> None:
+    configure_matplotlib()
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--fig8-only", action="store_true")
     ap.add_argument("--k23-data", type=Path, default=Path(r"D:\Desktop\DATA\gadget-runs\planA_v2_ancilla_grape"))
     ap.add_argument("--c5-data", type=Path, default=Path(r"D:\Desktop\DATA\gadget-runs\planA_v3_c5"))
     ap.add_argument("--ablation-csv", type=Path, default=REPO / "gadget-reduction" / "planA_v2_ablation_summary.csv")
@@ -880,40 +926,55 @@ def main() -> None:
     ap.add_argument("--out-dir", type=Path, default=REPO / "reports" / "showcase-gadget-er20-c5-ancilla-grape")
     args = ap.parse_args()
 
-    f8_png, f8_pdf = render_fig8_ablation_and_transfer(
-        args.ablation_csv, args.transfer_json, args.k23_data, args.fig_dir
-    )
-    print(json.dumps({"fig8_png": str(f8_png), "fig8_pdf": str(f8_pdf), "sha256": sha256(f8_png)}, indent=2))
-    if args.fig8_only:
-        return
+    ab_bars_png, _ = render_ablation_bars(args.ablation_csv, args.fig_dir)
+    ab_conv_png, _ = render_ablation_convergence(args.k23_data, args.fig_dir)
+    (tx_t2_png, _), (tx_t4_png, _) = render_transfer_split_figs(args.transfer_json, args.fig_dir)
 
     c5_summary = json.loads(args.c5_summary_json.read_text(encoding="utf-8"))
-    f9_png, f9_pdf = render_fig9_c5_topology(c5_summary, args.c5_data, args.k23_data, args.fig_dir)
-
     runs = c5_summary["runs"]
     best_name = max(runs.keys(), key=lambda k: runs[k]["quantum_summary"]["fine_grid_P_emb_opt"])
     best_dir = args.c5_data / best_name
     best_info = runs[best_name]
     orig_json = c5_summary["orig_graph"]
     kern_json = c5_summary["kernel_graph"]
-    embed_info = c5_summary["embed_summary"]
     g_emb = bridge.read_metis(args.c5_data / "kernel_emb.metis")
     emb_rows = read_csv_rows(args.c5_data / "emb_coords.csv")
 
+    p_c5_succ, _ = render_c5_success_rates(c5_summary, args.fig_dir)
+    p_c5_conv, _ = render_c5_convergence(args.c5_data, args.fig_dir)
+    p_c5_dl, _ = render_c5_double_lift_rates(c5_summary, args.fig_dir)
+    p_c5_perf_lift, _ = render_c5_perf_and_lift(c5_summary, args.fig_dir)
+    p_c5_wf, _ = render_c5_vs_k23_waveforms(args.c5_data, args.k23_data, args.fig_dir)
+    p_c5_env, _ = render_c5_detuning_envelope(best_dir, best_info, args.fig_dir)
+    p_c5_top, _ = render_c5_top6_shots(best_info, args.fig_dir)
+    p_c5_lift1, _ = render_c5_lift_stage1(best_info, kern_json, g_emb, emb_rows, args.fig_dir)
+    p_c5_lift2, _ = render_c5_lift_stage2(best_info, orig_json, kern_json, args.fig_dir)
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    p_res = render_c5_gadget_result(best_name, best_dir, best_info, orig_json, kern_json, embed_info, args.out_dir)
-    p_lift = render_c5_kernel_lift(best_name, best_info, orig_json, kern_json, g_emb, emb_rows, args.out_dir)
-    p_dens = render_c5_rydberg_density(best_name, best_dir, best_info, kern_json, g_emb, emb_rows, args.out_dir)
+    p_c5_dens, _ = render_c5_rydberg_density(best_dir, best_info, kern_json, g_emb, emb_rows, args.fig_dir, args.out_dir)
 
-    hashes = {p.name: sha256(p) for p in (p_res, p_lift, p_dens, f9_png)}
-    for p in (p_res, p_lift, p_dens, f9_png):
-        dst = args.c5_data / p.name
-        shutil.copy2(p, dst)
-        assert sha256(dst) == hashes[p.name]
+    mirrored = [args.out_dir / "N30_RYDBERG_DENSITY.png"]
+    for src_p in (
+        ab_bars_png, ab_conv_png, tx_t2_png, tx_t4_png,
+        p_c5_succ, p_c5_conv, p_c5_dl, p_c5_perf_lift, p_c5_wf,
+        p_c5_env, p_c5_top, p_c5_lift1, p_c5_lift2, p_c5_dens,
+    ):
+        dst_rep = args.out_dir / src_p.name
+        shutil.copy2(src_p, dst_rep)
+        mirrored.append(dst_rep)
+
+    hashes = {}
+    for p in mirrored:
+        h = sha256(p)
+        dst_dat = args.c5_data / p.name
+        shutil.copy2(p, dst_dat)
+        assert sha256(dst_dat) == h, f"DATA mirror SHA mismatch on {p.name}"
+        if p.name != "N30_RYDBERG_DENSITY.png":
+            assert sha256(args.fig_dir / p.name) == h, f"Figures mirror SHA mismatch on {p.name}"
+        hashes[p.name] = h
 
     (args.out_dir / "PRESENTATION_HASHES.json").write_text(json.dumps(hashes, indent=2) + "\n", encoding="utf-8")
     write_c5_report(best_name, c5_summary, args.out_dir, hashes)
-    print(json.dumps({"c5_best_run": best_name, "fig9_png": str(f9_png), "hashes": hashes}, indent=2))
+    print(json.dumps({"best_run": best_name, "hashes": hashes}, indent=2))
 
 
 if __name__ == "__main__":

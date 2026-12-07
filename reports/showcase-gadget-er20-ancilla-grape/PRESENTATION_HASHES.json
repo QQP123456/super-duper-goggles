@@ -1,6 +1,13 @@
 {
-  "GADGET_RESULT.png": "2e0f7ab7f717333b196d03ed75612cc83247bfc7ce423f0048e5c778663f693d",
-  "GADGET_KERNEL_LIFT.png": "1ab32bea4fed18a8bf010e84fed1d44b72a6261065f0b7f377bd62ea69fa3235",
-  "N31_RYDBERG_DENSITY.png": "9cf0e1c5df9b611c64b073972d162f9bb060a355a2a72b26b358df2e633d3ebc",
-  "fig7_ancilla_grape_4way_comparison.png": "b5da121edc1074a0649015a135bd3c66cf9cdf6455987002af6388c7d1c77fbe"
+  "N31_RYDBERG_DENSITY.png": "ad20cce2153cb3da5379efd5c4eff7aacc53a18b13da5485cae7fe113644a38b",
+  "fig_k23_convergence.png": "86141b925d6e8fbbb4091aa7f0f6714066b79afc0a956e3972bc1cbd32fc9892",
+  "fig_k23_success_rates.png": "20e7cde0e4fc9740db3920969af0d64fbcf886b1069deb0882918865e4934b3c",
+  "fig_k23_trap_suppression.png": "077cbc2c0fd0fc1419ae9bee7e44813caf5ff8a37a74f3dee1ecb26a9e1a665a",
+  "fig_k23_perf_and_traps.png": "6af37b7bcee63dc8cab056fbcd01de97ce28ca374598c225e8b900407d45f63a",
+  "fig_k23_mechanism_waveform.png": "c191686c913d7950a311f677e92b922a2865b07154c4a7520d09c48c67f2d827",
+  "fig_k23_detuning_envelope.png": "7d8d4dc5d7a405b77528b8ea2aa15fc9bceae9b3c9345ff94bf587f3914638be",
+  "fig_k23_top6_shots.png": "c128f21aa93aedc5ed382f48bf62a0c30392eedce3945da86f7443b112967f6e",
+  "fig_k23_lift_stage1.png": "73b3a197a4dd6817b58ebc97a31282ba53e07200c60f6fee428c8f15fdf9ff56",
+  "fig_k23_lift_stage2.png": "c096c2a3cfa3525fac7f7d791bbf4ad39493c63fc3b002832a6c48e292fa5203",
+  "fig_k23_rydberg_density.png": "ad20cce2153cb3da5379efd5c4eff7aacc53a18b13da5485cae7fe113644a38b"
 }

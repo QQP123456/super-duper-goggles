@@ -1037,8 +1037,8 @@ function run_benchmark(prob::ProblemData)
     end
 end
 
-function run_grad_check(prob::ProblemData)
-    println("\n=== Exact Discrete Finite-Difference Gradient Check ===")
+function run_grad_check(prob::ProblemData; out_dir::String=raw"D:\Desktop\DATA\gadget-runs\planA_v2_ancilla_grape")
+    println("\n=== Stratified Discrete Finite-Difference Gradient Check (grouped & per_ancilla) ===")
     ws = Workspace(prob.D, Threads.nthreads())
     T_max = 2.0
     dt_target = 0.025
@@ -1046,19 +1046,47 @@ function run_grad_check(prob::ProblemData)
     all_psis = [Vector{ComplexF64}(undef, prob.D) for _ in 1:(sched.K * sched.q + 1)]
     phi_buf = Vector{ComplexF64}(undef, prob.D)
     Random.seed!(42)
+    modes_summary = Dict{String,Any}[]
     for mode in ["grouped", "per_ancilla"]
         atom_to_ch, ch_names = build_channel_map(prob.n, prob.center_atoms, prob.emb_weights, mode)
         M = length(ch_names)
         lambda_smooth = 0.01 / M
         u = 2π .* (0.6 .* randn(M, sched.K))
         res = evaluate_fg(prob, sched, u, atom_to_ch, lambda_smooth, ws, all_psis, phi_buf)
-        idxs = randperm(M * sched.K)[1:2]
-        h = 1e-4
+        # Select 6 stratified coordinates spanning all channel roles & boundary/interior slices
+        ch_names_len = M
+        idxs = if mode == "grouped"
+            [M * (1 - 1) + 1, M * (10 - 1) + 1, M * (div(sched.K, 2) - 1) + 1,
+             M * (12 - 1) + 2, M * (28 - 1) + 2, M * (sched.K - 1) + 2]
+        else
+            cset = Set(prob.center_atoms)
+            chain_chs = Int[]
+            end_chs = Int[]
+            max_anc_w = maximum(prob.emb_weights[i] for i in 1:prob.n if !((i - 1) in cset))
+            ch_i = 0
+            for i in 1:prob.n
+                (i - 1) in cset && continue
+                ch_i += 1
+                if prob.emb_weights[i] == max_anc_w
+                    push!(chain_chs, ch_i)
+                else
+                    push!(end_chs, ch_i)
+                end
+            end
+            slices = [1, 8, 16, 24, 33, sched.K]
+            picks_m = [chain_chs[1], end_chs[1], chain_chs[cld(length(chain_chs), 2)],
+                       end_chs[cld(length(end_chs), 2)], chain_chs[end], end_chs[end]]
+            [M * (slices[k] - 1) + picks_m[k] for k in 1:6]
+        end
+        h_base = 1e-4
         max_rel = 0.0
+        max_abs = 0.0
+        coord_logs = Dict{String,Any}[]
         println("\nMode = $mode (M=$M, K=$(sched.K), q=$(sched.q), dt=$(sched.dt), total_cost=$(round(res.total_cost; digits=6))):")
         for flat_i in idxs
             m = ((flat_i - 1) % M) + 1
             s = ((flat_i - 1) ÷ M) + 1
+            h = clamp(h_base / max(sched.win[s], 1e-3), h_base, 5e-2)
             up = copy(u); up[m, s] += h
             um = copy(u); um[m, s] -= h
             # Forward-only cost for finite difference
@@ -1077,18 +1105,30 @@ function run_grad_check(prob::ProblemData)
             end
             fd = (Jp - Jm) / (2.0 * h)
             ag = res.grad_u[m, s]
-            rel = abs(ag - fd) / max(1e-12, abs(fd), abs(ag))
+            abs_e = abs(ag - fd)
+            rel = abs_e / max(1e-12, abs(fd), abs(ag))
             max_rel = max(max_rel, rel)
-            @printf("  param(m=%2d, s=%2d, win=%.4f): analytic=%+.8f | fd=%+.8f | rel_err=%.2e\n",
-                    m, s, sched.win[s], ag, fd, rel)
+            max_abs = max(max_abs, abs_e)
+            @printf("  param(m=%2d [%s], s=%2d, win=%.4f, h=%.1e): analytic=%+.8f | fd=%+.8f | rel_err=%.2e\n",
+                    m, ch_names[m], s, sched.win[s], h, ag, fd, rel)
+            push!(coord_logs, Dict(
+                "m" => m, "channel" => ch_names[m], "slice" => s,
+                "win" => round(sched.win[s]; digits=8), "fd_step" => h,
+                "analytic" => ag, "fd" => fd, "abs_err" => abs_e, "rel_err" => rel,
+            ))
         end
         @assert max_rel < 2e-5 "Gradient check failed for mode=$mode: max_rel=$max_rel"
+        push!(modes_summary, Dict(
+            "mode" => mode, "n_channels" => M, "K" => sched.K, "q" => sched.q, "dt_us" => sched.dt,
+            "n_coords_checked" => length(coord_logs), "max_rel_err" => max_rel, "max_abs_err" => max_abs, "coords" => coord_logs,
+        ))
     end
-    println("\nGRAD_CHECK_PASSED (all rel_err < 2e-5)")
+    println("\nGRAD_CHECK_PASSED (all $(length(modes_summary)) modes, 12 stratified coords, rel_err < 2e-5)")
+    return modes_summary
 end
 
-function run_grad_check_ablation(prob::ProblemData)
-    println("\n=== Ablation Modes Finite-Difference Gradient Check (all_atoms & global_od) ===")
+function run_grad_check_ablation(prob::ProblemData; out_dir::String=raw"D:\Desktop\DATA\gadget-runs\planA_v2_ancilla_grape")
+    println("\n=== Stratified Ablation Modes Finite-Difference Gradient Check (all_atoms & global_od) ===")
     ws = Workspace(prob.D, Threads.nthreads())
     T_max = 2.0
     dt_target = 0.025
@@ -1096,6 +1136,7 @@ function run_grad_check_ablation(prob::ProblemData)
     all_psis = [Vector{ComplexF64}(undef, prob.D) for _ in 1:(sched.K * sched.q + 1)]
     phi_buf = Vector{ComplexF64}(undef, prob.D)
     Random.seed!(2026)
+    modes_summary = Dict{String,Any}[]
     for mode in ["all_atoms", "global_od"]
         atom_to_ch, ch_names = build_channel_map(prob.n, prob.center_atoms, prob.emb_weights, mode)
         M = length(ch_names)
@@ -1105,22 +1146,26 @@ function run_grad_check_ablation(prob::ProblemData)
             evaluate_fg_global(prob, sched, u, lambda_smooth, ws, all_psis, phi_buf) :
             evaluate_fg(prob, sched, u, atom_to_ch, lambda_smooth, ws, all_psis, phi_buf)
         idxs = if mode == "global_od"
-            s1 = rand(5:(sched.K - 4))
-            s2 = rand(5:(sched.K - 4))
-            [2 * (s1 - 1) + 1, 2 * (s2 - 1) + 2]  # explicitly test both global_omega and global_delta
+            [2 * (1 - 1) + 1, 2 * (16 - 1) + 1, 2 * (sched.K - 1) + 1,
+             2 * (8 - 1) + 2, 2 * (24 - 1) + 2, 2 * (35 - 1) + 2]
         else
-            m_cen = prob.center_atoms[1] + 1
-            m_anc = first(i for i in 1:M if !((i - 1) in Set(prob.center_atoms)))
-            s1 = rand(5:(sched.K - 4))
-            s2 = rand(5:(sched.K - 4))
-            [M * (s1 - 1) + m_cen, M * (s2 - 1) + m_anc]
+            m_cens = [prob.center_atoms[1] + 1, prob.center_atoms[3] + 1, prob.center_atoms[end] + 1]
+            anc_list = [i for i in 1:M if !((i - 1) in Set(prob.center_atoms))]
+            m_ancs = [anc_list[1], anc_list[cld(length(anc_list), 2)], anc_list[end]]
+            slices = [1, 8, 16, 24, 33, sched.K]
+            [M * (slices[1] - 1) + m_cens[1], M * (slices[2] - 1) + m_ancs[1],
+             M * (slices[3] - 1) + m_cens[2], M * (slices[4] - 1) + m_ancs[2],
+             M * (slices[5] - 1) + m_cens[3], M * (slices[6] - 1) + m_ancs[3]]
         end
-        h = 1e-4
+        h_base = 1e-4
         max_rel = 0.0
+        max_abs = 0.0
+        coord_logs = Dict{String,Any}[]
         println("\nMode = $mode (M=$M, K=$(sched.K), q=$(sched.q), dt=$(sched.dt), total_cost=$(round(res.total_cost; digits=6))):")
         for flat_i in idxs
             m = ((flat_i - 1) % M) + 1
             s = ((flat_i - 1) ÷ M) + 1
+            h = clamp(h_base / max(sched.win[s], 1e-3), h_base, 5e-2)
             up = copy(u); up[m, s] += h
             um = copy(u); um[m, s] -= h
             dp = sched.win' .* up
@@ -1138,14 +1183,26 @@ function run_grad_check_ablation(prob::ProblemData)
             end
             fd = (Jp - Jm) / (2.0 * h)
             ag = res.grad_u[m, s]
-            rel = abs(ag - fd) / max(1e-12, abs(fd), abs(ag))
+            abs_e = abs(ag - fd)
+            rel = abs_e / max(1e-12, abs(fd), abs(ag))
             max_rel = max(max_rel, rel)
-            @printf("  param(m=%2d [%s], s=%2d, win=%.4f): analytic=%+.8f | fd=%+.8f | rel_err=%.2e\n",
-                    m, ch_names[m], s, sched.win[s], ag, fd, rel)
+            max_abs = max(max_abs, abs_e)
+            @printf("  param(m=%2d [%s], s=%2d, win=%.4f, h=%.1e): analytic=%+.8f | fd=%+.8f | rel_err=%.2e\n",
+                    m, ch_names[m], s, sched.win[s], h, ag, fd, rel)
+            push!(coord_logs, Dict(
+                "m" => m, "channel" => ch_names[m], "slice" => s,
+                "win" => round(sched.win[s]; digits=8), "fd_step" => h,
+                "analytic" => ag, "fd" => fd, "abs_err" => abs_e, "rel_err" => rel,
+            ))
         end
         @assert max_rel < 2e-5 "Ablation gradient check failed for mode=$mode: max_rel=$max_rel"
+        push!(modes_summary, Dict(
+            "mode" => mode, "n_channels" => M, "K" => sched.K, "q" => sched.q, "dt_us" => sched.dt,
+            "n_coords_checked" => length(coord_logs), "max_rel_err" => max_rel, "max_abs_err" => max_abs, "coords" => coord_logs,
+        ))
     end
-    println("\nGRAD_CHECK_ABLATION_PASSED (all rel_err < 2e-5)")
+    println("\nGRAD_CHECK_ABLATION_PASSED (all $(length(modes_summary)) modes, 12 stratified coords, rel_err < 2e-5)")
+    return modes_summary
 end
 
 function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
@@ -1157,7 +1214,7 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
     M, K = size(u_opt)
     delta_opt = sched.win' .* u_opt  # broadcast (1 x K) .* (M x K)
 
-    # Save best_pulse.csv (include explicit t=0 and t=T_max boundary metadata via slice values; win=0 at boundaries)
+    # Save best_pulse.csv (piecewise-constant midpoint-sampled slices; continuous sin^2 envelope vanishes at t=0,T_max while boundary slices t_1,t_K retain finite O(dt^2/T^2) values)
     open(joinpath(out_dir, "best_pulse.csv"), "w") do io
         header = vcat(["slice", "t_mid_us", "omega_MHz", "delta_base_MHz", "win"], ch_names .* "_delta_MHz")
         println(io, join(header, ","))
@@ -1177,8 +1234,8 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
     # Save best_atom_detuning_MHz.csv (explicitly flagging center vs ancilla)
     cset = Set(prob.center_atoms)
     open(joinpath(out_dir, "best_atom_detuning_MHz.csv"), "w") do io
-        tag_c = mode == "all_atoms" ? "center_unlocked" : "center_locked"
-        tag_a = mode == "global_od" ? "ancilla_global_locked" : "ancilla_grape"
+        tag_c = mode == "all_atoms" ? "center_unlocked" : (mode == "global_od" ? "center_global_modulated" : "center_locked")
+        tag_a = mode == "global_od" ? "ancilla_global_modulated" : "ancilla_grape"
         atom_cols = [(@sprintf("atom_%02d_%s_w%d", i - 1, ((i - 1) in cset ? tag_c : tag_a), prob.emb_weights[i])) for i in 1:prob.n]
         println(io, join(vcat(["slice", "t_mid_us"], atom_cols), ","))
         for s in 1:K
@@ -1255,9 +1312,10 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
         end
     end
 
-    # Draw 4,096 projective measurement shots from fine-grid exact state
+    # Draw 4,096 projective measurement shots from fine-grid state (deterministic per-run seed)
     n_shots = 4096
-    rng = MersenneTwister(20261205)
+    shot_seed = Int(mod(hash((20261205, mode, round(Int, 10 * sched.T_max), prob.n, prob.opt_emb_w)), typemax(Int32)))
+    rng = MersenneTwister(shot_seed)
     cdf = cumsum(probs_fine)
     cdf[end] = 1.0
     shot_indices = Vector{Int}(undef, n_shots)
@@ -1274,7 +1332,10 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
 
     max_abs_delta_MHz = mode == "global_od" ? maximum(abs, @view(delta_opt[2, :])) / (2π) : maximum(abs, delta_opt) / (2π)
     max_abs_omega_MHz = mode == "global_od" ? maximum(abs, @view(delta_opt[1, :])) / (2π) : 0.0
-    centers_locked_out = mode == "all_atoms" ? Int[] : prob.center_atoms
+    b_delta_t0_MHz = mode == "global_od" ? abs(delta_opt[2, 1]) / (2π) : maximum(abs, @view(delta_opt[:, 1])) / (2π)
+    b_delta_tT_MHz = mode == "global_od" ? abs(delta_opt[2, end]) / (2π) : maximum(abs, @view(delta_opt[:, end])) / (2π)
+    centers_locked_out = (mode == "all_atoms" || mode == "global_od") ? Int[] : prob.center_atoms
+    center_control_policy = mode == "all_atoms" ? "center_unlocked" : (mode == "global_od" ? "global_modulated" : "center_locked")
     summary = Dict{String,Any}(
         "mode" => mode,
         "T_max_us" => sched.T_max,
@@ -1283,6 +1344,7 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
         "D" => prob.D,
         "n_channels" => M,
         "channel_names" => ch_names,
+        "center_control_policy" => center_control_policy,
         "center_atoms_locked" => centers_locked_out,
         "K_slices" => K,
         "q_opt" => sched.q,
@@ -1293,8 +1355,10 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
         "max_u_MHz" => max_u_MHz,
         "max_abs_delta_MHz" => round(max_abs_delta_MHz; digits=6),
         "max_abs_omega_offset_MHz" => round(max_abs_omega_MHz; digits=6),
-        "boundary_delta_t0_MHz" => 0.0,
-        "boundary_delta_tT_MHz" => 0.0,
+        "boundary_envelope_t0_tT_MHz" => 0.0,
+        "boundary_delta_t0_MHz" => round(b_delta_t0_MHz; digits=8),
+        "boundary_delta_tT_MHz" => round(b_delta_tT_MHz; digits=8),
+        "shot_rng_seed" => shot_seed,
         "objective" => "answer_blind_negative_mean_emb_weight_plus_smooth",
         "a_um" => a_um,
         "Rb_um" => rb_um,
@@ -1304,8 +1368,8 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
         "stop_reason" => stop_reason,
         "opt_wall_sec" => round(opt_wall_sec; digits=2),
         "verify_wall_sec" => round(verify_wall; digits=2),
-        "baseline_P_emb_opt" => history_rows[1].P_emb_opt,
-        "baseline_mean_emb_w" => history_rows[1].mean_emb_w,
+        "baseline_P_emb_opt" => isempty(history_rows) ? P_opt_fine : history_rows[1].P_emb_opt,
+        "baseline_mean_emb_w" => isempty(history_rows) ? mean_w_fine : history_rows[1].mean_emb_w,
         "opt_grid_P_emb_opt" => P_opt_grid,
         "opt_grid_mean_emb_w" => mean_w_opt_grid,
         "fine_grid_P_emb_opt" => P_opt_fine,
@@ -1325,7 +1389,9 @@ function write_pulse_and_eval(prob::ProblemData, sched::PulseSchedule,
     end
 
     @printf("\n=== DONE [%s | T=%.1fus] ===\n", mode, sched.T_max)
-    @printf("  Baseline: P_opt=%.6f, <W>=%.4f\n", history_rows[1].P_emb_opt, history_rows[1].mean_emb_w)
+    if !isempty(history_rows)
+        @printf("  Baseline: P_opt=%.6f, <W>=%.4f\n", history_rows[1].P_emb_opt, history_rows[1].mean_emb_w)
+    end
     @printf("  Fine-grid verified: P_opt=%.6f, <W>=%.4f | overlap=%.9f | max|dP|=%.3e | 4096-shot=%d/4096 (%.4f)\n",
             P_opt_fine, mean_w_fine, overlap_fidelity, max_prob_diff, shot_emb_opt_count, shot_emb_opt_count / n_shots)
 end
@@ -1343,9 +1409,10 @@ function run_optimization(prob::ProblemData, mode::String, T_max::Float64,
     K = sched.K
     nvars = M * K
 
-    @printf("\n=== Ancilla-Only GRAPE [%s | T=%.1f us] ===\n", mode, T_max)
-    @printf("  D=%d, n=%d, centers=%s (locked), ancillas=%d -> M=%d channels, K=%d slices, q=%d, dt=%.5f us\n",
-            prob.D, prob.n, string(prob.center_atoms), prob.n - length(prob.center_atoms), M, K, sched.q, sched.dt)
+    policy_str = mode == "all_atoms" ? "center_unlocked" : (mode == "global_od" ? "global_modulated" : "center_locked")
+    @printf("\n=== Ancilla-Only GRAPE [%s | policy=%s | T=%.1f us] ===\n", mode, policy_str, T_max)
+    @printf("  D=%d, n=%d, centers=%s (%s), ancillas=%d -> M=%d channels, K=%d slices, q=%d, dt=%.5f us\n",
+            prob.D, prob.n, string(prob.center_atoms), policy_str, prob.n - length(prob.center_atoms), M, K, sched.q, sched.dt)
     @printf("  lambda_smooth=%.6f, bounds=+/-%.1f MHz, max_iters=%d, max_fun=%d\n",
             lambda_smooth, max_u_MHz, max_iters, max_fun)
     flush(stdout)
@@ -1434,12 +1501,26 @@ function run_optimization(prob::ProblemData, mode::String, T_max::Float64,
                          a_um, rb_um, lambda_smooth, max_u_MHz)
 end
 
+function run_baseline_shots(prob::ProblemData, T_max::Float64, dt_opt::Float64, out_dir::String; a_um::Float64=5.2)
+    mkpath(out_dir)
+    rb_um = 8.2
+    atom_to_ch, ch_names = build_channel_map(prob.n, prob.center_atoms, prob.emb_weights, "grouped")
+    M = length(ch_names)
+    sched = build_schedule(prob, T_max, dt_opt)
+    K = sched.K
+    u_zero = zeros(Float64, M, K)
+    hist_stub = NamedTuple[]
+    write_pulse_and_eval(prob, sched, u_zero, atom_to_ch, ch_names, out_dir, "baseline_linear",
+                         hist_stub, 0, "BASELINE_ONLY", 0.0, a_um, rb_um, 0.01, 6.0)
+end
+
 function run_eval_pulse(prob::ProblemData, pulse_csv::String, out_json::String)
     lines = readlines(pulse_csv)
     header = split(strip(lines[1]), ',')
     K = length(lines) - 1
     M = length(header) - 5
     @assert M == 2 "--eval-pulse supports M=2 grouped pulse generalization, got M=$M"
+    src_ch_names = [replace(String(h), "_delta_MHz" => "") for h in header[6:end]]
     t_mids = Float64[]
     delta_mat = zeros(Float64, M, K)
     for (idx, ln) in enumerate(lines[2:end])
@@ -1453,6 +1534,8 @@ function run_eval_pulse(prob::ProblemData, pulse_csv::String, out_json::String)
     T_max = round(K * slice_dt; digits=6)
     sched = build_schedule(prob, T_max, 0.0125; slice_dt=slice_dt)
     atom_to_ch, ch_names = build_channel_map(prob.n, prob.center_atoms, prob.emb_weights, "grouped")
+    @assert startswith(src_ch_names[1], "anc_chain_") && startswith(ch_names[1], "anc_chain_") "Channel 1 mismatch: $(src_ch_names[1]) vs $(ch_names[1])"
+    @assert startswith(src_ch_names[2], "anc_end_") && startswith(ch_names[2], "anc_end_") "Channel 2 mismatch: $(src_ch_names[2]) vs $(ch_names[2])"
     ws = Workspace(prob.D, Threads.nthreads())
 
     psi_base = forward_only(prob, sched, zeros(Float64, M, K), atom_to_ch, ws)
@@ -1467,6 +1550,9 @@ function run_eval_pulse(prob::ProblemData, pulse_csv::String, out_json::String)
 
     res = Dict{String,Any}(
         "pulse_csv" => pulse_csv,
+        "source_channels" => src_ch_names,
+        "target_channels" => ch_names,
+        "eval_dt_us" => sched.dt,
         "T_max_us" => T_max,
         "target_opt_emb_w" => prob.opt_emb_w,
         "baseline_P_emb_opt" => P_base,
@@ -1494,9 +1580,24 @@ function main()
     if "--benchmark-only" in ARGS
         run_benchmark(prob)
     elseif "--grad-check" in ARGS
-        run_grad_check(prob)
+        ms = run_grad_check(prob)
+        out_log = _arg_val("--out-log", joinpath(HERE, "planA_v2_grad_check_main.json"))
+        mkpath(dirname(out_log))
+        open(out_log, "w") do io
+            println(io, to_json(Dict("instance_dir" => in_dir, "D" => prob.D, "modes" => ms)))
+        end
     elseif "--grad-check-ablation" in ARGS
-        run_grad_check_ablation(prob)
+        ms = run_grad_check_ablation(prob)
+        out_log = _arg_val("--out-log", joinpath(HERE, "planA_v2_grad_check_ablation.json"))
+        mkpath(dirname(out_log))
+        open(out_log, "w") do io
+            println(io, to_json(Dict("instance_dir" => in_dir, "D" => prob.D, "modes" => ms)))
+        end
+    elseif "--baseline-shots" in ARGS
+        T_max = parse(Float64, _arg_val("--t-max", "2.0"))
+        dt_opt = parse(Float64, _arg_val("--dt-opt", "0.025"))
+        out_dir = _arg_val("--out-dir", joinpath(HERE, "baseline_shots_out"))
+        run_baseline_shots(prob, T_max, dt_opt, out_dir; a_um=a_um)
     elseif "--eval-pulse" in ARGS
         pulse_csv = _arg_val("--eval-pulse", "")
         out_json = _arg_val("--out-json", joinpath(in_dir, "eval_pulse.json"))

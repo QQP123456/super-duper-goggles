@@ -1,0 +1,530 @@
+% !TEX program = xelatex
+\documentclass[a4paper]{ctexart}
+
+\usepackage[left=2.25cm,right=2.25cm,top=2.25cm,bottom=2.25cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[section]{placeins}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+% ---- Clean single-column academic headers & typography ----
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\footnotesize\color{black!65} 非单位圆盘加权图 MWIS：纯局域核化与锁中心辅助原子脉冲塑形}
+\fancyhead[R]{\footnotesize\color{black!65} 研究论文定稿}
+\fancyfoot[C]{\footnotesize\thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\footnotesize\thepage}}
+
+\titleformat{\section}{\large\bfseries\centering}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\raggedright}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus 0.4ex minus 0.2ex}{1.2ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{1.1ex plus 0.2ex minus 0.1ex}{0.5ex plus 0.1ex}
+
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  labelsep=colon,
+  justification=raggedright,
+  singlelinecheck=false
+}
+\setlength{\parskip}{0.36em}
+\setlength{\parindent}{0em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{2pt}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.75}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.2em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=1.4em,itemsep=0.2em,topsep=0.25em}
+\newcommand{\thead}[1]{\begin{tabular}{@{}c@{}}#1\end{tabular}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries 面向非单位圆盘图最大权独立集的纯局域核化与\\[0.25em]
+  ``锁中心辅助原子脉冲塑形''量子求解框架\par}
+  \vspace{0.55em}
+  {\small 研究论文与全链路实证报告 \quad $\cdot$ \quad \today\par}
+\end{center}
+\vspace{0.35em}
+\noindent\rule{\textwidth}{0.7pt}
+\vspace{0.35em}
+
+\noindent\textbf{摘要.}\;
+在中性原子里德堡量子计算平台上求解任意非单位圆盘（Non-UDG）加权图的最大权独立集（MWIS）问题时，必须借助交叉与拷贝链组件（crossing / copy-line gadget）将逻辑图编译映射至二维规则阵列。这一映射面临两项核心瓶颈：其一，标准直接嵌入会引起物理原子数二次方膨胀（$N_{\mathrm{emb}}=O(N_{\mathrm{orig}}^2)$），显著放大单原子操控与读出失误；其二，拷贝链辅助原子与逻辑中心之间固有的归一化权重梯度，使标准线性绝热扫频在拷贝链内部提前固化反铁磁畴壁，导致基态保真度偏低并产生显著的链路缺陷。
+
+为此，本文建立并验证了一套经典纯局域核化与量子局部脉冲协同框架：在网格嵌入前执行严格保等价的纯局域核化（禁用非保稀疏增边约简 Struction 与经典子图穷举求解器），依托二维映射的面积二次依赖关系压缩物理体积与保留逻辑失谐分辨率；随后在不修改逻辑中心静态权重比（$\delta_c\equiv 0$）及终态哈密顿量（$\delta_a(0)=\delta_a(T_{\max})=0$）的前提下，采用免答案物理能量最小化的锁中心辅助原子脉冲塑形打破拷贝链早冻结陷阱，并对无任何经典修复的 4,096 次投影采样实施双层精确回溯解码。基于 15 个宏观多拓扑基准与 $^{87}\mathrm{Rb}$ 精确态矢模拟验证：宏观尺度上物理原子最高节省 46.1\%（微核图压缩逾 92\%），芯片级无缺陷生存率提升最高达 $936\times$；在 31 原子二分核 $K_{2,3}$ 与 30 原子阻挫奇环 $C_5$ 阵列上，精确基态保真度分别由线性基线的 11.69\%--47.03\% 与 5.23\%--10.12\% 跃升至 97.77\% / 99.47\% 与 94.29\% / 97.97\%，无修复原始采样命中原图精确最优解分别达 97.95\% / 99.24\% 与 94.60\% / 97.88\%。进一步通过五方法自由度消融与 16 权重随机迁移证实，锁定全部逻辑中心仅带来 0.03--0.49 个百分点的控制代价，并厘清了同流形零样本迁移与跨流形本地重优化的适用边界。
+
+\vspace{0.35em}
+\noindent\textbf{关键词：}中性原子量子计算；里德堡阻塞；非单位圆盘图；最大权独立集；纯局域核化；量子最优控制
+\vspace{0.25em}
+\noindent\rule{\textwidth}{0.7pt}
+\vspace{0.5em}
+
+\section{引言与总体技术架构}
+
+中性原子里德堡阻塞阵列（如 $^{87}\mathrm{Rb}$ 光镊平台）在天然几何约束下直接对应单位圆盘图（Unit-Disk Graph, UDG）的最大权独立集（MWIS）问题。然而，真实组合优化中常见的无标度网、随机 Erd\H{o}s--R\'enyi 图以及核--边缘结构普遍包含非平面交叉与高重度扇出，无法直接与二维平面上的有限阻塞半径建立几何对应。对于自身已满足平面 UDG 几何条件的实例，保 UDG 删除规则即可在零交叉组件开销下完成前置处理；更具挑战性的研究对象则是一般非 UDG 加权图的物理编码与高质量量子演化求解。
+
+为突破平面几何限制，Nguyen 等人\cite{nguyen2023}系统建立了任意连通图到二维单位圆盘阵列的通用加权映射理论，利用正交排布的辅助物理组件在二维 \textrm{King's-grid} 规则格点上精确重构非平面图结构。该映射机制的核心由三类物理单元构成（图~\ref{fig:gadget_principle}）：其一是拷贝链（copy-line gadget），通过一条由奇偶交替排列的辅助原子构成的链将单个逻辑中心顶点的激发状态沿网格直线传播至远端交叉点，并要求链原子的逻辑权重高于所连接的中心顶点（$w_{\mathrm{chain}} > w_c$），以保证链上不发生反铁磁断裂而忠实传递同一决策状态；其二是交叉组件与带边交叉组件（crossing / crossing-with-edge gadget），位于两条正交拷贝链的交汇格区，利用 \textrm{King's-grid} 对角阻塞耦合允许互不相连的逻辑边自由跨越，或在同一小格点内嵌入受控逻辑排斥边；其三是端点与转角补偿原子，部署在拷贝链末端与直角弯折处并赋予补偿权重（典型地 $w_{\mathrm{end}} = w_{\mathrm{chain}}/2$），用于平衡奇偶子链的局部阻塞能量差，确保辅助链仅作为逻辑状态载体而不偏移全局最优解排序。尽管这一通用构造保证了组合等价性，但直接将其应用于任意非 UDG 加权图时仍面临两项相互耦合的物理制约：
+\begin{enumerate}
+  \item 物理规模平方膨胀与容错恶化：每对非平面边交叉都会引入整条跨越阵列的拷贝链原子，使嵌入式物理原子数呈 $N_{\mathrm{emb}}=O(N_{\mathrm{orig}}^2)$ 膨胀；在有限相干时间与单原子操纵误差下，整阵列的无缺陷生存概率与合法解码率随之指数衰减。
+  \item 拷贝链非绝热早冻结陷阱：为满足链路传递的组合刚性，拷贝链辅助原子被赋予全局最高归一化权重（通常大于逻辑中心权重），因而在常规全局线性绝热扫频下会率先穿过失谐共振临界区，在有限演化时间内固化局部反铁磁错位畴壁并抑制核心顶点的正确跃迁。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=3.4mm and 4.2mm,
+  box/.style={draw=blue!55!black,fill=blue!4,rounded corners=3pt,align=center,font=\footnotesize,minimum height=11.0mm,inner xsep=5pt,inner ysep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]},thick,draw=blue!55!black}
+]
+\node[box,text width=2.9cm] (g) {任意 2-连通无叶\\Non-UDG 加权图\\$G=(V,E,w)$};
+\node[box,right=of g,text width=3.4cm] (r) {\textbf{1. 纯局域核化}\\邻域支配/悬挂/单纯折叠\\禁用增边约简与穷举解};
+\node[box,right=of r,text width=2.8cm] (e) {\textbf{2. 网格嵌入}\\\textrm{Weighted King's Grid}\\$O(n_K^2)$ 体积压缩};
+\node[box,right=of e,text width=3.6cm] (q) {\textbf{3. 锁中心 Ancilla-GRAPE}\\中心静态锁定 $\delta_c\equiv 0$\\辅助边界归零，免答案目标};
+\node[box,right=of q,text width=3.8cm] (d) {\textbf{4. 无修复双层精确解码}\\4,096 次原始采样 $\to$ 核态\\$\to$ 原图合法解 $W_{\mathrm{orig}}=W_K+\mathrm{offset}$};
+\draw[arr] (g) -- (r);
+\draw[arr] (r) -- (e);
+\draw[arr] (e) -- (q);
+\draw[arr] (q) -- (d);
+\end{tikzpicture}}
+\caption{面向任意非单位圆盘加权图的``嵌入前纯局域核化—网格嵌入—锁中心辅助原子脉冲塑形—无修复双层回溯解码''四阶段协同框架。}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth]{../../gadget-reduction/figures/fig_gadget_principle.pdf}
+\caption{二维非 UDG 映射组件原理与早冻结物理起源：(a) 含非平面边交叉的逻辑原图；(b) \textrm{King's-grid} 展开的拷贝链（$w_{\mathrm{chain}}>w_c$）、中心交叉组件与端点/转角补偿原子；(c) 线性扫频下高权拷贝链因斜率更陡而在演化中段提前穿越阻塞临界区并冻结。}
+\label{fig:gadget_principle}
+\end{figure}
+
+针对上述双瓶颈，本文构建了如图~\ref{fig:pipeline} 所示的四阶段端到端量子求解框架。全文其余章节安排如下：第 2 节介绍源于经典精确约简理论的纯局域核化准则，通过次序对比、规则消融及蒙特卡洛噪声分析论证嵌入前压缩对物理规模、失谐分辨率与容错收益的作用，并明确量子求解器的聚焦范围；第 3 节给出 $^{87}\mathrm{Rb}$ 阵列物理模型，定量剖析拷贝链早冻结根因，并阐明锁中心辅助原子脉冲塑形（包含 2 通道角色分组与逐位点两档控制粒度）的双重物理约束与数值验证基准；第 4 节以 31 原子加权二分核 $K_{2,3}$ 为主测试平台，依次展开快演化（$T=2.0\,\mu\mathrm{s}$）与中速准绝热（$T=4.0\,\mu\mathrm{s}$）下的收敛性、陷阱抑制、原始微调波形、激发密度检验与双层无损回溯实证；第 5 节通过五方法十组自由度消融与 16 个随机权重实例的零样本迁移，定量标定锁中心代价与同流形泛化边界；第 6 节在强阻挫 30 原子加权奇环 $C_5$ 上完成第二类不可约拓扑的闭环校验，对比两类拓扑的波形机制并检验 2 通道分组边界；第 7 节总结全文结论并展望实验噪声建模与全空间动力学核验。
+
+\section{嵌入前纯局域核化与宏观容错收益}
+
+在大规模古典图优化领域，以 LearnAndReduce\cite{learnandreduce2024}（arXiv:2412.14198）为代表的现代 MWIS 精确约简框架结合图神经网络引导与多样化数据约简规则（涵盖局域邻域消元与非局域结构变换），致力于将百万级顶点的海量图压至最小可能核心，再交由并发局部搜索等经典启发式算法求解。然而，直接将该经典理论移植到中性原子量子硬件前端时，目标函数已不再是单一的逻辑顶点数最小，而转为受限于二维空间布局面积与激光动态范围的硬件综合可实现性。为此，本文对经典精确约简规则集实施了面向里德堡二维阵列的纯局域化裁剪。
+
+\subsection{嵌入前纯局域核化的次序优势}
+
+编译非 UDG 加权图首先面临顺序抉择：将原图直接嵌入二维网格后再做保 UDG 约简（嵌入后约简），还是先在逻辑原图上核化再执行嵌入（嵌入前核化）。以核--边缘网 \texttt{Core30-P36}（66 顶点 / 96 边）为例（图~\ref{fig:macro_grid}），在相同物理比例尺下，嵌入前纯局域核化先将逻辑核心压至 30 顶点，使 \textrm{King's-grid} 阵列尺寸由 $53\times 265$（2,960 原子）收紧至 $53\times 121$（1,595 原子），网格宽度减少 54.3\%，物理原子数净省 46.1\%，且双向精确回溯验证与原图唯一最优权值 $W^*=255$ 完全一致。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{../../gadget-reduction/figures/fig_macro_grid_compare.pdf}
+\caption{核--边缘网 \texttt{Core30-P36}（66 顶点 / 96 边）在相同物理比例尺下的纵向网格嵌入对比：(a) 直接嵌入需 $53\times 265$ 阵列（2,960 原子）；(b) 嵌入前纯局域核化将核心缩至 30 顶点，阵列收紧为 $53\times 121$（1,595 原子，净省 46.1\%，回溯精确命中 $W^*=255$）。}
+\label{fig:macro_grid}
+\end{figure}
+
+将同一顺序对比拓展至覆盖无标度网（BA）、核--边缘网（Core-Periphery）、稀疏随机图（ER）与正则图的 15 个宏观基准图（均经纯局域精确验证 15/15 命中经典 MWIS 最优解，图~\ref{fig:macro_saving}）：若先行直接嵌入再执行保 UDG 后处理，由于网格映射已将原有稀疏邻域拆散为四度交叉与交替拷贝链，全 15 个基准图仅能节省 0.00\%--2.29\% 物理原子。相反，嵌入前核化在不同图族上呈现出清晰的结构分化：在核--边缘网上稳定节省 32.9\%--46.1\% 物理原子，在稀疏随机图上节省 10.3\%--13.0\%，而在两类低度可约的无标度网 \texttt{BA-30} 与 \texttt{BA-60} 上甚至实现 100\% 经典归约。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_macro_atom_saving.pdf}
+\caption{纯局域核化在 10 个代表性加权与正则非 UDG 基准图上的物理原子节省率对比：核--边缘网稳定节省 32.9\%--46.1\%，稀疏随机图节省 10.3\%--13.0\%，低度无标度网实现 100\% 经典归约，而嵌入式网格后处理仅能节省不足 2.3\%。}
+\label{fig:macro_saving}
+\end{figure}
+
+上述无标度网上的阈值分化揭示了量子混合求解的重要筛选准则：凡能被多项式时间纯局域规则 100\% 归约的稀疏树状实例（如 \texttt{BA-30}、\texttt{BA-60}），经典预处理阶段即可直接输出精确全局最优解，完全无需动用量子硬件，从而避免伪量子优势陷阱；而对于最小度大于 2、触发 0 次局域约简的稠密三核（如 \texttt{BA-45 ($m=3$)}），图~\ref{fig:macro_saving} 中为保持同套编译管线对比所呈现的 $-4.8\%$ 仅来自无收益顶点重排的布局微差，工程编译流程对 0 约简图直接保留原始索引即可完全消除该开销。因此，量子模拟与最优控制的真正主战场聚焦于核化后仍遗留非空不可约密集核心的硬实例，例如核--边缘核心网与中等稀疏随机图。
+
+\subsection{经典强约简与量子硬件约束的矛盾及规则裁剪}
+
+经典精确约简以逻辑顶点数 $n_K$ 最小化为单一准则，为此常引入非保稀疏的增边约简（Struction）及基于树宽或分支定界的经典子图穷举求解器。该规则通过引入新连边与复合权重虚拟节点来消去星形邻域，在经典计算中能够进一步压低顶点总数；然而置于中性原子硬件编译器前端时，却与二维物理约束产生两方面尖锐矛盾：
+\begin{enumerate}
+  \item 边稠密化引发二维交叉爆炸：增边约简为等效替代已消除顶点而在邻域之间新增连边，在 \textrm{King's-grid} 平面映射下每条新增连边都会转化为新的交叉组件与拷贝链，反而令嵌入式物理原子总数 $N_{\mathrm{emb}}$ 不降反升。
+  \item 复合权重压缩失谐分辨率：新建虚拟节点的累加权重大幅抬高逻辑最大权重 $w_{\max}$，在单原子最大光频移 $\Delta_{\max}$ 受限的条件下直接压缩归一化逻辑失谐分辨率 $1/(2w_{\max})$，削弱了近似最优态与基态之间的能量间隔。
+\end{enumerate}
+与此同时，若在核化环节接入经典子图穷举求解器，则会掩盖小规模硬核心的真实量子演化难度。综合上述物理冲突与公平评测要求，本文确立纯局域精确核化准则：仅保留孤立点消去、悬挂点折叠、邻域支配、单纯点折叠及可选加权二度折叠，严格禁用经典子图穷举求解器与非保稀疏的增边约简（Struction）。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_ablation_atom_count.pdf}
+\caption{纯局域核化与非保稀疏增边约简（Struction）消融下的嵌入物理原子数对比：在核--边缘网 \texttt{Core30-P36} 上，纯局域准则因维持核心稀疏性而较增边约简进一步减少 540 个物理原子（较直接嵌入共节省 46.1\%）。}
+\label{fig:ablation_atoms}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_ablation_detuning_res.pdf}
+\caption{纯局域核化与非保稀疏增边约简（Struction）下的归一化逻辑失谐分辨率 $1/(2w_{\max})$ 对比：在随机图 \texttt{ER-35} 与 \texttt{ER-45} 上，纯局域准则避免了超大复合权重生成，稳定维持 2.0 倍硬件失谐分辨余裕。}
+\label{fig:ablation_res}
+\end{figure}
+
+图~\ref{fig:ablation_atoms} 与图~\ref{fig:ablation_res} 对上述双重物理机制提供了直接消融证据。在物理阵列体积方面（图~\ref{fig:ablation_atoms}），于核--边缘网 \texttt{Core30-P36} 上启用增边约简需消耗 2,135 个嵌入式原子，而禁用增边约简、维持低边密度的纯局域准则仅需 1,595 个原子，额外节省 540 个物理原子（总节省率达 46.1\%）。在失谐动态范围方面（图~\ref{fig:ablation_res}），在随机图 \texttt{ER-35} 与 \texttt{ER-45} 上，增边约简产生的复合权重使归一化失谐分辨率 $1/(2w_{\max})$ 分别跌至 0.036 与 0.025，而纯局域准则全程维持整整 2.0 倍的分辨余裕（0.071 与 0.050）。
+
+\subsection{宏观硬件生存率与含噪声解码容错验证}
+
+物理规模的指数杠杆压缩直接转化为硬件级容错收益（图~\ref{fig:macro_survival}、图~\ref{fig:macro_bitflip} 与表~\ref{tab:macro_mc}）。考察单原子失误率 $\epsilon$ 下的全芯片无缺陷生存概率 $S(\epsilon)=(1-\epsilon)^{N_{\mathrm{emb}}}$（图~\ref{fig:macro_survival}）：在 $\epsilon=0.5\%$ 时，纯局域核化相对直接嵌入将 \texttt{Core30-P36} 的无缺陷生存率放大 $936\times$，而无标度网 \texttt{BA-30} 因经典阶段完全归约而保持 $S=1.0$（相对直接嵌入的 0.0216 提升 $46.3\times$）。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_macro_survival.pdf}
+\caption{无缺陷硬件生存概率 $S(\epsilon)=(1-\epsilon)^{N_{\mathrm{emb}}}$ 对单原子出错率 $\epsilon$ 的响应：在 $\epsilon=0.5\%$ 下，纯局域核化相对直接嵌入将 \texttt{Core30-P36} 与 \texttt{BA-30} 的生存率分别放大 $936\times$ 与 $46.3\times$。}
+\label{fig:macro_survival}
+\end{figure}
+
+进一步在 200 次蒙特卡洛单原子比特翻转噪声注入与无任何经典修复的双层解码检验中（图~\ref{fig:macro_bitflip}），需要明确区分两项含噪解码评价口径：其一是原图合法解码率，衡量解码所得顶点子集满足原图独立集无冲突约束的比例；其二是精确最优率，要求解码子集在合法的前提下同时命中原图全局最优 MWIS 权值。在 \texttt{Core30-P36} 上，图~\ref{fig:macro_bitflip} 给出了全噪声扫描的合法解码率曲线：在 $p_{\mathrm{err}}=0.5\%$ 下纯局域方案的原图合法率达 93.0\%（直接嵌入 83.0\%），而在相同噪声下命中精确最优 $W^*=255$ 的比例为 89.0\%（直接嵌入 72.0\%）；当翻转率升至 $p_{\mathrm{err}}=1.0\%$ 时，纯局域方案合法率保持 82.0\%，较直接嵌入（69.5\%）显著领先 12.5 个百分点，无条件期望近似比从 0.689 提升至 0.818，且在 2.0\% 原子丢失噪声下精确最优恢复率由 50.0\% 跃升至 81.0\%。五个代表性宏观基准及双量子精确演化核心的规格分别汇总于表~\ref{tab:macro_mc} 与表~\ref{tab:quantum_specs}。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_macro_mc_bitflip.pdf}
+\caption{核--边缘网 \texttt{Core30-P36} 在 200 次蒙特卡洛单原子比特翻转噪声（$p_{\mathrm{err}}\in[0,2\%]$）下的原图合法解码率：在 $p_{\mathrm{err}}=1.0\%$ 时纯局域方案达 82.0\%，显著领先直接嵌入（69.5\%，提升 12.5 个百分点），并与非保稀疏增边约简消融组（80.0\%）表现相当。}
+\label{fig:macro_bitflip}
+\end{figure}
+
+\FloatBarrier
+
+\begin{table}[htbp]
+\renewcommand{\thetable}{1a}
+\centering
+\small
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{五个代表性宏观非 UDG 基准的纯局域压缩与含噪解码汇总}
+\label{tab:macro_mc}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+基准图（家族） & \thead{物理原子节省率\\（直接 $\to$ 纯局域）} & \thead{失谐分辨率\\（相对增边）} & \thead{$p=0.5\%$ 翻转最优率\\（相对直接）} \\
+\midrule
+无标度网 \texttt{BA-30} & 100.0\%（765 $\to$ 0） & 经典精确可解 & 100.0\%（85.5\%） \\
+核--边缘网 \texttt{Core30-P24} & 32.9\%（2,361 $\to$ 1,584） & 0.050（1.0$\times$） & 90.0\%（74.0\%） \\
+核--边缘网 \texttt{Core30-P36} & 46.1\%（2,960 $\to$ 1,595） & 0.050（1.0$\times$） & 89.0\%（72.0\%） \\
+稀疏随机图 \texttt{ER-35} & 13.0\%（2,794 $\to$ 2,432） & 0.071（2.0$\times$） & 82.0\%（80.0\%） \\
+较大随机图 \texttt{ER-45} & 10.3\%（4,493 $\to$ 4,032） & 0.050（2.0$\times$） & 76.5\%（80.5\%） \\
+\bottomrule
+\end{tabular}
+\par\vspace{0.25em}
+\raggedright\footnotesize 注：图~\ref{fig:macro_bitflip} 报告的是解码集合满足独立集约束的``原图合法解码率''（\texttt{Core30-P36} 在 $p=0.5\%$ 时为 93.0\%），而本表最右列报告在合法前提下同时命中原图全局最优权值的``精确最优率''（89.0\%），括号内为直接嵌入对照基线。
+\end{table}
+
+\begin{table}[htbp]
+\renewcommand{\thetable}{1b}
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{双不可约核心拓扑的精确量子演化物理规格}
+\label{tab:quantum_specs}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+测试图 & 原规模 $(n,m)$ & 不可约核 & 直接 / 纯局域原子 & 物理节省率 & 阻塞空间维数 $D$ & 能隙 (MHz) \\
+\midrule
+$G_{20}$ & $(20,33)$ & 5 顶点二分核 $K_{2,3}$ & $413 \to 31$ & 92.49\% & $1{,}096{,}580$ & 0.580 \\
+$G_{18}$ & $(18,41)$ & 5 顶点阻挫奇环 $C_5$ & $453 \to 30$ & 93.38\% & $1{,}192{,}038$ & 0.491 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{拷贝链物理瓶颈与锁中心辅助调控}
+
+\subsection{物理模型与拷贝链畴壁早冻结根因}
+
+考虑 $^{87}\mathrm{Rb}$ （$70S_{1/2}$ 里德堡态，$C_6/2\pi = 862{,}690\,\mathrm{MHz}\cdot\mu\mathrm{m}^6$）二维规则光镊阵列在严格最近邻阻塞子空间内的时间依赖多体哈密顿量，其中晶格间距 $a=5.20\,\mu\mathrm{m}$，阻塞半径 $R_b=8.20\,\mu\mathrm{m}$，最近邻阻塞对强约束为不同时激发，非相邻原子对保留精确长程范德华尾项 $V_{ij}=C_6/r_{ij}^6$：
+\begin{equation}
+\hat{H}(t) = \frac{\Omega(t)}{2}\sum_{i=1}^{N}\hat{\sigma}_i^x - \sum_{i=1}^{N}\Delta_i(t)\hat{n}_i + \sum_{i<j,\,(i,j)\notin E_{\mathrm{emb}}} V_{ij}\hat{n}_i\hat{n}_j
+\end{equation}
+基准绝热协议采用标准梯形全局激光拉比驱动 $\Omega(t)$（在 $t_{\mathrm{ramp}}=0.1\,T_{\max}$ 斜坡时间内线性爬升至平台幅值 $\Omega_{\max}/2\pi = 3.5\,\mathrm{MHz}$，并在演化末段对称降落至零），配合全局线性失谐参考扫描 $\Delta_{\mathrm{base}}(t)/2\pi: -4 \to +16\,\mathrm{MHz}$；静态基线的局域光频移按归一化物理权重分配，即 $\Delta_i^{(0)}(t)=\tilde{w}_i\,\Delta_{\mathrm{base}}(t)$（$\tilde{w}_i = w_i/\max_j w_j$）。
+
+尽管纯局域核化已将 $G_{20}$ 压缩为仅 31 原子的加权二分核 $K_{2,3}$ 物理阵列，线性基线在 $T=2.0\,\mu\mathrm{s}$ 与 $4.0\,\mu\mathrm{s}$ 下的精确基态概率仍分别仅有 11.69\% 与 47.03\%。全态矢谱分解表明，在 $T=4.0\,\mu\mathrm{s}$ 基线终态误差中，仅两条局域反铁磁错位拷贝链陷阱（$k_4$ 链错锁占 20.50\%，$k_2$ 链错锁占 5.53\%）即耗散了逾四分之一的几率流。结合图~\ref{fig:gadget_principle}(c) 可见，其动力学根因在于嵌入式映射把拷贝链辅助权重固定在最大归一化值（如 $K_{2,3}$ 上 $\tilde{w}_a=1.0$），显著高于内部逻辑中心权重（$\tilde{w}_c\in[0.65,0.75]$）；线性扫频下高权拷贝链因失谐斜率更陡而率先穿越绝热相变点并固化局部反铁磁序，从而把后过临界区的逻辑中心堵死在亚稳态畴壁中。
+
+\subsection{两大物理准则与精确求解数值保证}
+
+为在不改变编码问题结构的前提下根治拷贝链早冻结，本文提出锁中心辅助原子脉冲塑形（Locked-Center Ancilla-Only GRAPE），在控制参数化与优化目标上严格贯彻两项约束：
+\begin{enumerate}
+  \item 逻辑中心静态锁定与辅助原子边界归零：设 $\mathcal{C}$ 为映射核心顶点的逻辑中心原子集合。全演化期间，所有中心原子的局域失谐严格锁定于静态权重比例，仅对非中心辅助原子按通道归属 $g(a)\in\{1,\dots,M\}$ 施加带有 $\sin^2(\pi t/T_{\max})$ 窗包络的分段常数失谐微调 $\delta_{g(a),s}$：
+  \begin{equation}
+  \begin{aligned}
+  \Delta_c(t) &= \tilde{w}_c\,\Delta_{\mathrm{base}}(t) \quad (c\in\mathcal{C}), \\
+  \Delta_a(t) &= \tilde{w}_a\,\Delta_{\mathrm{base}}(t) + \sin^2\!\left(\frac{\pi t}{T_{\max}}\right)u_{g(a),s} \quad (a\notin\mathcal{C})
+  \end{aligned}
+  \end{equation}
+  在连续包络边界上 $\delta_a(0)=\delta_a(T_{\max})=0$（实际每片 $\Delta t_{\mathrm{slice}}=0.05\,\mu\mathrm{s}$ 中点采样在首末片的离散残差小于 $2\times 10^{-5}\,\mathrm{MHz}$），从而保持终态哈密顿量 $\hat{H}(T_{\max})$ 与原图组合问题完全等价。
+  \item 免答案先验的纯物理能量最小化：优化从零微调 $u^{(0)}=0$（即线性基准扫描）起步，固定拉比驱动包络 $\Omega(t)$ 不变，利用有界 L-BFGS-B 算法最小化纯物理负平均嵌合权重与时域二阶平滑正则项之和：
+  \begin{equation}
+  J[u] = -\langle \psi(T_{\max})|\hat{W}_{\mathrm{emb}}|\psi(T_{\max})\rangle + \frac{0.01}{M}\sum_{m=1}^{M}\sum_{s=1}^{K-1}\left(\frac{\delta_{m,s+1}-\delta_{m,s}}{2\pi}\right)^2
+  \end{equation}
+  该目标函数仅读取可观测量总权重期望与脉冲光滑度，不依赖任何目标比特串或基态投影保真度先验。
+\end{enumerate}
+
+必须指出，锁定逻辑中心并非为了缩减经典伴随梯度计算量（全向量稀疏矩阵乘 $\hat{X}|\psi\rangle$ 在不同通道数 $M$ 下的单步时间近似相等），而是旨在实现三项物理与工程协同效益：保证核心逻辑问题权重比例严格不失真；将状态输运调控与逻辑问题权重从硬件通道上物理分离，从而赋予低维共享控制跨规模迁移能力；并将高速时变局域光频移校准预算严格限定在辅助原子上。依据硬件寻址精度与可迁移需求，该控制框架提供两条分工清晰的控制路线：其一是 2 通道角色分组路线（Grouped Ancilla，$M=2$），仅以全局链辅助与端点辅助两类物理角色共享两条偏置轨迹，不绑定具体原子总数、无需逐原子独立寻址，专为跨图规模与随机权重模板的零样本复用而设计；其二是逐位点辅助调控路线（Site-Ancilla，$M=26$ 或 $25$），为每个辅助原子分配独立偏置通道，用于在严格锁死逻辑中心的前提下探索打破拷贝链及阻挫壁垒的性能上限。全文量子动力学采用二阶 Strang 分裂结合自适应切比雪夫（Chebyshev）多项式传播算符及全步缓存精确伴随梯度求解，梯度精度经分层中心有限差分严格核验，所有终态均经过 2 倍乃至 4 倍加密时间步长及四阶 Yoshida 对称分裂算符复演交叉检验，并无修复直接抽取 4,096 次投影测量送入双层回溯解码器。
+
+\section{主拓扑实证：31 原子加权二分核 \texorpdfstring{\,$K_{2,3}$}{K2,3}}
+
+从自然 2-连通无叶基准图 $G_{20}$（20 顶点 / 33 边，含诱导 $K_{2,3}$ 见证子图，全 $2^{20}$ 枚举最优 MWIS 权值 $W^*=45$）出发，经纯局域核化缩减为 5 顶点加权二分核心 $K_{2,3}$（$W_K^*=11$，经典折叠偏移量 $+34$），并嵌入为 31 原子 / 43 边的 \textrm{King's-grid} 物理阵列（表~\ref{tab:quantum_specs}）。实验中统一在两档总演化时长下开展评测：$T=2.0\,\mu\mathrm{s}$ 对应强非绝热快演化区，用于检验脉冲塑形压缩演进时间与规避退相干的潜力；$T=4.0\,\mu\mathrm{s}$ 对应中速准绝热区，用于考察保真度上限与辅助微调幅值的温和性。
+
+\subsection{免答案收敛与正反向指标跃升}
+
+从零微调初值出发，免答案物理能量 $\langle W_{\mathrm{emb}}\rangle$ 在固定迭代预算内（20--29 次梯度评测）即稳健脱离线性基线（238.54 与 246.40），其中 26 通道逐位点方案迅速收敛逼近理论精确极值 $W_{\mathrm{emb}}^*=251.00$（末步实测 250.55 与 250.90，图~\ref{fig:k23_conv}）。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_k23_convergence.pdf}
+\caption{31 原子加权二分核 $K_{2,3}$ 阵列免答案物理目标 $\langle W_{\mathrm{emb}}\rangle$ 收敛轨迹：逐位点 26 通道方案仅需 20--29 次梯度评测即从零微调稳健收敛至理论最优上界 251.00。}
+\label{fig:k23_conv}
+\end{figure}
+
+图~\ref{fig:k23_perf_traps} 同步对比了正向基态保真度、4,096 次无修复原图命中率与反向拷贝链缺陷/陷阱抑制效果。在硬件轻量化的 2 通道角色分组路线上，精确基态概率由基线 11.69\%（$2.0\,\mu\mathrm{s}$）和 47.03\%（$4.0\,\mu\mathrm{s}$）分别提升至 50.26\% 与 77.45\%（在固定步数诊断中，$T=2.0\,\mu\mathrm{s}$ 末 5 步基态增幅收敛至 $+0.34$ 个百分点，而 $T=4.0\,\mu\mathrm{s}$ 在 $\max\text{iter}=18$ 约束下末 5 步仍保持 $+1.97$ 个百分点的上升动能）。进一步释放逐位点辅助自由度至 26 通道后，在快演化 $T=2.0\,\mu\mathrm{s}$ 下即取得 97.77\% 细网格精确基态保真度与 97.95\% 原图 $W^*=45$ 精确命中率（相对基线分别放大 $8.36\times$ 与 $6.65\times$），并在 $T=4.0\,\mu\mathrm{s}$ 下达到 99.47\% 基态保真度与 99.24\% 原图精确命中率。对应地，图~\ref{fig:k23_perf_traps}(b) 展示反向失败与陷阱指标被大幅抑制：总拷贝链缺陷率由基线的 16.99\%（$2.0\,\mu\mathrm{s}$）与 8.86\%（$4.0\,\mu\mathrm{s}$）分别压低至 0.73\% 与 0.15\%，而精细网格主导反铁磁错锁陷阱 $k_4$ 更从 20.50\% 降至 0.03\%。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{../../gadget-reduction/figures/fig_k23_perf_and_traps.pdf}
+\caption{31 原子加权 $K_{2,3}$ 阵列正反向核心指标综合对比：(a) 细网格精确基态保真度与 4,096 次无修复原图 $W^*=45$ 命中率（逐位点 26 通道达 97.77\% / 99.47\% 与 97.95\% / 99.24\%）；(b) 主导拷贝链早冻结陷阱 $k_4$ 与总拷贝链缺陷率同步由 20.50\% / 8.86\% 抑制至 0.03\% / 0.15\%。}
+\label{fig:k23_perf_traps}
+\end{figure}
+
+\FloatBarrier
+\subsection{破局物理机理与边界归零辅助波形}
+
+在整个脉冲优化过程中，全局拉比驱动 $\Omega(t)$ 始终严格保持前述预设梯形参考包络（$\Omega_{\max}/2\pi=3.5\,\mathrm{MHz}$，$t_{\mathrm{ramp}}=0.1\,T_{\max}$）不变，所有自由度仅作用于辅助原子的边界归零失谐偏移。图~\ref{fig:k23_mech} 直接揭示了打破拷贝链早冻结的动力学机理：在 $T=4.0\,\mu\mathrm{s}$ 演化中段临界窗（$t/T_{\max}\approx 0.35\text{--}0.70$），优化器自发为高权拷贝链辅助原子（$\tilde{w}=1.0$）加载负失谐凹陷，适度延缓其越过阻塞共振区，同时略微抬升低权端点补偿原子（$\tilde{w}=0.5$）的失谐，从而促使高权链与逻辑中心同步进入全局基态流形，并在首末边界严格回落至零偏置。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_k23_mechanism_waveform.pdf}
+\caption{2 通道锁中心方案在 $T=4.0\,\mu\mathrm{s}$ 下的代表性学得辅助偏移波形 $\delta_a(t)/2\pi$：演化中段主动下压 $\tilde{w}=1.0$ 高权拷贝链以延缓过早冻结，起止两端归零，5 个逻辑中心保持 $\delta_c\equiv 0$。}
+\label{fig:k23_mech}
+\end{figure}
+
+在最优 26 通道逐位点调控（$T=4.0\,\mu\mathrm{s}$）下，图~\ref{fig:k23_env} 以纯辅助失谐偏移视角（叠加于线性参考斜坡 $\tilde{w}_i\Delta_{\mathrm{base}}(t)$ 之上）直接展示优化器输出的原始未平滑包络（最小--最大范围及组均值）：5 个逻辑中心全程锁定在零偏置基准线（$\delta_c\equiv 0$），21 个链辅助原子（$w=20$）与 5 个端点辅助原子（$w=10$）仅于演化中段产生温和的分段常数偏移，最大单点偏置幅值仅 $\max|\delta_a|/2\pi = 0.372\,\mathrm{MHz}$，并在始末准确归零以保持终态问题哈密顿量完整无损。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_k23_detuning_envelope.pdf}
+\caption{31 原子加权 $K_{2,3}$ 阵列最优 26 通道方案（$T=4.0\,\mu\mathrm{s}$）的纯辅助失谐偏移原始未平滑包络 $\delta_a(t)/2\pi$（最小--最大范围及组均值，叠加于各原子静态比例斜坡 $\tilde{w}_i\Delta_{\mathrm{base}}(t)$ 之上）：5 个逻辑中心恒定为零偏置（$\delta_c\equiv 0$），21 个链辅助（$w=20$）与 5 个端点辅助（$w=10$）位点最大偏置仅 $\pm 0.372\,\mathrm{MHz}$。}
+\label{fig:k23_env}
+\end{figure}
+
+\FloatBarrier
+\subsection{全场激发密度校验与双层精确回溯}
+
+进一步从精细时间网格终态波函数检验逐原子里德堡激发密度 $\langle n_i\rangle$（图~\ref{fig:k23_density}），全部入选支路位点与阻塞抑制支路呈现 $0.996\text{--}0.999$ 对 $<0.004$ 的锐利反铁磁高对比度序。在无任何经典启发式修复的条件下直接抽取 4,096 次投影测量并经两阶段回溯还原（图~\ref{fig:k23_lift1}--\ref{fig:k23_lift2}）：第一阶段解码出 5 顶点二分核唯一精确最优解 \texttt{00111}（$W_K=11$，直接命中 $4{,}065/4{,}096$ 次，占比 99.24\%，一切拷贝链非法残余总计仅 0.15\%）；第二阶段沿局部折叠恢复栈无损展开至 20 顶点非 UDG 原图 $G_{20}$，复原 9 个入选顶点（含 4 个由加权二度折叠超级顶点展开得到的原图顶点），总权 $W_{\mathrm{orig}}=11+34=45$，命中独立全 $2^{20}$ 枚举验证的两个并列 $W^*=45$ 最优解之一（其 5 顶点核 $K_{2,3}$ 最优解 \texttt{00111} 唯一）。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_k23_rydberg_density.pdf}
+\caption{31 原子 $K_{2,3}$ 物理阵列最优终态（26 通道，$T=4.0\,\mu\mathrm{s}$）精细网格逐原子激发密度 $\langle n_i\rangle$（深蓝圈标注 5 个静态锁定中心），入选支路与竞争支路呈现锐利反铁磁序对比度。}
+\label{fig:k23_density}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{../../gadget-reduction/figures/fig_k23_lift_stage1.pdf}
+\caption{31 原子加权 $K_{2,3}$ 双层回溯验证（第一阶段：物理阵列至逻辑核心，4,096 次无修复原始测量）：(a) 31 原子 \textrm{King's-grid} 最优物理选态（$W_{\mathrm{emb}}=251$，细网格保真度 99.47\%）；(b) 解码所得 5 顶点二分核解 \texttt{00111}（$W_K=11$，命中 $4{,}065/4{,}096$ 次，占比 99.24\%）。}
+\label{fig:k23_lift1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{../../gadget-reduction/figures/fig_k23_lift_stage2.pdf}
+\caption{31 原子加权 $K_{2,3}$ 双层回溯验证（第二阶段：逻辑核心至原图精确参考）：(a) 经局域折叠栈无损展开至 20 顶点非 UDG 原图 $G_{20}$（9 个入选顶点，总权 $45=11+34$）；(b) 独立全 $2^{20}$ 精确枚举最优解（紫点），两者完全一致。}
+\label{fig:k23_lift2}
+\end{figure}
+
+\section{控制自由度消融与跨权重零样本迁移边界}
+
+为定量检验纯全局激光调制是否足以消除空间非均匀拷贝链陷阱、严格锁定逻辑中心是否制约演化保真度上限，以及学得控制脉冲在未见权重分布上的零样本泛化边界，本节在 31 原子 $K_{2,3}$ 模板上系统开展五方法十组自由度消融与 16 个随机权重实例的零样本前向迁移测试。
+
+\subsection{五方法控制自由度消融}
+
+五类控制方案在 $T=2.0\,\mu\mathrm{s}$ 与 $4.0\,\mu\mathrm{s}$ 下的全部十组实测指标汇总于表~\ref{tab:ablation} 与图~\ref{fig:k23_ab_bars}。需要说明的是，表中``全局 $\Omega+\Delta$ 调制''在全阵列上施加统一的全球时变拉比与失谐偏移，因此会同步扰动 5 个中心原子的绝对失谐量（$T=2.0/4.0\,\mu\mathrm{s}$ 下偏离静态基线最高分别达 $2.25\,\mathrm{MHz}$ 与 $0.74\,\mathrm{MHz}$），并未锁定中心；相比之下，两类锁中心方案及逐位点调控均保持逻辑中心绝对静态锁定。
+
+\begin{table}[htbp]
+\renewcommand{\thetable}{2}
+\centering
+\small
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{31 原子加权 $K_{2,3}$ 阵列五方法控制自由度消融汇总}
+\label{tab:ablation}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+控制方案 & 通道数 $M$ & $T_{\max}$ ($\mu$s) & 精确基态保真度 & 原图 $W^*=45$ 命中 & 解码合法率 & $\max|\delta|$ (MHz) \\
+\midrule
+线性扫描基线 & 0 & 2.0 & 11.69\% & 14.72\% & 83.01\% & 0.000 \\
+全局 $\Omega+\Delta$ 调制 & 2 & 2.0 & 48.63\% & 53.49\% & 89.28\% & 3.005 \\
+锁中心角色分组 & 2 & 2.0 & 50.26\% & 51.03\% & 92.02\% & 1.855 \\
+锁中心逐位点 & 26 & 2.0 & 97.77\% & 97.95\% & 99.27\% & 1.388 \\
+全原子无约束 & 31 & 2.0 & 98.26\% & 98.54\% & 99.63\% & 1.379 \\
+\midrule
+线性扫描基线 & 0 & 4.0 & 47.03\% & 51.39\% & 91.14\% & 0.000 \\
+全局 $\Omega+\Delta$ 调制 & 2 & 4.0 & 80.57\% & 82.47\% & 97.68\% & 0.985 \\
+锁中心角色分组 & 2 & 4.0 & 77.45\% & 77.64\% & 98.00\% & 0.925 \\
+锁中心逐位点 & 26 & 4.0 & 99.47\% & 99.24\% & 99.85\% & 0.372 \\
+全原子无约束 & 31 & 4.0 & 99.50\% & 99.39\% & 99.73\% & 0.344 \\
+\bottomrule
+\end{tabular}
+\par\vspace{0.25em}
+\raggedright\footnotesize 注：拷贝链总缺陷率即为 $1-\text{解码合法率}$；所有可控演化与基线均在统一精细网格（$\Delta t=0.0125\,\mu\mathrm{s}$ 或 $0.00833\,\mu\mathrm{s}$）复演，并抽取 4,096 次无修复投影采样解码。
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{../../gadget-reduction/figures/fig_k23_ablation_bars.pdf}
+\caption{31 原子加权 $K_{2,3}$ 阵列五方法控制自由度消融柱状对比：纯全局 $\Omega+\Delta$ 调制在 $4.0\,\mu\mathrm{s}$ 下仍止步于 80.57\%（落后逐位点 18.90 个百分点），而锁中心 26 通道相对 31 原子全解锁上限在 $2.0\,\mu\mathrm{s}$ 与 $4.0\,\mu\mathrm{s}$ 分别仅相差 0.49 与 0.03 个百分点。}
+\label{fig:k23_ab_bars}
+\end{figure}
+
+消融结果揭示出两项核心规律：第一，纯全局 $\Omega+\Delta$ 调制受制于空间静态权重比例锁死，在 $2.0\,\mu\mathrm{s}$ 下仅取得 48.63\%（低于同为 2 通道的锁中心角色分组 50.26\%），在 $4.0\,\mu\mathrm{s}$ 下亦止步于 80.57\%，落后逐位点辅助塑形 18.90 个百分点，说明空间非均匀的拷贝链早冻结难以仅靠全域参数扫描消除。第二，对比放开全部 31 个原子失谐自由度的理论上界（98.26\% 与 99.50\%），严格锁死全部 5 个逻辑中心仅产生 0.49 个百分点（$2.0\,\mu\mathrm{s}$）和 0.03 个百分点（$4.0\,\mu\mathrm{s}$）的极微差距，以几乎可忽略的性能代价换取了原图编码权重的绝对零畸变保证。
+
+\FloatBarrier
+\subsection{十六随机权重零样本迁移与流形边界}
+
+在同一 $K_{2,3}$ 拓扑模板上随机生成 16 组全新整型中心权重（$w_i\in[1,7]$，均经 $^{87}\mathrm{Rb}$ 物理编码唯一基态校验），按真实最优解归属均分为同解分支 \texttt{00111}（$n=8$）与翻转分支 \texttt{11000}（$n=8$）。将此前仅在单一 $G_{20}$ 实例上优化学得的脉冲不经任何重优化直接前向评测（表~\ref{tab:transfer16}、图~\ref{fig:k23_tx_t2} 与图~\ref{fig:k23_tx_t4}）：在同解分支上，锁中心方案在全部 8/8 个未见实例中一致超越线性基线，其中 26 通道在 $T=2.0\,\mu\mathrm{s}$ 与 $4.0\,\mu\mathrm{s}$ 下零样本均值分别达 92.38\%（$6.28\times$ 基线）与 93.54\%（$1.83\times$ 基线），具备跨规模部署优势的 2 通道角色分组方案亦稳定保持 52.14\%--73.07\% 的可靠迁移（在规模缩减的未见图 $G_{16}$ 核 $[4,4,3,3,3]$ 上同样带来 $8.87\%\to 42.45\%$ 与 $38.46\%\to 75.26\%$ 的零样本增益）。相反，在最优解翻转至对侧的 \texttt{11000} 流形上，由于非对称拷贝链构成的极窄避交叉能隙，2.0 与 $4.0\,\mu\mathrm{s}$ 下即便线性基线亦仅余 1.86\% 与 0.66\%，跨分支直接复用全部失效，客观划定了单分支脉冲``同流形可零样本泛化、跨流形须本地重优化''的物理边界。
+
+\begin{table}[htbp]
+\renewcommand{\thetable}{3}
+\centering
+\small
+\setlength{\tabcolsep}{4.2pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{16 个随机权重实例（按最优解流形均分）零样本跨实例迁移评测}
+\label{tab:transfer16}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\thead{零样本迁移脉冲\\（$T=2.0 / 4.0\,\mu\mathrm{s}$）} & \thead{同解 \texttt{00111}\\均值 ($n=8$)} & \thead{区间 $[\min,\max]$\\(\%)} & \thead{相对基线\\胜率 / 倍率} & \thead{翻转 \texttt{11000}\\均值 ($n=8$)} \\
+\midrule
+线性扫描基线 & 15.18\% / 51.45\% & [11.3, 19.1] / [43.2, 58.5] & --- & 1.86\% / 0.66\% \\
+全局 $\Omega+\Delta$ (2ch) & 58.72\% / 74.14\% & [44.4, 69.6] / [69.8, 81.8] & 8/8 (3.90$\times$ / 1.45$\times$) & 0.02\% / 0.07\% \\
+锁中心角色分组 (2ch) & 52.14\% / 73.07\% & [49.3, 55.4] / [67.8, 78.4] & 8/8 (3.51$\times$ / 1.43$\times$) & 0.13\% / 0.13\% \\
+锁中心逐位点 (26ch) & 92.38\% / 93.54\% & [86.6, 96.7] / [88.3, 97.2] & 8/8 (6.28$\times$ / 1.83$\times$) & 0.00\% / 0.01\% \\
+全 31 原子无约束 (31ch) & 93.94\% / 94.03\% & [89.0, 97.2] / [88.7, 97.3] & 8/8 (6.38$\times$ / 1.84$\times$) & 0.00\% / 0.01\% \\
+\bottomrule
+\end{tabular}
+\par\vspace{0.25em}
+\raggedright\footnotesize 注：同解分支 \texttt{00111} 与翻转分支 \texttt{11000} 各含 $n=8$ 个实例。全部 5 类方案均在统一 Strang--Chebyshev 精细时间步长 $\Delta t=0.0125\,\mu\mathrm{s}$ 下完成 $T=2.0$ 与 $4.0\,\mu\mathrm{s}$ 全覆盖评测；锁中心 26 通道在两档时长下相对 31 原子无约束仅差 1.56 与 0.49 个百分点。
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.79\textwidth]{../../gadget-reduction/figures/fig_k23_transfer_T2.pdf}
+\caption{31 原子 $K_{2,3}$ 模板上 16 个随机权重实例在快演化 $T=2.0\,\mu\mathrm{s}$ 下的零样本迁移分布（全部 5 方案）：同解分支 \texttt{00111} 上锁中心 26 通道均值达 92.38\%（8/8 全胜基线）；右侧翻转分支揭示出窄能隙流形边界。}
+\label{fig:k23_tx_t2}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.79\textwidth]{../../gadget-reduction/figures/fig_k23_transfer_T4.pdf}
+\caption{31 原子 $K_{2,3}$ 模板上 16 个随机权重实例在中速演化 $T=4.0\,\mu\mathrm{s}$ 下的零样本迁移分布（全部 5 方案）：同解分支上锁中心 26 通道均值达 93.54\%（8/8 全胜基线，距 31 原子全解锁仅差 0.49 个百分点）。}
+\label{fig:k23_tx_t4}
+\end{figure}
+
+\FloatBarrier
+\section{第二不可约拓扑验证：30 原子阻挫奇环 \texorpdfstring{\,$C_5$}{C5}}
+
+为排除前述控制机制仅在二分核心上有效的可能性，本节在强几何阻挫非二分拓扑上完成独立闭环验证。针对 5/6 顶点连通核的穷举分析表明，任一加权环 $C_k$（$k\ge 4$）的最大权顶点均自动满足加权二度折叠条件，若机械启用二度融合规则会直接消解奇环。因此，此处采用严格保环的四规则纯局域约简（禁用二度融合），从自然分布筛选出 2-连通无叶基准图 $G_{18}$（18 顶点 / 41 边，唯一最优 MWIS $W^*=35$），经 6 步局域消元提取出 5 顶点加权阻挫奇环 $C_5$（顶点权重 $[7,6,4,1,3]$，$W_K^*=11$，经典折叠偏移量 $+24$），按环序最佳布局嵌入为 30 原子 / 35 边的物理阵列（相对直接嵌入 453 原子节省 93.38\%，$D=1{,}192{,}038$，能隙 $0.491\,\mathrm{MHz}$）。此外，映射实测表明角色分组必须严格限定在非中心辅助原子集内执行，以避免中心最高权重位点（$w=34$）与链辅助原子权重（$w=28$）发生通道混叠。
+
+\subsection{保边纯局域核化与阻挫奇环核心求解}
+
+表~\ref{tab:c5} 与图~\ref{fig:c5_perf_lift}、图~\ref{fig:c5_conv} 系统呈现了阻挫奇环 $C_5$ 拓扑上的量化表现。由于奇环强阻挫引起的简并能级竞争，线性绝热扫描基线在 $T=2.0\,\mu\mathrm{s}$ 与 $4.0\,\mu\mathrm{s}$ 上分别低至 5.23\% 与 10.12\%。将 $K_{2,3}$ 上学得的 2 通道角色分组脉冲不经微调直接跨拓扑复用至 $C_5$，在 $2.0\,\mu\mathrm{s}$ 快演化区带来温和正迁移（$5.23\% \to 7.34\%$，$1.40\times$），但在 $4.0\,\mu\mathrm{s}$ 因不同拓扑间的阻塞竞相时序失配而出现负迁移（$10.12\% \to 6.66\%$）。即便在 $C_5$ 本地对 2 通道角色分组重新优化，精确基态概率亦仅达到 13.38\%（$2.0\,\mu\mathrm{s}$）与 16.82\%（$4.0\,\mu\mathrm{s}$）。
+
+\begin{table}[htbp]
+\renewcommand{\thetable}{4}
+\centering
+\small
+\setlength{\tabcolsep}{5.2pt}
+\renewcommand{\arraystretch}{1.22}
+\caption{第二不可约拓扑（30 原子加权阻挫奇环 $C_5$）量子求解及跨拓扑复用汇总}
+\label{tab:c5}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+控制与迁移方案 & $M$ & \thead{$T_{\max}$\\($\mu$s)} & \thead{基线 $\to$ 受控\\基态保真度} & \thead{原图 $W^*=35$\\精确命中} & \thead{解码\\合法率} & \thead{$\max|\delta_a|$\\(MHz)} \\
+\midrule
+跨拓扑零样本复用（取自 $K_{2,3}$） & 2（复用） & 2.0 & 5.23\% $\to$ 7.34\% & --- & --- & 1.855 \\
+锁中心角色分组（$C_5$ 重优化） & 2 & 2.0 & 5.23\% $\to$ 13.38\% & 15.16\% & 82.25\% & 1.782 \\
+锁中心逐位点（$C_5$） & 25 & 2.0 & 5.23\% $\to$ 94.29\% & 94.60\% & 97.46\% & 2.454 \\
+\midrule
+跨拓扑零样本复用（取自 $K_{2,3}$） & 2（复用） & 4.0 & 10.12\% $\to$ 6.66\% & --- & --- & 0.925 \\
+锁中心角色分组（$C_5$ 重优化） & 2 & 4.0 & 10.12\% $\to$ 16.82\% & 17.55\% & 89.67\% & 0.833 \\
+锁中心逐位点（$C_5$） & 25 & 4.0 & 10.12\% $\to$ 97.97\% & 97.88\% & 98.66\% & 0.665 \\
+\bottomrule
+\end{tabular}
+\par\vspace{0.25em}
+\raggedright\footnotesize 注：受控组平均嵌合权重 $\langle W_{\mathrm{emb}}\rangle$（理论最优 347）在 25 通道 $T=2.0/4.0\,\mu\mathrm{s}$ 下分别达 344.87 与 346.37；``---'' 表示跨拓扑前向复用对照未另行抽取 4,096 次投影采样。
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{../../gadget-reduction/figures/fig_c5_perf_and_lift.pdf}
+\caption{30 原子加权阻挫奇环 $C_5$ 综合求解表现：(a) 细网格精确基态保真度与跨拓扑复用（逐位点 25 通道在 $2.0\,\mu\mathrm{s}$ 与 $4.0\,\mu\mathrm{s}$ 分别跃升至 94.29\% 与 97.97\%）；(b) 4,096 次无修复双层回溯在 $G_{18}$ 原图上的合法解码率（97.46\% / 98.66\%）与精确最优解 $W^*=35$ 命中率（94.60\% / 97.88\%）。}
+\label{fig:c5_perf_lift}
+\end{figure}
+
+针对 2 通道角色分组在 $C_5$ 上保真度偏低的问题，我们对 L-BFGS-B 优化日志与态矢残差分布作了细粒度诊断：两档演化的偏置幅值上限（$\pm 12\,\mathrm{MHz}$）均未被触及（实测 $\max|\delta_a|=1.782$ 与 $0.833\,\mathrm{MHz}$），优化器于预设固定步数（22 步与 16 步）正常退出；然而在演化过程上，$T=2.0\,\mu\mathrm{s}$ 工况基态概率于第 16 次估值即触顶 13.78\% 并在末步轻微回落至 13.27\%，$T=4.0\,\mu\mathrm{s}$ 末步基态仅净增 0.04 个百分点（停留在 16.82\%）。细网格能谱分解显示，此时两个次优亚稳态陷阱（嵌合权重 $W_{\mathrm{emb}}=343$）在 $T=2.0\,\mu\mathrm{s}$ 与 $4.0\,\mu\mathrm{s}$ 下仍占据最高激发概率（分别为 16.20\% 以及 23.32\% 与 20.85\%），均压过 $W_{\mathrm{emb}}=347$ 精确基态。由此可见，2 通道受限并非源于容差过早停止，而反映了二维对称分组自由度无法破除阻挫奇环不对称链间竞赛的内在自由度--精度权衡边界。一旦启用锁中心 25 通道逐位点辅助调控（图~\ref{fig:c5_conv}），仅需不足 12 步梯度评测即彻底打破阻挫陷阱，将基态保真度大幅推升至 94.29\%（$2.0\,\mu\mathrm{s}$，$18.02\times$ 基线）与 97.97\%（$4.0\,\mu\mathrm{s}$，$9.68\times$ 基线），并在 4,096 次无修复原始测量上获得 97.46\% / 98.66\% 原图合法率及 94.60\% / 97.88\% 的 $W^*=35$ 精确最优命中率（图~\ref{fig:c5_perf_lift}(b)）。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_c5_convergence.pdf}
+\caption{30 原子阻挫奇环 $C_5$ 上四类锁中心方案的免答案梯度收敛轨迹（图例自上而下对应末态曲线高度）：25 通道逐位点调控在 12 步内快速突破奇环阻挫壁垒，而 2 通道对称分组受奇环陷阱限制收敛于 13\%--17\% 平台。}
+\label{fig:c5_conv}
+\end{figure}
+
+\FloatBarrier
+\subsection{阻挫拓扑与二分拓扑的辅助波形差异及失谐包络}
+
+在同样固定全局激光拉比驱动包络的条件下，图~\ref{fig:c5_wf} 对比了 $T=4.0\,\mu\mathrm{s}$ 时阻挫奇环 $C_5$ 与二分核 $K_{2,3}$ 各自的 2 通道边界归零波形：奇环在链与端点通道上要求截然不同的中段相位配比，这在动力学上直接印证了前文 $4.0\,\mu\mathrm{s}$ 跨拓扑直接复用产生负迁移的原因。在最优 25 通道逐位点方案（$T=4.0\,\mu\mathrm{s}$）下，图~\ref{fig:c5_env} 展示优化器输出的原始未平滑纯辅助失谐偏移包络 $\delta_a(t)/2\pi$（最小--最大范围及组均值，叠加于各原子静态比例基准斜坡 $\tilde{w}_i\Delta_{\mathrm{base}}(t)$ 之上）：5 个逻辑中心恒定维持零偏置锁定，18 个链辅助原子（$w=28$，$\tilde{w}=0.824$）与 7 个端点辅助原子（$w=14$，$\tilde{w}=0.412$）仅在演进中段呈现最大 $\pm 0.665\,\mathrm{MHz}$ 的分段常数偏移，并于首末边界回归零偏置。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{../../gadget-reduction/figures/fig_c5_vs_k23_waveforms.pdf}
+\caption{$T=4.0\,\mu\mathrm{s}$ 下阻挫奇环 $C_5$ 与二分核 $K_{2,3}$ 的 2 通道边界归零辅助波形对照：两类拓扑在中段链抑制与端点补偿时序上的差异解释了跨拓扑负迁移的动力学根源。}
+\label{fig:c5_wf}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{../../gadget-reduction/figures/fig_c5_detuning_envelope.pdf}
+\caption{30 原子加权奇环 $C_5$ 最优 25 通道方案（$T=4.0\,\mu\mathrm{s}$）的纯辅助失谐偏移原始未平滑包络 $\delta_a(t)/2\pi$（最小--最大范围及组均值，叠加于静态斜坡 $\tilde{w}_i\Delta_{\mathrm{base}}(t)$ 之上）：5 个逻辑中心锁定为零偏置，18 个链辅助（$w=28$）与 7 个端点辅助（$w=14$）位点最大偏置为 $\pm 0.665\,\mathrm{MHz}$。}
+\label{fig:c5_env}
+\end{figure}
+
+\FloatBarrier
+\subsection{全场激发密度校验与保边双层精确回溯}
+
+精细网格末态逐原子激发密度分布检验（图~\ref{fig:c5_density}）表明，最优 25 通道方案在 $T=4.0\,\mu\mathrm{s}$ 下令入选逻辑中心 $k_0(v_0), k_2(v_4)$ 与其交替拷贝链维持 0.986--0.994 的高里德堡激发概率，而其余阻挫竞争支路均被压低至 0.011 以下。对 4,096 次无任何经典修复的原始投影采样实施保边双层精确回溯（图~\ref{fig:c5_lift1}--\ref{fig:c5_lift2}）：第一阶段从 30 原子物理阵列中精确解码出正五边形核解 \texttt{10100}（对应 $\{v_0, v_4\}$，$W_K=11$，直接命中 $4{,}009/4{,}096$ 次，占比 97.88\%）；第二阶段沿 6 步保边局域恢复栈无损展开至 18 顶点 41 边非 UDG 原图 $G_{18}$，所得 8 个入选顶点（总权 $W_{\mathrm{orig}}=11+24=35$）与独立全 $2^{18}$ 枚举唯一最优解完全一致。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{../../gadget-reduction/figures/fig_c5_rydberg_density.pdf}
+\caption{30 原子 $C_5$ 物理阵列最优末态（25 通道，$T=4.0\,\mu\mathrm{s}$）逐原子里德堡激发密度 $\langle n_i\rangle$：选中中心 $k_0(v_0), k_2(v_4)$ 与交替拷贝链保持 0.986--0.994 高激发，其余阻挫竞争支路压制于 0.011 以下。}
+\label{fig:c5_density}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{../../gadget-reduction/figures/fig_c5_lift_stage1.pdf}
+\caption{30 原子 $C_5$ 双层精确回溯验证（第一阶段：物理阵列至奇环核心，4,096 次无修复原始测量）：(a) 30 原子物理阵列最优选态（$W_{\mathrm{emb}}=347$，细网格保真度 97.97\%）；(b) 解码得到的 5 顶点奇环独立集 \texttt{10100}（$W_K=11$，命中 $4{,}009/4{,}096$ 次，占比 97.88\%）。}
+\label{fig:c5_lift1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{../../gadget-reduction/figures/fig_c5_lift_stage2.pdf}
+\caption{30 原子 $C_5$ 双层精确回溯验证（第二阶段：奇环核心至原图精确参考）：(a) 经 6 步保边局域恢复栈无损展开至 18 顶点非 UDG 原图 $G_{18}$（8 个入选顶点，总权 $35=11+24$）；(b) 独立全 $2^{18}$ 枚举最优解（紫点），完全一致。}
+\label{fig:c5_lift2}
+\end{figure}
+
+\FloatBarrier
+\section{结论与展望}
+
+本文针对一般非单位圆盘（Non-UDG）加权图 MWIS 在二维中性原子里德堡阵列上面临的物理规模二次方膨胀与拷贝链早冻结双瓶颈，建立并端到端验证了``嵌入前纯局域核化 + 锁中心辅助原子脉冲塑形''协同框架。在编译约简层面，从经典精确约简规则中剔除经典子图穷举与非保稀疏的增边约简（Struction），确立嵌入前纯局域精确核化准则，在 15 个多拓扑宏观图上以 100\% 经典等价精确性实现了最高 46.1\% 的物理原子压缩、$936\times$ 的无缺陷硬件生存增益以及 2.0 倍的逻辑失谐分辨余裕保留，同时清晰区分了可完全经典归约的稀疏树状实例与真正蕴含非空硬核心的量子优势目标域。在量子演化层面，通过锁定全部逻辑中心静态权重比例（$\delta_c\equiv 0$）、仅对辅助原子施加边界归零微调并优化免答案能量泛函，在保持终态问题哈密顿量完整等价的条件下，于 31 原子加权二分核 $K_{2,3}$ 与 30 原子阻挫奇环 $C_5$ 上（物理原子压缩均超 92\%）分别将基态保真度推升至 97.77\% / 99.47\% 与 94.29\% / 97.97\%，无修复 4,096 次原始采样的原图精确最优命中率达 97.95\% / 99.24\% 与 94.60\% / 97.88\%；五方法自由度消融证实纯全局 $\Omega+\Delta$ 调制难以突破链冻结瓶颈，而锁定全部逻辑中心仅带来 0.03--0.49 个百分点的极微代价。
+
+在控制路由架构与迁移应用边界上，16 个随机权重测试表明单分支学得脉冲在同最优解流形内部可实现稳定的零样本迁移（26 通道在 $T=2.0$ 与 $4.0\,\mu\mathrm{s}$ 下均值分别达 92.38\% 与 93.54\%），但面对最优解翻转伴随极窄能隙壁垒的跨分支情形以及几何阻挫奇环的 2 通道对称分组场景时，仍需回归本地重优化或逐位点辅助寻址以突破内部对称性与多态简并竞争。面向近期真实冷原子实验平台的深化方向包括两方面：其一，在现有紧束缚动力学框架中显式纳入 300 K 环境 $^{87}\mathrm{Rb}$ 自发散射/黑体辐射退相干及光镊光强、热原子位置抖动噪声，定量标定 $T=2.0\,\mu\mathrm{s}$ 超快受控演化相对长时演化的实验净保真优势；其二，针对典型非平面交叉子模块开展脱离最近邻硬阻塞截断的全 $2^N$ 希尔伯特空间模拟，严格核验高激发区潜在的非阻塞双激发泄漏通道及其脉冲抑制策略。
+
+\begin{thebibliography}{9}
+\bibitem{nguyen2023} M.-T. Nguyen, J.-G. Liu, J. Wurtz, M. D. Lukin, S.-T. Wang, and H. Pichler, ``Quantum Optimization with Arbitrary Connectivity Using Rydberg Atom Arrays,'' \textit{PRX Quantum} 4, 010316 (2023).
+\bibitem{learnandreduce2024} E. Gro\ss mann, K. Langedal, and C. Schulz, ``Accelerating Reductions Using Graph Neural Networks and a New Concurrent Local Search for the Maximum Weight Independent Set Problem,'' arXiv:2412.14198 (2024).
+\end{thebibliography}
+
+\end{document}

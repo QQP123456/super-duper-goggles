@@ -5,8 +5,8 @@ planA_v3_c5_build.py
 Mines an authentic 2-connected, leaf-free (min_deg = 2) random Erdos-Renyi
 non-UDG (verified induced K_{2,3} witness) whose pure local MWIS reduction
 (NO tiny_solver, NO struction) yields an irreducible 5-vertex weighted odd-cycle
-C_5 kernel (distinct from K_{2,3}), with deep cyclic rule activity (incl. fold2)
-and a unique exact C_5 optimum (gap >= 2).
+C_5 kernel (distinct from K_{2,3}) via edge-preserving pure-local rules
+(enable_fold2=False, 0 fold2 rules) and a unique exact C_5 optimum (gap >= 2).
 
 Exports METIS + JSON into D:\Desktop\DATA\gadget-runs\planA_v3_c5\ and
 D:\Desktop\code\super-duper-goggles\gadget-reduction\planA_v3_c5\.
