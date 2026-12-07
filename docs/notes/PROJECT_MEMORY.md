@@ -776,3 +776,8 @@ User reported outage. Newest run D:/Desktop/DATA/GRAPE/43atoms/run-20261118-0938
 
 ## LATEST: user requested result then RESUME 2026-11-18
 FG19best readout once4096shots/0legal/minconflicts4/mean9.18823; top observedW88/6conflicts/p.1121549469; cost7.72930 vsFG16 7.89919, no material distribution improvement. Readout saved oldrun/interim-readout-20261118. Original Prepared launcher resumed newestcheckpoint run-20261118-093842 into D:/Desktop/DATA/GRAPE/43atoms/run-20261118-182159, supervisor26128/Julia21456. Source/input/checkpointidentity passed, cumulative19FG/8accepted retained; sameparams,20accepted/max200FG,no wall cutoff/manualpauseonly. Report reports/mps43-resume-after-powerloss-20261118/REPORT.md. EarlierNOT RUNNING entry superseded.
+
+## 2026-12-07 User communication rule & simulation/writing workspace split
+
+- **Communication rule**: User is pragmatic and conducts rigorous scientific research. Do NOT use flattery, sycophantic praise, or misleadingly soft language; point out flaws, gaps, and risks directly and promptly. Persisted globally in `C:\Users\Administrator\.gemini\config\rules\pragmatic-scientific-communication.md`.
+- **Repository/workspace split**: `D:\Desktop\code\super-duper-goggles` is now dedicated strictly to simulation, kernelization/decoding, convergence/gradient audits, and raw/summary data generation (`docs/briefing/`, `gadget-reduction/figures/`, and `experiments/present_standard/render_*.py` moved out to `D:\Desktop\学习课件\论文撰写\`). Use `gadget-reduction/sync_to_writing.py` for one-way data handoff (`SYNC_MANIFEST.json`) to the writing & visualization workspace.
