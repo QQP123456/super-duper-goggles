@@ -1,0 +1,252 @@
+\documentclass[10pt,a4paper]{ctexart}
+\usepackage[left=1.55cm,right=1.55cm,top=1.55cm,bottom=1.4cm,headheight=20pt,headsep=8pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,multirow,xcolor,fancyhdr,enumitem,array}
+\usepackage[breakable]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=navy,urlcolor=slate,citecolor=navy]{hyperref}
+
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{slate}{HTML}{3B5B8A}
+\definecolor{tint}{HTML}{F2F5FA}
+\definecolor{warmbg}{HTML}{FDF4EE}
+\definecolor{warnedge}{HTML}{B3471E}
+\definecolor{okbg}{HTML}{EEF7F1}
+\definecolor{okedge}{HTML}{2A6F4E}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\lhead{\footnotesize\color{slate} Non-UDG Gadget MWIS $\cdot$ 开放系统量子轨迹（MCWF）技术汇报与算力评估}
+\rhead{\footnotesize\color{slate} 第 \thepage\ 页}
+\cfoot{}
+
+\tcbset{
+  boxrule=0.6pt,
+  arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\small
+}
+
+\newcommand{\sechead}[1]{%
+  \vspace{6pt}\noindent{\large\bfseries\color{navy}#1}\par\vspace{2pt}%
+  {\color{navy}\hrule height 0.8pt}\vspace{4pt}%
+}
+
+\setlist[itemize]{leftmargin=14pt,itemsep=1.5pt,topsep=2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=14pt,itemsep=2pt,topsep=2pt,parsep=0pt}
+
+\begin{document}
+
+% ==============================================================================
+% PAGE 1: ADVISOR BRIEFING (STRICTLY STANDALONE PAGE)
+% ==============================================================================
+\begin{tcolorbox}[colback=tint,colframe=navy,title={\normalsize 给导师的阶段进展汇报：加权 King's-Grid 局域辅助控制下的开放系统 Lindblad/MCWF 验证}]
+\small
+\textbf{核心目标：} 将合作者 \texttt{Bloqade\_MIS\_MCWF.jl} 与 \texttt{Bloqade\_MIS\_Lindblad.jl} 的三通道开放系统物理移植至我们的核化加权嵌入框架（$^{87}\text{Rb}$ $70S_{1/2}$，$C_6/2\pi = 862.69\,\text{GHz}\cdot\mu\text{m}^6$，$a=5.2\,\mu\text{m}$，$R_b=8.2\,\mu\text{m}$，$\Omega_{\max}/2\pi=3.5\,\text{MHz}$，$\Delta_{\text{base}}\in[-4,16]\,\text{MHz}$），对已优化的 $T=2.0/4.0\,\mu\text{s}$ 幺正脉冲做\textbf{无重新训练}前向开放系统评测（阻塞子空间维数 $D=1{,}096{,}580\;[K_{2,3},\,31\text{a}]$ 与 $D=1{,}192{,}038\;[C_5,\,30\text{a}]$）。
+\end{tcolorbox}
+
+\vspace{3pt}
+\noindent{\small\bfseries\color{navy}1. 控制模型与开放系统主方程}\par
+\vspace{-2pt}
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+\begin{equation}
+H(t) = \frac{\Omega(t)}{2}\sum_{i=1}^{n}\hat{X}_i - \sum_{i=1}^{n}\!\Big[\tilde{w}_i\Delta_{\text{base}}(t) + \delta_{c(i)}(t)\Big]\hat{n}_i + \sum_{i<j,\,r_{ij}>R_b}\frac{C_6}{r_{ij}^6}\hat{n}_i\hat{n}_j, \qquad \delta_{c(i)}(0)=\delta_{c(i)}(T)=0
+\end{equation}
+其中逻辑中心原子锁定在 $\delta_{c(i)}(t)\equiv 0$，仅辅助原子加载平滑调制 $\delta_{c(i)}(t)=\sin^2(\pi t/T)\,u_{c(i),s}$。开放系统遵循三通道 Lindblad 主方程及其等价量子轨迹非厄米有效哈密顿量（与 \texttt{Bloqade\_MIS\_MCWF.jl} 约定一致）：
+\begin{equation}
+\frac{d\rho}{dt} = -i[H(t),\rho] + \sum_{i=1}^{n}\!\Bigl(f\gamma\,\mathcal{D}[\sigma_i^-]\rho + (1-f)\gamma\,\mathcal{D}[|\text{lost}\rangle\langle r|_i]\rho + \gamma_{\text{deph}}\,\mathcal{D}[\hat{n}_i]\rho\Bigr), \quad H_{\text{eff}}(t) = H(t) - \frac{i}{2}(\gamma+\gamma_{\text{deph}})\sum_{i=1}^{n}\hat{n}_i
+\end{equation}
+这里 $\mathcal{D}[L]\rho = L\rho L^\dagger - \frac{1}{2}\{L^\dagger L,\rho\}$，$\gamma = 1/\tau_{300\text{K}}$ 为黑体辐射+自发辐射总衰变率，$f\in[0,1]$ 为回落 $|g\rangle$ 分支比，$\gamma_{\text{deph}}$ 为马尔可夫纯退相干率（$\sigma_i^-$ 与 $\hat{n}_i$ 跳变均严格保持阻塞子空间封闭）。
+
+\vspace{4pt}
+\noindent{\small\bfseries\color{navy}2. 数值传播与无偏差分层加速（严格校验通过）}\par
+\vspace{1pt}
+{\footnotesize
+\begin{itemize}
+\item \textbf{精确无跳分支（$f=0,\,\gamma_{\text{deph}}=0$）}：存活轨迹恒等于确定性态 $|\psi_0(T)\rangle$，单次非厄米 Strang-Chebyshev 演化（$\Delta t=0.0125\,\mu\text{s}$）即得零统计误差的存活率 $S=\|\psi_0(T)\|^2$、联合最优率 $P_{\text{joint}}$ 与后选择最优率 $P_{\text{post}}$（17–39 s/条）。
+\item \textbf{精确无跳 + 条件首跳分层 MCWF（$f>0$ 或 $\gamma_{\text{deph}}>0$）}：先算一次无跳历史并存 $P_0=\|\psi_0(T)\|^2$；再按精确累积分布 $r_1\sim\mathcal{U}(P_0,1)$ 条件采样首次跳跃时刻 $t_{j_1}$ 并从 $|\psi_0(t_{j_1})\rangle$ 续算，无偏合并 $S = P_0 + (1-P_0)\bar{S}_{\text{cond}}$，方差缩减 $(1-P_0)^2$ 倍。
+\item \textbf{独立基准确认（5 原子加权链，$D=13$，vs Exact Lindblad RK4 $\Delta t=0.001\,\mu\text{s}$）}：纯损耗最大偏差 $2.82\times 10^{-4}$；全 MCWF（$f=0.3,\,\gamma_{\text{deph}}=0.12\,\mu\text{s}^{-1},\,N_{\text{cond}}=4000$）四项指标（$S,\,P_{\text{joint}},\,P_{\text{post}},\,\langle W\rangle_{\text{post}}$）均落在 $\le 1.05\sigma$ 内；$K_{2,3}$ \texttt{grouped\_T2} 保存波形幺正还原偏差 $2.93\times 10^{-8}$（17.3 s）。
+\end{itemize}
+}
+
+\vspace{3pt}
+\noindent{\small\bfseries\color{navy}3. 全套 12 条旧版脉冲开放系统评测汇总（$\tau=150\,\mu\text{s}\;[\gamma=1/150\,\mu\text{s}^{-1}]$）}\par
+\vspace{2pt}
+{\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.12}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} ll c ccc ccc @{}}
+\toprule
+\multirow{2}{*}{\textbf{实例}} & \multirow{2}{*}{\textbf{控制方案（通道数）}} & \textbf{幺正} & \multicolumn{3}{c}{\textbf{纯损耗 Exact No-Jump ($f=0,\gamma_{\text{deph}}=0$)}} & \multicolumn{3}{c}{\textbf{全 MCWF ($f=0.25,\gamma_{\text{deph}}=0.04/\mu\text{s}, N_{\text{cond}}=32/36$)}} \\
+\cmidrule(lr){4-6} \cmidrule(l){7-9}
+ & & $P_{\text{opt}}$ & $S$ & $P_{\text{joint}}$ & $P_{\text{post}}$ & $S$ & $P_{\text{joint}}$ & $P_{\text{post}}$ \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{$K_{2,3}$\\(31a)\\$W^*=45$}}
+ & \texttt{baseline\_T2} (线性) & 0.1169 & 0.8849 & 0.1025 & 0.1158 & $0.9104\pm0.0374$ & $0.0787\pm0.0061$ & $0.0865\pm0.0061$ \\
+ & \texttt{baseline\_T4} (线性) & 0.4703 & 0.7753 & 0.3620 & 0.4669 & $0.7924\pm0.0608$ & $0.2266\pm0.0325$ & $0.2860\pm0.0365$ \\
+ & \texttt{grouped\_T2} (2ch) & 0.5026 & 0.8816 & 0.4413 & 0.5005 & $0.9452\pm0.0306$ & $0.3734\pm0.0264$ & $0.3950\pm0.0259$ \\
+ & \texttt{grouped\_T4} (2ch) & 0.7745 & 0.7701 & 0.5946 & 0.7720 & $0.8370\pm0.0561$ & $0.4453\pm0.0509$ & $0.5321\pm0.0518$ \\
+ & \textbf{\texttt{per\_ancilla\_T2} (26ch)} & 0.9777 & 0.8745 & \textbf{0.8548} & 0.9775 & $0.8290\pm0.0491$ & $\mathbf{0.7429\pm0.0463}$ & $\mathbf{0.8961\pm0.0279}$ \\
+ & \texttt{per\_ancilla\_T4} (26ch) & 0.9947 & 0.7679 & 0.7643 & 0.9953 & $0.8831\pm0.0492$ & $0.5879\pm0.0571$ & $0.6658\pm0.0557$ \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{$C_5$\\(30a)\\$W^*=35$}}
+ & \texttt{baseline\_T2} (线性) & 0.0523 & 0.8878 & 0.0462 & 0.0521 & $0.9471\pm0.0295$ & $0.0501\pm0.0071$ & $0.0529\pm0.0073$ \\
+ & \texttt{baseline\_T4} (线性) & 0.1012 & 0.7846 & 0.0791 & 0.1009 & $0.8640\pm0.0514$ & $0.0368\pm0.0083$ & $0.0425\pm0.0095$ \\
+ & \texttt{grouped\_T2} (2ch) & 0.1338 & 0.8876 & 0.1185 & 0.1335 & $0.9471\pm0.0296$ & $0.0950\pm0.0102$ & $0.1003\pm0.0106$ \\
+ & \texttt{grouped\_T4} (2ch) & 0.1682 & 0.7836 & 0.1309 & 0.1671 & $0.8864\pm0.0478$ & $0.0868\pm0.0181$ & $0.0980\pm0.0200$ \\
+ & \textbf{\texttt{per\_ancilla\_T2} (25ch)} & 0.9429 & 0.8815 & \textbf{0.8308} & 0.9425 & $0.9085\pm0.0382$ & $\mathbf{0.7168\pm0.0388}$ & $\mathbf{0.7889\pm0.0331}$ \\
+ & \texttt{per\_ancilla\_T4} (25ch) & 0.9797 & 0.7794 & 0.7638 & 0.9801 & $0.7939\pm0.0603$ & $0.4946\pm0.0596$ & $0.6230\pm0.0641$ \\
+\bottomrule
+\end{tabular*}
+}
+
+\vspace{4pt}
+\begin{tcolorbox}[colback=okbg,colframe=okedge,title={核心物理结论与正在推进的工作}]
+\footnotesize
+\begin{enumerate}
+\item \textbf{开放系统下的“短脉冲反超效应”}：幺正极限下 $T=4\,\mu\text{s}$ 略占优；但引入 $\tau=150\,\mu\text{s}$ 与 $\gamma_{\text{deph}}=0.04\,\mu\text{s}^{-1}\,(T_{2,\text{deph}}=50\,\mu\text{s})$ 后，$T=2.0\,\mu\text{s}$ 的联合成功概率反超 $T=4.0\,\mu\text{s}$ 达 \textbf{$+15.50\,\text{pp}$}（$K_{2,3}$：$0.7429$ vs $0.5879$）与 \textbf{$+22.21\,\text{pp}$}（$C_5$：$0.7168$ vs $0.4946$），从实验物理层面证成快速局域控制的必要性。
+\item \textbf{旧 2 通道方法退化与结构角色分组替代}：权重二分 \texttt{grouped} 在 $C_5$ 全 MCWF 下联合最优率仅 $9.50\%/8.68\%$；正在评估按 Gadget 组件几何角色与子格奇偶自动分组的新方案（$M=6\text{–}10$ 通道，在 $C_5$ 上幺正已达 $94.05\%$）。
+\end{enumerate}
+\end{tcolorbox}
+
+\newpage
+
+% ==============================================================================
+% PAGE 2+: DETAILED TECHNICAL REPORT FOR THE USER
+% ==============================================================================
+\begin{center}
+{\LARGE\bfseries\color{navy} 开放系统 MCWF 算力机理、差距自省与实验替代评估}\\[4pt]
+{\small\color{slate} 基于本机实测（Intel i7-14700KF / 31.8 GB DDR5 / 6 线程）与合作者代码逐行审计}
+\end{center}
+\vspace{2pt}
+
+\sechead{一、为什么导师在超算跑数天、几百 GB，而我们在台式机 1 小时内就算完了？}
+
+我们在 54 分钟（全 MCWF 12 条脉冲）+ 5.5 分钟（纯损耗 12 条脉冲）内完成计算，且方程同时包含了损耗、回收和纯退相干三项，并不是因为简化了主方程，而是以下\textbf{五个乘性因素}叠加出了 $10^3\text{–}10^5\times$ 的总算力差距：
+
+\vspace{3pt}
+{\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.15}
+\noindent\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{2.1cm} @{}}
+\toprule
+\textbf{差异维度} & \textbf{导师 / 合作者代码做法} & \textbf{我们的工程与数学做法} & \textbf{数量级差距} \\
+\midrule
+1. 图核化降维\newline （前置优势） & 未核化或小组件直接映射：一旦原图 40–60 顶点嵌入后达到 50–100+ 原子，阻塞空间 $D \sim 10^7\text{–}5\times 10^7$ & 先经纯局域无增边核化压缩至 30–31 原子，阻塞空间仅 $D=1.10\text{–}1.19\times 10^6$ & 状态维度缩小 $10\text{–}40\times$ \\
+2. Lindblad\newline 状态表示 & \texttt{Bloqade\_MIS\_Lindblad.jl} 直接演化稠密 $\rho\in\mathbb{C}^{D\times D}$：$D=5\times 10^4$ 时单矩阵与 Vern7 中间态即超 400 GB；$D=10^6$ 需 19 TB & 全程用 $O(D)$ 态矢 MCWF（单态矢仅 17.5–19.1 MB），即使存 $T=4\,\mu\text{s}$ 全部 160 步历史仅约 3.0 GB & 内存需求降低 $10^4\times$ \\
+3. 积分传播子\newline （同机实测） & \texttt{OrdinaryDiffEq.Tsit5()} + \texttt{ContinuousCallback}：本机 $K_{2,3}$ 实测单条轨迹 \textbf{140.8 s}（$T=2$）与 \textbf{279.3 s}（$T=4$） & 2 阶 Strang-Chebyshev（CSR 手写并发 $\hat{X}$ 核 + 4 字节查找表对角相位）：同机单条仅 \textbf{17.5 s / 35 s}（$\Delta t=0.0125$）或 \textbf{12–25 s}（$\Delta t=0.025$） & 单程演化快 $8\text{–}15\times$ \\
+4. 蒙特卡洛\newline 方差缩减 & 朴素 MCWF 跑 200–500 条全轨迹：大量重复演化完全一样的无跳分支，且每次重算全时程 & 精确无跳分支 $P_0$ 单独提取；仅在 $[t_{j_1},T]$ 条件抽样首跳并从快照续算，遇 \texttt{:loss} 立即退出；$N_{\text{cond}}=32\text{–}36$ 等效百余条朴素轨迹 & 采样耗时再降 $10\text{–}25\times$ \\
+5. 扫描维度与\newline 线程内存 & 扫 $T_{\max}$ 与 $t_{\text{ramp}}$ 共 60 点 $\times$ 200 轨迹 = 12,000 条；且 \texttt{-t auto} 在超算 64 核上各自持有 $\sim$12 个独立态矢工作向量 & 仅测固定 $T=2/4\,\mu\text{s}$ 共 12 条离散波形；单轨迹内部 6 线程共享态矢并行计算（无线程间向量复制） & 扫描少 $5\times$\newline 并发内存少 $64\times$ \\
+\bottomrule
+\end{tabularx}
+}
+
+\vspace{3pt}
+\noindent 简言之：合作者把算力消耗在了自适应高阶 ODE 求解器与超算多核并发向量复制上；我们靠“核化缩小 $D$ + Strang-Chebyshev 替代 Tsit5 + 无跳/首跳分层采样”避开了这两堵墙。\textbf{物理方程层面，两套代码的三项耗散项完全一致，且 5 原子链基准已验证数学严格等价。}
+
+% ------------------------------------------------------------------------------
+\sechead{二、客观自省：我们在哪些方面不如导师与合作者？}
+
+对照导师文件夹中 \texttt{Graphs\_CalculatingVDW.jl}、\texttt{Bloqade\_MIS\_MCWF.jl} 与 \texttt{Bloqade\_MIS\_Lindblad.jl} 的源码实现，我们在以下 \textbf{7 个核心环节} 确实存在明显差距或尚未闭环的工作：
+
+\begin{tcolorbox}[breakable,colback=warmbg,colframe=warnedge,title={当前工作相比导师基线的 7 项具体不足}]
+\begin{enumerate}
+\item \textbf{第一性原理原子物理参数精细度（ARC vs 静态常数）}：
+  导师的 \texttt{Graphs\_CalculatingVDW.jl} 直接调用 \texttt{ARC} 计算对态（pair-state）多能级微扰与非微扰对角化、Förster 共振耦合通道（$C_3/R^3$ 与 $C_6/R^6$ 斜率窗口）以及角度 $(\theta,\phi)$ 与精确温度 $T_K$ 寿命。而我们的本机 Python 环境尚未安装 \texttt{arc} 包，模拟中固定使用 Bloqade 静态常数 $C_6/2\pi = 862{,}690\,\text{MHz}\cdot\mu\text{m}^6$ 与文献典型值 $\tau = 150.0\,\mu\text{s}$，未检验高能级分子态干扰或真实电/磁场频移。
+\item \textbf{跳跃时刻精度与分裂离散误差}：
+  合作者使用 \texttt{Tsit5(rtol=1e-7, abstol=1e-9)} 配合 \texttt{ContinuousCallback} 零点求根，可在连续时间内精确捕获 $\|\psi(t)\|^2 = r$ 瞬时跳跃；我们在全 MCWF 中采用固定步长 $\Delta t = 0.025\,\mu\text{s}$ 步末触发，引入了 $\mathcal{O}(\Delta t/2) \approx 12.5\,\text{ns}$ 的跳跃时刻抖动，且 2 阶 Strang 分裂带来约 $0.2\text{–}1.5\%$ 的离散误差（但在当前 $\pm 3\text{–}6\,\text{pp}$ 采样方差下仍为次要项）。
+\item \textbf{当前采样量偏少、统计误差棒仍较宽}：
+  本轮快速摸底仅取 $N_{\text{cond}}=32\,(T=2\,\mu\text{s})$ 与 $N_{\text{cond}}=36\,(T=4\,\mu\text{s})$，全 MCWF 标准误（SE）普遍在 $\mathbf{\pm 3\text{–}6\,\text{pp}}$。最明显的样本涨落出现在 $K_{2,3}$ \texttt{per\_ancilla\_T2}：其单次抽样存活率 $0.8290\pm 0.0491$ 偶然低于 \texttt{T4} 的 $0.8831\pm 0.0492$，纯属有限样本统计起伏。正式入文前须将 $N_{\text{cond}}$ 提升至 $80\text{–}120$ 以压低 $\text{SE}\le 2\text{–}2.5\,\text{pp}$。
+\item \textbf{缺纯度指标、连续参数相图与开放系统两阶段解码链}：
+  导师的 Lindblad 脚本定量输出体系纯度 $\mathrm{Tr}(\rho^2)/\mathrm{Tr}(\rho)^2$，且 \texttt{DeltaFinal\_ARC.jl} 与 \texttt{t\_ramp\_Tmax\_MCWF.jl} 扫描连续二维参数空间；而我们目前仅跑了单组噪声点（$f=0.25,\,\gamma_{\text{deph}}=0.04\,\mu\text{s}^{-1}$），且尚未将 MCWF 末态抽样成 4,096 shots 并走完两阶段精确回溯管线（目前展示的是嵌入最优率 $P_{\text{emb,opt}}$ 而非原图端到端最优率）。
+\item \textbf{仅含马尔可夫白噪声退相干，未含实验主导的准静态失谐涨落}：
+  $\gamma_{\text{deph}}\mathcal{D}[\hat{n}_i]\rho$ 描述快速马尔可夫相位噪声；真实中性原子实验中，热多普勒频移（$\sim 50\text{–}150\,\text{kHz}$）与激光脉冲间慢漂移属于\textbf{单次实验内恒定的准静态随机无序}（inhomogeneous broadening），对强局域通道调制脉冲的鲁棒性考验不同，这部分尚待补充评测。
+\item \textbf{阻塞边界裕度明显弱于导师设定（对应未闭环的 \texttt{P0-4}）}：
+  合作者取晶格常数 $a = 4.5\,\mu\text{m}$、$\Omega_{\max}/2\pi = 4.0\,\text{MHz}$，对角近邻相互作用达 $V(\sqrt{2}a) \approx 13.0\,\text{MHz} \approx 3.25\,\Omega_{\max}$；而我们的脉冲采用 $a = 5.2\,\mu\text{m}$、$\Omega_{\max}/2\pi = 3.5\,\text{MHz}$，对角边作用仅有 $V(\sqrt{2}a) = 5.45\,\text{MHz} \approx 1.56\,\Omega_{\max}$。我们只在阻塞子空间 $D$ 内演化而未做全 $2^N$ Hilbert 空间泄漏校验，物理上双激发阻塞泄漏风险高于导师的 $a=4.5\,\mu\text{m}$ 参数组。
+\item \textbf{强依赖图核化的可约简性边界}：
+  当前高效性严格建立在“局域核化先将原子数压到 $n_{\text{emb}}\le 32$”之上；面对无法局域约简的稠密大图（嵌入后仍超过 50–80 原子），CSR 态矢法同样会撞上 $D \gg 10^8$ 的指数墙。
+\end{enumerate}
+\end{tcolorbox}
+
+% ------------------------------------------------------------------------------
+\sechead{三、若将论文全套量子数据替换为“三项全包含”开放系统结果，需要算多久？}
+
+先明确界定范围：\textbf{无需替换的数据}包括（1）纯经典宏观图约简基准（耗时 0 s）、（2）Strang vs Yoshida-4 数值收敛验证（针对传播子误差），以及（3）理想幺正基准——论文更合理的组织方式是保留幺正作为理想上界，并叠加开放系统结果形成对比。
+
+基于本机 6 线程刚刚实测的单位耗时：\textbf{纯损耗}（$\Delta t=0.0125\,\mu\text{s}$）$T=2\,\mu\text{s}$ 约 $18.6\,\text{s}$、$T=4\,\mu\text{s}$ 约 $37.0\,\text{s}$；\textbf{全 MCWF}（$\Delta t=0.025\,\mu\text{s}$）确定性无跳历史分别为 $12.6\,\text{s}$ / $24.5\,\text{s}$，单条条件跳跃轨迹分别为 $4.4\,\text{s}$ / $10.0\,\text{s}$。由此精确推算三个替换档位的本机耗时：
+
+\vspace{3pt}
+{\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.16}
+\noindent\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.55cm} >{\raggedleft\arraybackslash}p{2.65cm} >{\raggedleft\arraybackslash}p{2.55cm} @{}}
+\toprule
+\textbf{覆盖档位} & \textbf{涵盖数据集明细} & \textbf{单点算力明细} & \textbf{摸底 ($32/36$)} & \textbf{发文 ($80/100$)} \\
+\midrule
+\textbf{L1：主文核心图}\newline （24 条独立波形） &
+$K_{2,3}$ 与 $C_5$ 全部主表、消融与新角色波形（12 旧版 + \texttt{global/all31} 4 条 + \texttt{parity/gadget\_role} 补齐 8 条；含 12 个 $T=2$ + 12 个 $T=4$） &
+纯损耗合计：$11.1\,\text{min}$\newline 全 MCWF 单条：\newline $2.6 / 6.4\,\text{min}$（摸底）\newline $6.1 / 17.1\,\text{min}$（发文） &
+\textbf{$\approx 2.0\,\text{h}$}\newline （扣除今日已测仅需\newline 再补 $\approx 0.8\,\text{h}$） &
+\textbf{$\approx 4.8\,\text{h}$}\newline （SE 压至\newline $\pm 1.5\text{–}3.0\,\text{pp}$） \\
+\midrule
+\textbf{L2：含跨权重迁移}\newline （L1 + 160 次迁移） &
+L1 全部 24 条 + $K_{2,3}$ 16 个权重实例 $\times$ 10 种脉冲（80 $T=2$ + 80 $T=4$）；若仅测 3 核心模式则减至 96 次 &
+纯损耗额外：$+1.2\,\text{h}$\newline 迁移单条同上（160 次\newline 共 80 $T=2$ + 80 $T=4$） &
+全 10 模式：\textbf{$\approx 14.6\,\text{h}$}\newline 3 核心模式：\textbf{$\approx 9.9\,\text{h}$} &
+全 10 模式：\textbf{$\approx 36.9\,\text{h}$}\newline 3 核心模式：\textbf{$\approx 24.1\,\text{h}$} \\
+\midrule
+\textbf{L3：全包 + 噪声扫描 + 寿命感知重训} &
+L2 全套 + 多组 $(\gamma_{\text{deph}}, f)$ 参数扫描（约 24 次）+ 8–12 条 \texttt{USE\_EXACT\_NOJUMP} 寿命感知 GRAPE 重训及 MCWF 回测 &
+单条 GRAPE 重训：\newline $13\text{–}35\,\text{min}$/条\newline （几乎与幺正优化同耗） &
+\textbf{$\approx 22\text{–}24\,\text{h}$} &
+\textbf{$\approx 46\text{–}50\,\text{h}$} \\
+\bottomrule
+\end{tabularx}
+}
+
+\vspace{2pt}
+\noindent{\footnotesize 注：对 L1 末态若加跑 4,096 shots 采样与两阶段精确回溯解码，Python 端额外耗时合计 $< 1\,\text{min}$，可忽略不计。}
+
+% ------------------------------------------------------------------------------
+\sechead{四、Google Colab 与本机算力对比分析}
+
+我们的 Strang-Chebyshev 核心算子（CSR 稀疏矩阵乘 \texttt{apply\_exp\_X!} 与 LUT 对角核）每读取 12–16 字节仅做 $\le 2$ 次浮点运算，计算访存比 $<0.1\text{ FLOP/Byte}$，属于纯粹的\textbf{内存带宽受限型（Memory-Bandwidth Bound）任务}——实测速度几乎直接取决于有效内存/显存带宽：
+
+\begin{itemize}
+\item \textbf{本机（i7-14700KF + 31.8 GB DDR5 + 6 线程）}：双通道 DDR5 峰值带宽约 $90\,\text{GB/s}$，实测有效约 $55\text{–}70\,\text{GB/s}$（也是绝不能并发 2 个重型 Julia 任务的物理原因）。注：本机虽装有 AMD Radeon RX 9070 XT 显卡，但 Windows 下 Julia \texttt{AMDGPU.jl} / ROCm 对 RDNA4 尚无成熟开箱支持，目前无法直接用于加速。
+\item \textbf{Colab CPU（免费 2 vCPU / Pro 8 vCPU）}：带宽远低于高频双通道 DDR5，速度反而降至本机的 \textbf{0.25–0.7$\times$}，且免费版 12.7 GB 内存运行 $T=4\,\mu\text{s}$ 全历史极易 OOM 或被 90 分钟空闲断开。
+\item \textbf{Colab GPU（T4 / L4 / A100）}：必须先把约 200 行核心演化循环改写为 \texttt{CUDA.jl}（CuSPARSE 或手写 warp CSR 核），维持现有双精度 \texttt{ComplexF64} 下各平台性能如下：
+\end{itemize}
+
+\vspace{2pt}
+{\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\noindent\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.0cm} c c c c >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{计算平台与硬件} & \textbf{内存 / 显存} & \textbf{理论带宽} & \textbf{相对速度} & \textbf{L1 / L2 发文耗时} & \textbf{工程改造与性价比评估} \\
+\midrule
+\textbf{本机 i7-14700KF (6T)}\newline 双通道 DDR5 & 31.8 GB & $\sim 90\,\text{GB/s}$ & \textbf{1.0$\times$} & \textbf{4.8 h} / \textbf{36.9 h} & 零改造成本、零断连风险、已验证稳定跑通 \\
+\midrule
+Colab 免费 CPU (2 vCPU) & 12.7 GB & $\sim 20\,\text{GB/s}$ & $0.25\text{–}0.35\times$ & $\sim 16\,\text{h}$ / 不可行 & 比本机慢 3–4 倍，且易触发 OOM 与超时断连 \\
+Colab Pro CPU (8 vCPU) & 51–83 GB & $\sim 45\,\text{GB/s}$ & $0.50\text{–}0.70\times$ & $\sim 7.5\,\text{h}$ / $\sim 58\,\text{h}$ & 仍显著慢于本地 14700KF 高频 DDR5 \\
+\midrule
+Colab 免费 T4 GPU\newline (FP64 仅 0.25 TFLOPS) & 15 GB & 320 GB/s & $2.5\text{–}4.0\times$ & $\sim 1.5\,\text{h}$ / $\sim 11\,\text{h}$ & 需改写 \texttt{CUDA.jl}；T4 双精度 1:32 算力受限拖慢 \texttt{sincos} \\
+Colab Pro L4 GPU & 24 GB & 300 GB/s & $3.0\text{–}4.5\times$ & $\sim 1.2\,\text{h}$ / $\sim 9.5\,\text{h}$ & 需改写 \texttt{CUDA.jl}；24 GB 显存可整段驻留轨迹历史 \\
+\textbf{Colab Pro/Pro+ A100}\newline (FP64 满血 9.7 TFLOPS) & 40/80 GB & \textbf{1555–2039 GB/s} & \textbf{12–20$\times$} & \textbf{15–24 min} / \textbf{1.8–3.1 h} & 需改写 \texttt{CUDA.jl}；消耗约 25–45 CU；L2/L3 档绝对最优解 \\
+\bottomrule
+\end{tabularx}
+}
+
+\vspace{5pt}
+\begin{tcolorbox}[colback=tint,colframe=navy,title={实操排期建议}]
+\small
+\begin{itemize}
+\item \textbf{仅替换主文核心结果（L1 档，24 条脉冲）}：本机发文级精度仅需 \textbf{4.8 小时}（挂机一晚即可），\textbf{完全不值得为省 4 小时去重写 CUDA 内核}。
+\item \textbf{若连 160 次跨权重迁移与噪声扫参（L2/L3 档，37–50 小时）也全量替换}：值得花半天将 200 行传播步改写为 \texttt{CUDA.jl}，租用 Colab A100 在 \textbf{2–3 小时} 内一次性扫完（40/80 GB HBM2e 可整段保留 3 GB 状态历史零回传）。
+\end{itemize}
+\end{tcolorbox}
+
+\end{document}

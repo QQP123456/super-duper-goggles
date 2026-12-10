@@ -398,7 +398,21 @@ end
 
 # ---------- Channel Mapping & 4-Byte LUTs ----------
 
-function build_channel_map(n::Int, center_atoms::Vector{Int}, emb_weights::Vector{Int}, mode::String)
+function parse_json_string_array(json_path::AbstractString, key::AbstractString)
+    txt = read(json_path, String)
+    pat = Regex("\"" * key * "\"\\s*:\\s*\\[([^\\]]*)\\]")
+    m = match(pat, txt)
+    m === nothing && error("Could not find array key '$key' in $json_path")
+    out = String[]
+    for qm in eachmatch(r"\"([^\"]+)\"", m.captures[1])
+        push!(out, qm.captures[1])
+    end
+    return out
+end
+
+function build_channel_map(n::Int, center_atoms::Vector{Int}, emb_weights::Vector{Int}, mode::String;
+                           coords::Union{Nothing,Vector{Tuple{Float64,Float64}}}=nothing,
+                           role_json::String="")
     cset = Set(center_atoms)  # 0-based indices
     atom_to_ch = zeros(Int, n)
     ch_names = String[]
@@ -413,6 +427,70 @@ function build_channel_map(n::Int, center_atoms::Vector{Int}, emb_weights::Vecto
         for i in 1:n
             (i - 1) in cset && continue
             atom_to_ch[i] = (emb_weights[i] == max_w) ? 1 : 2
+        end
+    elseif mode == "parity_role"
+        @assert coords !== nothing && length(coords) == n "parity_role mode requires coords of length n=$n"
+        adj = [Int[] for _ in 1:n]
+        for i in 1:(n - 1), j in (i + 1):n
+            d2 = (coords[i][1] - coords[j][1])^2 + (coords[i][2] - coords[j][2])^2
+            if d2 <= 2.25
+                push!(adj[i], j)
+                push!(adj[j], i)
+            end
+        end
+        d_cen = fill(-1, n)
+        q = Int[]
+        for c0 in center_atoms
+            idx = c0 + 1
+            d_cen[idx] = 0
+            push!(q, idx)
+        end
+        head = 1
+        while head <= length(q)
+            u = q[head]; head += 1
+            for v in adj[u]
+                if d_cen[v] == -1
+                    d_cen[v] = d_cen[u] + 1
+                    push!(q, v)
+                end
+            end
+        end
+        @assert all(>=(0), d_cen) "Disconnected atom in parity_role BFS!"
+        min_anc_w = minimum(emb_weights[i] for i in 1:n if !((i - 1) in cset))
+        labels = Vector{String}(undef, n)
+        for i in 1:n
+            if (i - 1) in cset
+                labels[i] = "CENTER"
+            else
+                deg_i = length(adj[i])
+                role = (emb_weights[i] == min_anc_w) ? "end" : (deg_i >= 3 ? "junc" : "chain")
+                labels[i] = "anc_$(role)_p$(d_cen[i] % 2)"
+            end
+        end
+        canon = ["anc_chain_p0", "anc_chain_p1", "anc_junc_p0", "anc_junc_p1", "anc_end_p0", "anc_end_p1"]
+        present = Set(labels[i] for i in 1:n if !((i - 1) in cset))
+        ch_names = [lbl for lbl in canon if lbl in present]
+        ch_idx = Dict(lbl => k for (k, lbl) in enumerate(ch_names))
+        for i in 1:n
+            (i - 1) in cset && continue
+            atom_to_ch[i] = ch_idx[labels[i]]
+        end
+    elseif mode == "gadget_role"
+        @assert !isempty(role_json) && isfile(role_json) "gadget_role mode requires existing role_json, got: '$role_json'"
+        labels = parse_json_string_array(role_json, "gadget_role_channels")
+        @assert length(labels) == n "Expected $n gadget_role_channels in $role_json, got $(length(labels))"
+        for i in 1:n
+            if (i - 1) in cset
+                @assert labels[i] == "CENTER" "Center atom $(i - 1) labeled '$(labels[i])' in $role_json"
+            else
+                @assert labels[i] != "CENTER" "Ancilla atom $(i - 1) labeled 'CENTER' in $role_json"
+            end
+        end
+        ch_names = sort(unique(labels[i] for i in 1:n if !((i - 1) in cset)))
+        ch_idx = Dict(lbl => k for (k, lbl) in enumerate(ch_names))
+        for i in 1:n
+            (i - 1) in cset && continue
+            atom_to_ch[i] = ch_idx[labels[i]]
         end
     elseif mode == "per_ancilla"
         ch = 0
@@ -432,7 +510,7 @@ function build_channel_map(n::Int, center_atoms::Vector{Int}, emb_weights::Vecto
         push!(ch_names, "global_omega")
         push!(ch_names, "global_delta")
     else
-        error("Unknown mode: $mode (expected 'grouped', 'per_ancilla', 'all_atoms', or 'global_od')")
+        error("Unknown mode: $mode (expected 'grouped', 'parity_role', 'gadget_role', 'per_ancilla', 'all_atoms', or 'global_od')")
     end
     return atom_to_ch, ch_names
 end
@@ -1127,6 +1205,76 @@ function run_grad_check(prob::ProblemData; out_dir::String=raw"D:\Desktop\DATA\g
     return modes_summary
 end
 
+function run_grad_check_roles(prob::ProblemData; role_json::String="")
+    println("\n=== Stratified Role-Grouping Finite-Difference Gradient Check (parity_role & gadget_role) ===")
+    ws = Workspace(prob.D, Threads.nthreads())
+    T_max = 2.0
+    dt_target = 0.025
+    sched = build_schedule(prob, T_max, dt_target)
+    all_psis = [Vector{ComplexF64}(undef, prob.D) for _ in 1:(sched.K * sched.q + 1)]
+    phi_buf = Vector{ComplexF64}(undef, prob.D)
+    Random.seed!(2027)
+    modes_summary = Dict{String,Any}[]
+    for mode in ["parity_role", "gadget_role"]
+        atom_to_ch, ch_names = build_channel_map(prob.n, prob.center_atoms, prob.emb_weights, mode;
+                                                 coords=prob.coords, role_json=role_json)
+        M = length(ch_names)
+        lambda_smooth = 0.01 / M
+        u = 2π .* (0.45 .* randn(M, sched.K))
+        res = evaluate_fg(prob, sched, u, atom_to_ch, lambda_smooth, ws, all_psis, phi_buf)
+        slices = [1, 8, 16, 24, 33, sched.K]
+        picks_m = [clamp(round(Int, 1 + (k - 1) * (M - 1) / 5), 1, M) for k in 1:6]
+        idxs = [M * (slices[k] - 1) + picks_m[k] for k in 1:6]
+        h_base = 1e-4
+        max_rel = 0.0
+        max_abs = 0.0
+        coord_logs = Dict{String,Any}[]
+        println("\nMode = $mode (M=$M, K=$(sched.K), q=$(sched.q), dt=$(sched.dt), total_cost=$(round(res.total_cost; digits=6))):")
+        println("  channels = $ch_names")
+        for flat_i in idxs
+            m = ((flat_i - 1) % M) + 1
+            s = ((flat_i - 1) ÷ M) + 1
+            h = clamp(h_base / max(sched.win[s], 1e-3), h_base, 5e-2)
+            up = copy(u); up[m, s] += h
+            um = copy(u); um[m, s] -= h
+            dp = sched.win' .* up
+            dm = sched.win' .* um
+            psip = forward_only(prob, sched, dp, atom_to_ch, ws)
+            psim = forward_only(prob, sched, dm, atom_to_ch, ws)
+            Jp = -dot(abs2.(psip), Float64.(prob.Wd_int))
+            Jm = -dot(abs2.(psim), Float64.(prob.Wd_int))
+            inv_2pi = 1.0 / (2π)
+            if sched.K >= 2
+                for ss in 1:(sched.K - 1), mm in 1:M
+                    Jp += lambda_smooth * ((dp[mm, ss + 1] - dp[mm, ss]) * inv_2pi)^2
+                    Jm += lambda_smooth * ((dm[mm, ss + 1] - dm[mm, ss]) * inv_2pi)^2
+                end
+            end
+            fd = (Jp - Jm) / (2.0 * h)
+            ag = res.grad_u[m, s]
+            abs_e = abs(ag - fd)
+            rel = abs_e / max(1e-12, abs(fd), abs(ag))
+            max_rel = max(max_rel, rel)
+            max_abs = max(max_abs, abs_e)
+            @printf("  param(m=%2d [%s], s=%2d, win=%.4f, h=%.1e): analytic=%+.8f | fd=%+.8f | rel_err=%.2e\n",
+                    m, ch_names[m], s, sched.win[s], h, ag, fd, rel)
+            push!(coord_logs, Dict(
+                "m" => m, "channel" => ch_names[m], "slice" => s,
+                "win" => round(sched.win[s]; digits=8), "fd_step" => h,
+                "analytic" => ag, "fd" => fd, "abs_err" => abs_e, "rel_err" => rel,
+            ))
+        end
+        @assert max_rel < 2e-5 "Role gradient check failed for mode=$mode: max_rel=$max_rel"
+        push!(modes_summary, Dict(
+            "mode" => mode, "n_channels" => M, "channels" => ch_names,
+            "K" => sched.K, "q" => sched.q, "dt_us" => sched.dt,
+            "n_coords_checked" => length(coord_logs), "max_rel_err" => max_rel, "max_abs_err" => max_abs, "coords" => coord_logs,
+        ))
+    end
+    println("\nROLE_GRAD_CHECK_PASSED (all $(length(modes_summary)) modes, 12 stratified coords, rel_err < 2e-5)")
+    return modes_summary
+end
+
 function run_grad_check_ablation(prob::ProblemData; out_dir::String=raw"D:\Desktop\DATA\gadget-runs\planA_v2_ancilla_grape")
     println("\n=== Stratified Ablation Modes Finite-Difference Gradient Check (all_atoms & global_od) ===")
     ws = Workspace(prob.D, Threads.nthreads())
@@ -1202,6 +1350,76 @@ function run_grad_check_ablation(prob::ProblemData; out_dir::String=raw"D:\Deskt
         ))
     end
     println("\nGRAD_CHECK_ABLATION_PASSED (all $(length(modes_summary)) modes, 12 stratified coords, rel_err < 2e-5)")
+    return modes_summary
+end
+
+function run_grad_check_roles(prob::ProblemData; role_json::String="")
+    println("\n=== Stratified Role-Grouping Finite-Difference Gradient Check (parity_role & gadget_role) ===")
+    ws = Workspace(prob.D, Threads.nthreads())
+    T_max = 2.0
+    dt_target = 0.025
+    sched = build_schedule(prob, T_max, dt_target)
+    all_psis = [Vector{ComplexF64}(undef, prob.D) for _ in 1:(sched.K * sched.q + 1)]
+    phi_buf = Vector{ComplexF64}(undef, prob.D)
+    Random.seed!(2027)
+    modes_summary = Dict{String,Any}[]
+    for mode in ["parity_role", "gadget_role"]
+        atom_to_ch, ch_names = build_channel_map(prob.n, prob.center_atoms, prob.emb_weights, mode;
+                                                 coords=prob.coords, role_json=role_json)
+        M = length(ch_names)
+        lambda_smooth = 0.01 / M
+        u = 2π .* (0.45 .* randn(M, sched.K))
+        res = evaluate_fg(prob, sched, u, atom_to_ch, lambda_smooth, ws, all_psis, phi_buf)
+        slices = [1, 8, 16, 24, 33, sched.K]
+        picks_m = [clamp(round(Int, 1 + (k - 1) * (M - 1) / 5), 1, M) for k in 1:6]
+        idxs = [M * (slices[k] - 1) + picks_m[k] for k in 1:6]
+        h_base = 1e-4
+        max_rel = 0.0
+        max_abs = 0.0
+        coord_logs = Dict{String,Any}[]
+        println("\nMode = $mode (M=$M, K=$(sched.K), q=$(sched.q), dt=$(sched.dt), total_cost=$(round(res.total_cost; digits=6))):")
+        println("  channels = $ch_names")
+        for flat_i in idxs
+            m = ((flat_i - 1) % M) + 1
+            s = ((flat_i - 1) ÷ M) + 1
+            h = clamp(h_base / max(sched.win[s], 1e-3), h_base, 5e-2)
+            up = copy(u); up[m, s] += h
+            um = copy(u); um[m, s] -= h
+            dp = sched.win' .* up
+            dm = sched.win' .* um
+            psip = forward_only(prob, sched, dp, atom_to_ch, ws)
+            psim = forward_only(prob, sched, dm, atom_to_ch, ws)
+            Jp = -dot(abs2.(psip), Float64.(prob.Wd_int))
+            Jm = -dot(abs2.(psim), Float64.(prob.Wd_int))
+            inv_2pi = 1.0 / (2π)
+            if sched.K >= 2
+                for ss in 1:(sched.K - 1), mm in 1:M
+                    Jp += lambda_smooth * ((dp[mm, ss + 1] - dp[mm, ss]) * inv_2pi)^2
+                    Jm += lambda_smooth * ((dm[mm, ss + 1] - dm[mm, ss]) * inv_2pi)^2
+                end
+            end
+            fd = (Jp - Jm) / (2.0 * h)
+            ag = res.grad_u[m, s]
+            abs_e = abs(ag - fd)
+            rel = abs_e / max(1e-12, abs(fd), abs(ag))
+            max_rel = max(max_rel, rel)
+            max_abs = max(max_abs, abs_e)
+            @printf("  param(m=%2d [%s], s=%2d, win=%.4f, h=%.1e): analytic=%+.8f | fd=%+.8f | rel_err=%.2e\n",
+                    m, ch_names[m], s, sched.win[s], h, ag, fd, rel)
+            push!(coord_logs, Dict(
+                "m" => m, "channel" => ch_names[m], "slice" => s,
+                "win" => round(sched.win[s]; digits=8), "fd_step" => h,
+                "analytic" => ag, "fd" => fd, "abs_err" => abs_e, "rel_err" => rel,
+            ))
+        end
+        @assert max_rel < 2e-5 "Role gradient check failed for mode=$mode: max_rel=$max_rel"
+        push!(modes_summary, Dict(
+            "mode" => mode, "n_channels" => M, "channels" => ch_names,
+            "K" => sched.K, "q" => sched.q, "dt_us" => sched.dt,
+            "n_coords_checked" => length(coord_logs), "max_rel_err" => max_rel, "max_abs_err" => max_abs, "coords" => coord_logs,
+        ))
+    end
+    println("\nROLE_GRAD_CHECK_PASSED (all $(length(modes_summary)) modes, 12 stratified coords, rel_err < 2e-5)")
     return modes_summary
 end
 
@@ -1398,11 +1616,12 @@ end
 
 function run_optimization(prob::ProblemData, mode::String, T_max::Float64,
                           dt_opt::Float64, max_iters::Int, max_fun::Int, out_dir::String;
-                          a_um::Float64=5.2)
+                          a_um::Float64=5.2, role_json::String="")
     mkpath(out_dir)
     rb_um = 8.2
     max_u_MHz = 12.0
-    atom_to_ch, ch_names = build_channel_map(prob.n, prob.center_atoms, prob.emb_weights, mode)
+    atom_to_ch, ch_names = build_channel_map(prob.n, prob.center_atoms, prob.emb_weights, mode;
+                                             coords=prob.coords, role_json=role_json)
     M = length(ch_names)
     lambda_smooth = 0.01 / M
     sched = build_schedule(prob, T_max, dt_opt)
@@ -1572,6 +1791,7 @@ end
 
 function main()
     in_dir = _arg_val("--in-dir", joinpath(HERE, "planA_v2_cyclic"))
+    role_json = _arg_val("--role-json", joinpath(in_dir, "atom_roles.json"))
     a_um = parse(Float64, _arg_val("--a-um", "5.2"))
     prob = load_problem(in_dir; a_um=a_um)
     @printf("Loaded problem from %s: n=%d, m=%d, D=%d, opt_emb_w=%d (deg=%d), a_um=%.2f, threads=%d\n",
@@ -1593,6 +1813,13 @@ function main()
         open(out_log, "w") do io
             println(io, to_json(Dict("instance_dir" => in_dir, "D" => prob.D, "modes" => ms)))
         end
+    elseif "--grad-check-roles" in ARGS
+        ms = run_grad_check_roles(prob; role_json=role_json)
+        out_log = _arg_val("--out-log", joinpath(HERE, "role_grad_check.json"))
+        mkpath(dirname(out_log))
+        open(out_log, "w") do io
+            println(io, to_json(Dict("instance_dir" => in_dir, "D" => prob.D, "modes" => ms)))
+        end
     elseif "--baseline-shots" in ARGS
         T_max = parse(Float64, _arg_val("--t-max", "2.0"))
         dt_opt = parse(Float64, _arg_val("--dt-opt", "0.025"))
@@ -1609,7 +1836,7 @@ function main()
         max_iters = parse(Int, _arg_val("--iters", "25"))
         max_fun = parse(Int, _arg_val("--maxfun", "45"))
         out_dir = _arg_val("--out-dir", joinpath(HERE, "ancilla_grape_out"))
-        run_optimization(prob, mode, T_max, dt_opt, max_iters, max_fun, out_dir; a_um=a_um)
+        run_optimization(prob, mode, T_max, dt_opt, max_iters, max_fun, out_dir; a_um=a_um, role_json=role_json)
     end
 end
 

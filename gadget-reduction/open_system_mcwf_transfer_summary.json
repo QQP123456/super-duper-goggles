@@ -1,0 +1,176 @@
+{
+  "description": "16-instance K23 zero-shot cross-weight transfer in Full Open-System MCWF (N_cond=64, tau=150us, f=0.25, gamma_deph=0.04/us).",
+  "n_files": 160,
+  "summary_by_method": {
+    "baseline_T2": {
+      "same_partB": {
+        "n": 8,
+        "mean_P_joint": 0.107871,
+        "std_P_joint": 0.02349,
+        "mean_P_post": 0.120053,
+        "mean_S": 0.901157,
+        "min_P_joint": 0.065399,
+        "max_P_joint": 0.142467
+      },
+      "flip_partA": {
+        "n": 8,
+        "mean_P_joint": 0.015639,
+        "mean_P_post": 0.017313,
+        "mean_S": 0.902207
+      }
+    },
+    "parity_role_T2": {
+      "same_partB": {
+        "n": 8,
+        "mean_P_joint": 0.633334,
+        "std_P_joint": 0.041312,
+        "mean_P_post": 0.701453,
+        "mean_S": 0.903105,
+        "min_P_joint": 0.582051,
+        "max_P_joint": 0.720613
+      },
+      "flip_partA": {
+        "n": 8,
+        "mean_P_joint": 1.9e-05,
+        "mean_P_post": 2.2e-05,
+        "mean_S": 0.904017
+      }
+    },
+    "gadget_role_T2": {
+      "same_partB": {
+        "n": 8,
+        "mean_P_joint": 0.63881,
+        "std_P_joint": 0.045787,
+        "mean_P_post": 0.705186,
+        "mean_S": 0.905879,
+        "min_P_joint": 0.58313,
+        "max_P_joint": 0.727641
+      },
+      "flip_partA": {
+        "n": 8,
+        "mean_P_joint": 2.2e-05,
+        "mean_P_post": 2.5e-05,
+        "mean_S": 0.908039
+      }
+    },
+    "per_ancilla_T2": {
+      "same_partB": {
+        "n": 8,
+        "mean_P_joint": 0.680823,
+        "std_P_joint": 0.021406,
+        "mean_P_post": 0.758336,
+        "mean_S": 0.89794,
+        "min_P_joint": 0.658544,
+        "max_P_joint": 0.722568
+      },
+      "flip_partA": {
+        "n": 8,
+        "mean_P_joint": 2e-06,
+        "mean_P_post": 2e-06,
+        "mean_S": 0.898673
+      }
+    },
+    "all31_T2": {
+      "same_partB": {
+        "n": 8,
+        "mean_P_joint": 0.719649,
+        "std_P_joint": 0.040273,
+        "mean_P_post": 0.795409,
+        "mean_S": 0.904969,
+        "min_P_joint": 0.673386,
+        "max_P_joint": 0.796422
+      },
+      "flip_partA": {
+        "n": 8,
+        "mean_P_joint": 2e-06,
+        "mean_P_post": 3e-06,
+        "mean_S": 0.90798
+      }
+    },
+    "baseline_T4": {
+      "same_partB": {
+        "n": 8,
+        "mean_P_joint": 0.300117,
+        "std_P_joint": 0.045543,
+        "mean_P_post": 0.363692,
+        "mean_S": 0.82628,
+        "min_P_joint": 0.233832,
+        "max_P_joint": 0.363693
+      },
+      "flip_partA": {
+        "n": 8,
+        "mean_P_joint": 0.005203,
+        "mean_P_post": 0.006226,
+        "mean_S": 0.829804
+      }
+    },
+    "parity_role_T4": {
+      "same_partB": {
+        "n": 8,
+        "mean_P_joint": 0.450343,
+        "std_P_joint": 0.051008,
+        "mean_P_post": 0.567682,
+        "mean_S": 0.79308,
+        "min_P_joint": 0.40061,
+        "max_P_joint": 0.554054
+      },
+      "flip_partA": {
+        "n": 8,
+        "mean_P_joint": 0.00111,
+        "mean_P_post": 0.001327,
+        "mean_S": 0.809604
+      }
+    },
+    "gadget_role_T4": {
+      "same_partB": {
+        "n": 8,
+        "mean_P_joint": 0.470549,
+        "std_P_joint": 0.058317,
+        "mean_P_post": 0.585085,
+        "mean_S": 0.80296,
+        "min_P_joint": 0.406166,
+        "max_P_joint": 0.586011
+      },
+      "flip_partA": {
+        "n": 8,
+        "mean_P_joint": 0.001297,
+        "mean_P_post": 0.001586,
+        "mean_S": 0.806362
+      }
+    },
+    "per_ancilla_T4": {
+      "same_partB": {
+        "n": 8,
+        "mean_P_joint": 0.478839,
+        "std_P_joint": 0.032741,
+        "mean_P_post": 0.589146,
+        "mean_S": 0.812761,
+        "min_P_joint": 0.419535,
+        "max_P_joint": 0.521254
+      },
+      "flip_partA": {
+        "n": 8,
+        "mean_P_joint": 0.000231,
+        "mean_P_post": 0.000286,
+        "mean_S": 0.816126
+      }
+    },
+    "all31_T4": {
+      "same_partB": {
+        "n": 8,
+        "mean_P_joint": 0.493836,
+        "std_P_joint": 0.040718,
+        "mean_P_post": 0.623534,
+        "mean_S": 0.793004,
+        "min_P_joint": 0.449593,
+        "max_P_joint": 0.551056
+      },
+      "flip_partA": {
+        "n": 8,
+        "mean_P_joint": 0.00086,
+        "mean_P_post": 0.001087,
+        "mean_S": 0.796542
+      }
+    }
+  }
+}

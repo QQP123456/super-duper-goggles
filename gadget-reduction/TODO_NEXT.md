@@ -30,3 +30,4 @@
 - **P0-3 (Hardware Noise Robustness)**: Quasi-static Rabi/detuning jitter ($\pm 1\%\text{–}3\%$), thermal position fluctuation ($\sigma_r \approx 0.05\text{–}0.10\,\mu\text{m}$), and $^{87}\text{Rb}$ 300 K decoherence verifying `2 μs` advantage over `4 μs`.
 - **P0-4 (Blockade Subspace Leakage Check)**: Full $2^N$ vs blockade subspace comparison on a 10–14 atom sub-gadget, or tighter lattice check at $a = 4.8\,\mu\text{m}$ where $V(\sqrt{2}a) > 2.5\,\Omega_{\max}$.
 - **P1-5 (Cross-Scale Scalability Transfer)**: Zero-shot transfer of 2-channel grouped ancilla pulses trained on 31 atoms to larger or different-topology King's-grid gadgets.
+- **P1-6 (Low-Rank Spatiotemporal Separable Control)**: Test $\delta_i(t) = \sum_{r=1}^{R} a_{i,r}\,\sin^2(\pi t/T)\,u_r(t)$ ($R=1\text{–}4$ dynamic waveforms $\times$ static SLM spatial masks) to preserve exact $H(T)$ encoding equivalence while minimizing dynamic RF channels.

@@ -58,6 +58,19 @@ CURATED_MAP = {
         DATA_ROOT / "planA_v2_cyclic/kernel_emb.json",
         DATA_ROOT / "planA_v2_cyclic/kernel_emb.coords.tsv",
         DATA_ROOT / "planA_v2_cyclic/emb_coords.csv",
+        DATA_ROOT / "planA_v2_cyclic/atom_roles.json",
+    ],
+    "raw_runs/planA_v3_c5": [
+        DATA_ROOT / "planA_v3_c5/atom_roles.json",
+    ],
+    "open_system_mcwf": [
+        REPO_ROOT / "gadget-reduction/open_system_mcwf_main_summary.json",
+        REPO_ROOT / "gadget-reduction/open_system_mcwf_transfer_summary.json",
+        REPO_ROOT / "gadget-reduction/open_system_mcwf_legacy_summary.json",
+        REPO_ROOT / "gadget-reduction/open_system_mcwf_roles_pilot_summary.json",
+        REPO_ROOT / "gadget-reduction/noise_aware_grape_pilot_summary.json",
+        REPO_ROOT / "gadget-reduction/role_grouping_pilot_summary.json",
+        REPO_ROOT / "gadget-reduction/role_grad_check_c5.json",
     ],
     "c5_grape": [
         REPO_ROOT / "gadget-reduction/planA_v3_c5_summary.json",

@@ -1,0 +1,79 @@
+{
+  "description": "Head-to-head A/B comparison of unitary-trained vs noise-aware (tau_opt=150us) gadget_role GRAPE on K23.",
+  "comparisons": {
+    "T2": {
+      "unitary_trained": {
+        "run_name": "gadget_role_T2",
+        "opt_wall_sec": 610.91,
+        "max_abs_delta_MHz": 2.251611,
+        "unitary_P_opt": 0.8659193080375439,
+        "pure_loss_S": 0.8767258872098325,
+        "pure_loss_P_joint": 0.7582436976566449,
+        "pure_loss_P_post": 0.8648583425199688,
+        "pure_loss_Nr": 9.913364073284116,
+        "full_mcwf_S": 0.9374365205130784,
+        "full_mcwf_P_joint": 0.6388354512141101,
+        "full_mcwf_P_joint_se": 0.03089158210966314,
+        "full_mcwf_P_post": 0.6814706246610301
+      },
+      "noisy150_trained": {
+        "run_name": "gadget_role_T2_noisy150",
+        "opt_wall_sec": 651.68,
+        "max_abs_delta_MHz": 2.264063,
+        "unitary_P_opt": 0.7491392389249713,
+        "pure_loss_S": 0.8801353109223351,
+        "pure_loss_P_joint": 0.6580646185824888,
+        "pure_loss_P_post": 0.7476857369725025,
+        "pure_loss_Nr": 9.621857858175563,
+        "full_mcwf_S": 0.9385697231403627,
+        "full_mcwf_P_joint": 0.5579459518925964,
+        "full_mcwf_P_joint_se": 0.027589074242641124,
+        "full_mcwf_P_post": 0.5944640426134392
+      },
+      "delta_noisy_minus_unitary_pp": {
+        "unitary_P_opt": -11.678006911257267,
+        "pure_loss_S": 0.3409423712502635,
+        "pure_loss_P_joint": -10.017907907415612,
+        "full_mcwf_S": 0.11332026272843354,
+        "full_mcwf_P_joint": -8.088949932151369
+      }
+    },
+    "T4": {
+      "unitary_trained": {
+        "run_name": "gadget_role_T4",
+        "opt_wall_sec": 1126.24,
+        "max_abs_delta_MHz": 0.84807,
+        "unitary_P_opt": 0.9900710461561657,
+        "pure_loss_S": 0.7678029964327345,
+        "pure_loss_P_joint": 0.7606711567411958,
+        "pure_loss_P_post": 0.9907113677275632,
+        "pure_loss_Nr": 9.93173612383909,
+        "full_mcwf_S": 0.8596917096459098,
+        "full_mcwf_P_joint": 0.5574813167363606,
+        "full_mcwf_P_joint_se": 0.045467709420161005,
+        "full_mcwf_P_post": 0.6484665496727615
+      },
+      "noisy150_trained": {
+        "run_name": "gadget_role_T4_noisy150",
+        "opt_wall_sec": 1104.79,
+        "max_abs_delta_MHz": 1.460426,
+        "unitary_P_opt": 0.818199337084981,
+        "pure_loss_S": 0.7763227707902567,
+        "pure_loss_P_joint": 0.6339945398195637,
+        "pure_loss_P_post": 0.8166635884893467,
+        "pure_loss_Nr": 9.517555700093421,
+        "full_mcwf_S": 0.8618547919182109,
+        "full_mcwf_P_joint": 0.4201469736328951,
+        "full_mcwf_P_joint_se": 0.03951930173973574,
+        "full_mcwf_P_post": 0.4874916024981231
+      },
+      "delta_noisy_minus_unitary_pp": {
+        "unitary_P_opt": -17.187170907118464,
+        "pure_loss_S": 0.8519774357522159,
+        "pure_loss_P_joint": -12.667661692163213,
+        "full_mcwf_S": 0.2163082272301109,
+        "full_mcwf_P_joint": -13.73343431034655
+      }
+    }
+  }
+}
