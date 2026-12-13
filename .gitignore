@@ -67,3 +67,7 @@ shots_udm_decode.json
 LearnAndReduce-ACDA25/
 /LearnAndReduce/
 UnitDiskMapping/
+
+# HIP build sidecars & per-job raw transfer shards
+*.exp
+results/reviewer_checks/task3_transfer_raw/

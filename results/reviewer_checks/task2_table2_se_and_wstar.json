@@ -1,0 +1,1674 @@
+{
+  "k23": [
+    {
+      "topology": "k23",
+      "run_name": "baseline_T2",
+      "n_channels": 2,
+      "T_max_us": 2.0,
+      "n_cond_traj": 160,
+      "survival": 0.921169277861112,
+      "se_survival": 0.015657598252894183,
+      "P_emb_opt_joint": 0.07812950416506893,
+      "se_P_emb_opt_joint": 0.003501963940729179,
+      "P_emb_opt_post": 0.08481557737843792,
+      "se_P_emb_opt_post": 0.003630325223808743,
+      "W_orig_opt_joint": 0.104736328125,
+      "se_W_orig_shot": 0.004784583950365874,
+      "se_W_orig_combined": 0.005929249110997627,
+      "W_orig_opt_post": 0.11370262390670553,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3773,
+      "n_orig_opt_shots": 429,
+      "n_exact_emb_opt_shots": 313,
+      "n_extra_wstar_shots": 116,
+      "n_extra_ancilla_defect_only": 116,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 2.83203125,
+      "top_subopt_w_emb": [
+        [
+          241,
+          59
+        ],
+        [
+          231,
+          35
+        ],
+        [
+          221,
+          16
+        ],
+        [
+          211,
+          4
+        ],
+        [
+          201,
+          2
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          52
+        ],
+        [
+          3,
+          28
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          5,
+          8
+        ]
+      ]
+    },
+    {
+      "topology": "k23",
+      "run_name": "baseline_T4",
+      "n_channels": 2,
+      "T_max_us": 4.0,
+      "n_cond_traj": 160,
+      "survival": 0.8183760022212139,
+      "se_survival": 0.027220472090586943,
+      "P_emb_opt_joint": 0.24318137620059993,
+      "se_P_emb_opt_joint": 0.01533906213843478,
+      "P_emb_opt_post": 0.2971511573415687,
+      "se_P_emb_opt_post": 0.01663303383549712,
+      "W_orig_opt_joint": 0.312744140625,
+      "se_W_orig_shot": 0.00724392328729531,
+      "se_W_orig_combined": 0.01696352710608801,
+      "W_orig_opt_post": 0.38204592901878914,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3353,
+      "n_orig_opt_shots": 1281,
+      "n_exact_emb_opt_shots": 1045,
+      "n_extra_wstar_shots": 236,
+      "n_extra_ancilla_defect_only": 236,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 5.76171875,
+      "top_subopt_w_emb": [
+        [
+          241,
+          140
+        ],
+        [
+          231,
+          82
+        ],
+        [
+          221,
+          10
+        ],
+        [
+          211,
+          4
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          3,
+          111
+        ],
+        [
+          1,
+          94
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    {
+      "topology": "k23",
+      "run_name": "global_T2",
+      "n_channels": 2,
+      "T_max_us": 2.0,
+      "n_cond_traj": 160,
+      "survival": 0.8760929414048604,
+      "se_survival": 0.01891660952847858,
+      "P_emb_opt_joint": 0.29914106600356477,
+      "se_P_emb_opt_joint": 0.010127078943543033,
+      "P_emb_opt_post": 0.3414490082797341,
+      "se_P_emb_opt_post": 0.010137830381103302,
+      "W_orig_opt_joint": 0.359619140625,
+      "se_W_orig_shot": 0.007498261750407304,
+      "se_W_orig_combined": 0.012600859383644192,
+      "W_orig_opt_post": 0.40837260881619075,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3607,
+      "n_orig_opt_shots": 1473,
+      "n_exact_emb_opt_shots": 1225,
+      "n_extra_wstar_shots": 248,
+      "n_extra_ancilla_defect_only": 248,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 6.0546875,
+      "top_subopt_w_emb": [
+        [
+          241,
+          106
+        ],
+        [
+          231,
+          99
+        ],
+        [
+          221,
+          24
+        ],
+        [
+          211,
+          11
+        ],
+        [
+          201,
+          6
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          108
+        ],
+        [
+          3,
+          68
+        ],
+        [
+          5,
+          29
+        ],
+        [
+          4,
+          12
+        ],
+        [
+          6,
+          11
+        ]
+      ]
+    },
+    {
+      "topology": "k23",
+      "run_name": "global_T4",
+      "n_channels": 2,
+      "T_max_us": 4.0,
+      "n_cond_traj": 160,
+      "survival": 0.884484142320798,
+      "se_survival": 0.0229441116649012,
+      "P_emb_opt_joint": 0.455393953092503,
+      "se_P_emb_opt_joint": 0.022841988824834507,
+      "P_emb_opt_post": 0.5148695508520874,
+      "se_P_emb_opt_post": 0.02289632683167382,
+      "W_orig_opt_joint": 0.530029296875,
+      "se_W_orig_shot": 0.007798397292040848,
+      "se_W_orig_combined": 0.02413651701879073,
+      "W_orig_opt_post": 0.5995581331123999,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3621,
+      "n_orig_opt_shots": 2171,
+      "n_exact_emb_opt_shots": 1791,
+      "n_extra_wstar_shots": 380,
+      "n_extra_ancilla_defect_only": 380,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 9.27734375,
+      "top_subopt_w_emb": [
+        [
+          241,
+          192
+        ],
+        [
+          231,
+          153
+        ],
+        [
+          221,
+          25
+        ],
+        [
+          211,
+          8
+        ],
+        [
+          201,
+          2
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          197
+        ],
+        [
+          3,
+          135
+        ],
+        [
+          2,
+          18
+        ],
+        [
+          4,
+          12
+        ],
+        [
+          5,
+          8
+        ]
+      ]
+    },
+    {
+      "topology": "k23",
+      "run_name": "grouped_T2",
+      "n_channels": 2,
+      "T_max_us": 2.0,
+      "n_cond_traj": 160,
+      "survival": 0.9305939192102333,
+      "se_survival": 0.014994490559800906,
+      "P_emb_opt_joint": 0.370190838354764,
+      "se_P_emb_opt_joint": 0.011254067188991208,
+      "P_emb_opt_post": 0.3978006203489205,
+      "se_P_emb_opt_post": 0.01089815231574634,
+      "W_orig_opt_joint": 0.430419921875,
+      "se_W_orig_shot": 0.007736483499341022,
+      "se_W_orig_combined": 0.013656764083409524,
+      "W_orig_opt_post": 0.4617600838135149,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3818,
+      "n_orig_opt_shots": 1763,
+      "n_exact_emb_opt_shots": 1554,
+      "n_extra_wstar_shots": 209,
+      "n_extra_ancilla_defect_only": 209,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 5.1025390625,
+      "top_subopt_w_emb": [
+        [
+          231,
+          94
+        ],
+        [
+          241,
+          88
+        ],
+        [
+          221,
+          18
+        ],
+        [
+          201,
+          4
+        ],
+        [
+          211,
+          3
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          112
+        ],
+        [
+          3,
+          60
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ]
+    },
+    {
+      "topology": "k23",
+      "run_name": "grouped_T4",
+      "n_channels": 2,
+      "T_max_us": 4.0,
+      "n_cond_traj": 160,
+      "survival": 0.8061665897650694,
+      "se_survival": 0.028027332655016075,
+      "P_emb_opt_joint": 0.4137644045459473,
+      "se_P_emb_opt_joint": 0.022964150325116475,
+      "P_emb_opt_post": 0.5132492586507775,
+      "se_P_emb_opt_post": 0.023812959894033845,
+      "W_orig_opt_joint": 0.506103515625,
+      "se_W_orig_shot": 0.007811917901705206,
+      "se_W_orig_combined": 0.02425650967178768,
+      "W_orig_opt_post": 0.6188059701492538,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3350,
+      "n_orig_opt_shots": 2073,
+      "n_exact_emb_opt_shots": 1740,
+      "n_extra_wstar_shots": 333,
+      "n_extra_ancilla_defect_only": 333,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 8.1298828125,
+      "top_subopt_w_emb": [
+        [
+          231,
+          169
+        ],
+        [
+          241,
+          130
+        ],
+        [
+          221,
+          25
+        ],
+        [
+          211,
+          8
+        ],
+        [
+          181,
+          1
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          198
+        ],
+        [
+          3,
+          79
+        ],
+        [
+          2,
+          21
+        ],
+        [
+          5,
+          17
+        ],
+        [
+          4,
+          11
+        ]
+      ]
+    },
+    {
+      "topology": "k23",
+      "run_name": "parity_role_T2",
+      "n_channels": 6,
+      "T_max_us": 2.0,
+      "n_cond_traj": 160,
+      "survival": 0.9243956065701556,
+      "se_survival": 0.015863444418315137,
+      "P_emb_opt_joint": 0.6780505274068984,
+      "se_P_emb_opt_joint": 0.016698987753685963,
+      "P_emb_opt_post": 0.733506869339971,
+      "se_P_emb_opt_post": 0.014783463003930318,
+      "W_orig_opt_joint": 0.749755859375,
+      "se_W_orig_shot": 0.006768024450160657,
+      "se_W_orig_combined": 0.018018389133208502,
+      "W_orig_opt_post": 0.8141569459172853,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3772,
+      "n_orig_opt_shots": 3071,
+      "n_exact_emb_opt_shots": 2729,
+      "n_extra_wstar_shots": 342,
+      "n_extra_ancilla_defect_only": 342,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 8.349609375,
+      "top_subopt_w_emb": [
+        [
+          231,
+          209
+        ],
+        [
+          241,
+          99
+        ],
+        [
+          221,
+          21
+        ],
+        [
+          211,
+          9
+        ],
+        [
+          191,
+          2
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          236
+        ],
+        [
+          3,
+          63
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "topology": "k23",
+      "run_name": "parity_role_T4",
+      "n_channels": 6,
+      "T_max_us": 4.0,
+      "n_cond_traj": 160,
+      "survival": 0.8316240565490004,
+      "se_survival": 0.02670616179012076,
+      "P_emb_opt_joint": 0.5764727616302503,
+      "se_P_emb_opt_joint": 0.026974796860626076,
+      "P_emb_opt_post": 0.6931891364740527,
+      "se_P_emb_opt_post": 0.025580533138339412,
+      "W_orig_opt_joint": 0.664794921875,
+      "se_W_orig_shot": 0.007375970436090112,
+      "se_W_orig_combined": 0.0279650604423827,
+      "W_orig_opt_post": 0.8022981732469063,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3394,
+      "n_orig_opt_shots": 2723,
+      "n_exact_emb_opt_shots": 2360,
+      "n_extra_wstar_shots": 363,
+      "n_extra_ancilla_defect_only": 363,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 8.8623046875,
+      "top_subopt_w_emb": [
+        [
+          231,
+          185
+        ],
+        [
+          241,
+          156
+        ],
+        [
+          221,
+          16
+        ],
+        [
+          211,
+          6
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          270
+        ],
+        [
+          3,
+          65
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "topology": "k23",
+      "run_name": "gadget_role_T2",
+      "n_channels": 9,
+      "T_max_us": 2.0,
+      "n_cond_traj": 160,
+      "survival": 0.9058214875181143,
+      "se_survival": 0.0173560200984923,
+      "P_emb_opt_joint": 0.6996216256515446,
+      "se_P_emb_opt_joint": 0.018031240234937435,
+      "P_emb_opt_post": 0.7723614810335947,
+      "se_P_emb_opt_post": 0.01586990384870463,
+      "W_orig_opt_joint": 0.760498046875,
+      "se_W_orig_shot": 0.006668430162607378,
+      "se_W_orig_combined": 0.019224816910535156,
+      "W_orig_opt_post": 0.8448603200433957,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3687,
+      "n_orig_opt_shots": 3115,
+      "n_exact_emb_opt_shots": 2844,
+      "n_extra_wstar_shots": 271,
+      "n_extra_ancilla_defect_only": 271,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 6.6162109375,
+      "top_subopt_w_emb": [
+        [
+          231,
+          127
+        ],
+        [
+          241,
+          117
+        ],
+        [
+          221,
+          19
+        ],
+        [
+          211,
+          6
+        ],
+        [
+          201,
+          2
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          172
+        ],
+        [
+          3,
+          64
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          9
+        ]
+      ]
+    },
+    {
+      "topology": "k23",
+      "run_name": "gadget_role_T4",
+      "n_channels": 9,
+      "T_max_us": 4.0,
+      "n_cond_traj": 160,
+      "survival": 0.8263684906868339,
+      "se_survival": 0.027013127523041282,
+      "P_emb_opt_joint": 0.5497271946366806,
+      "se_P_emb_opt_joint": 0.02708989308713393,
+      "P_emb_opt_post": 0.6652325213655912,
+      "se_P_emb_opt_post": 0.02663932358471137,
+      "W_orig_opt_joint": 0.64599609375,
+      "se_W_orig_shot": 0.007472036747545819,
+      "se_W_orig_combined": 0.02810148822801066,
+      "W_orig_opt_post": 0.7900865930128397,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3349,
+      "n_orig_opt_shots": 2646,
+      "n_exact_emb_opt_shots": 2199,
+      "n_extra_wstar_shots": 447,
+      "n_extra_ancilla_defect_only": 447,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 10.9130859375,
+      "top_subopt_w_emb": [
+        [
+          241,
+          212
+        ],
+        [
+          231,
+          202
+        ],
+        [
+          221,
+          27
+        ],
+        [
+          211,
+          5
+        ],
+        [
+          201,
+          1
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          299
+        ],
+        [
+          3,
+          101
+        ],
+        [
+          2,
+          17
+        ],
+        [
+          4,
+          17
+        ],
+        [
+          5,
+          6
+        ]
+      ]
+    },
+    {
+      "topology": "k23",
+      "run_name": "per_ancilla_T2",
+      "n_channels": 26,
+      "T_max_us": 2.0,
+      "n_cond_traj": 160,
+      "survival": 0.8936191598041494,
+      "se_survival": 0.018317778526823387,
+      "P_emb_opt_joint": 0.7266357262780405,
+      "se_P_emb_opt_joint": 0.019369318404456957,
+      "P_emb_opt_post": 0.8131380334742309,
+      "se_P_emb_opt_post": 0.016792405364891048,
+      "W_orig_opt_joint": 0.808349609375,
+      "se_W_orig_shot": 0.006149991234715809,
+      "se_W_orig_combined": 0.02032222644397794,
+      "W_orig_opt_post": 0.901934077907927,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3671,
+      "n_orig_opt_shots": 3311,
+      "n_exact_emb_opt_shots": 2998,
+      "n_extra_wstar_shots": 313,
+      "n_extra_ancilla_defect_only": 313,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 7.6416015625,
+      "top_subopt_w_emb": [
+        [
+          231,
+          181
+        ],
+        [
+          241,
+          108
+        ],
+        [
+          221,
+          14
+        ],
+        [
+          211,
+          7
+        ],
+        [
+          201,
+          3
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          239
+        ],
+        [
+          3,
+          42
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "topology": "k23",
+      "run_name": "per_ancilla_T4",
+      "n_channels": 26,
+      "T_max_us": 4.0,
+      "n_cond_traj": 160,
+      "survival": 0.8474455002172671,
+      "se_survival": 0.02571361333284038,
+      "P_emb_opt_joint": 0.5425300820375194,
+      "se_P_emb_opt_joint": 0.026173352071169886,
+      "P_emb_opt_post": 0.6401946578256964,
+      "se_P_emb_opt_post": 0.025916716941236245,
+      "W_orig_opt_joint": 0.63134765625,
+      "se_W_orig_shot": 0.007538115924993498,
+      "se_W_orig_combined": 0.02723724564525667,
+      "W_orig_opt_post": 0.7441726618705036,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3475,
+      "n_orig_opt_shots": 2586,
+      "n_exact_emb_opt_shots": 2179,
+      "n_extra_wstar_shots": 407,
+      "n_extra_ancilla_defect_only": 407,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 9.9365234375,
+      "top_subopt_w_emb": [
+        [
+          241,
+          222
+        ],
+        [
+          231,
+          164
+        ],
+        [
+          221,
+          19
+        ],
+        [
+          211,
+          2
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          266
+        ],
+        [
+          3,
+          108
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          5,
+          7
+        ]
+      ]
+    },
+    {
+      "topology": "k23",
+      "run_name": "all31_T2",
+      "n_channels": 31,
+      "T_max_us": 2.0,
+      "n_cond_traj": 160,
+      "survival": 0.9049590459314278,
+      "se_survival": 0.01751495819506912,
+      "P_emb_opt_joint": 0.7319816904730292,
+      "se_P_emb_opt_joint": 0.01910439497736767,
+      "P_emb_opt_post": 0.8088561507439688,
+      "se_P_emb_opt_post": 0.016794490402956108,
+      "W_orig_opt_joint": 0.794921875,
+      "se_W_orig_shot": 0.006308729684032474,
+      "se_W_orig_combined": 0.02011909485234024,
+      "W_orig_opt_post": 0.8831027935991321,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3687,
+      "n_orig_opt_shots": 3256,
+      "n_exact_emb_opt_shots": 2966,
+      "n_extra_wstar_shots": 290,
+      "n_extra_ancilla_defect_only": 290,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 7.080078125,
+      "top_subopt_w_emb": [
+        [
+          231,
+          155
+        ],
+        [
+          241,
+          110
+        ],
+        [
+          221,
+          17
+        ],
+        [
+          201,
+          5
+        ],
+        [
+          211,
+          3
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          213
+        ],
+        [
+          3,
+          48
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          8,
+          3
+        ]
+      ]
+    },
+    {
+      "topology": "k23",
+      "run_name": "all31_T4",
+      "n_channels": 31,
+      "T_max_us": 4.0,
+      "n_cond_traj": 160,
+      "survival": 0.8632131726326088,
+      "se_survival": 0.024626995990687225,
+      "P_emb_opt_joint": 0.5889033127724621,
+      "se_P_emb_opt_joint": 0.02639958945318179,
+      "P_emb_opt_post": 0.6822223425720412,
+      "se_P_emb_opt_post": 0.025174670163963058,
+      "W_orig_opt_joint": 0.679443359375,
+      "se_W_orig_shot": 0.0072920400331975355,
+      "se_W_orig_combined": 0.027388175754188206,
+      "W_orig_opt_post": 0.7863803334275219,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3539,
+      "n_orig_opt_shots": 2783,
+      "n_exact_emb_opt_shots": 2442,
+      "n_extra_wstar_shots": 341,
+      "n_extra_ancilla_defect_only": 341,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 8.3251953125,
+      "top_subopt_w_emb": [
+        [
+          241,
+          166
+        ],
+        [
+          231,
+          151
+        ],
+        [
+          221,
+          17
+        ],
+        [
+          211,
+          6
+        ],
+        [
+          201,
+          1
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          239
+        ],
+        [
+          3,
+          66
+        ],
+        [
+          2,
+          18
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    }
+  ],
+  "c5": [
+    {
+      "topology": "c5",
+      "run_name": "baseline_T2",
+      "n_channels": 2,
+      "T_max_us": 2.0,
+      "n_cond_traj": 160,
+      "survival": 0.9259867082487558,
+      "se_survival": 0.015101111372319249,
+      "P_emb_opt_joint": 0.035820544614922255,
+      "se_P_emb_opt_joint": 0.0023335421698565647,
+      "P_emb_opt_post": 0.0386836487995241,
+      "se_P_emb_opt_post": 0.0024821632794709164,
+      "W_orig_opt_joint": 0.0791015625,
+      "se_W_orig_shot": 0.004217143945161645,
+      "se_W_orig_combined": 0.004819722202856966,
+      "W_orig_opt_post": 0.0857823669579031,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3777,
+      "n_orig_opt_shots": 324,
+      "n_exact_emb_opt_shots": 155,
+      "n_extra_wstar_shots": 169,
+      "n_extra_ancilla_defect_only": 169,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 4.1259765625,
+      "top_subopt_w_emb": [
+        [
+          319,
+          70
+        ],
+        [
+          333,
+          57
+        ],
+        [
+          305,
+          19
+        ],
+        [
+          291,
+          13
+        ],
+        [
+          277,
+          7
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          38
+        ],
+        [
+          5,
+          30
+        ],
+        [
+          7,
+          19
+        ],
+        [
+          4,
+          7
+        ]
+      ]
+    },
+    {
+      "topology": "c5",
+      "run_name": "baseline_T4",
+      "n_channels": 2,
+      "T_max_us": 4.0,
+      "n_cond_traj": 160,
+      "survival": 0.8317428818110868,
+      "se_survival": 0.026176994073689674,
+      "P_emb_opt_joint": 0.05065994267184686,
+      "se_P_emb_opt_joint": 0.006096099046549091,
+      "P_emb_opt_post": 0.060908177009626904,
+      "se_P_emb_opt_post": 0.007161604731290806,
+      "W_orig_opt_joint": 0.087890625,
+      "se_W_orig_shot": 0.00442399637268661,
+      "se_W_orig_combined": 0.007532208672818419,
+      "W_orig_opt_post": 0.10480349344978165,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3435,
+      "n_orig_opt_shots": 360,
+      "n_exact_emb_opt_shots": 206,
+      "n_extra_wstar_shots": 154,
+      "n_extra_ancilla_defect_only": 154,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 3.759765625,
+      "top_subopt_w_emb": [
+        [
+          333,
+          80
+        ],
+        [
+          319,
+          52
+        ],
+        [
+          305,
+          12
+        ],
+        [
+          291,
+          7
+        ],
+        [
+          277,
+          2
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          44
+        ],
+        [
+          5,
+          31
+        ],
+        [
+          3,
+          27
+        ],
+        [
+          7,
+          25
+        ],
+        [
+          4,
+          6
+        ]
+      ]
+    },
+    {
+      "topology": "c5",
+      "run_name": "grouped_T2",
+      "n_channels": 2,
+      "T_max_us": 2.0,
+      "n_cond_traj": 160,
+      "survival": 0.9188206832461108,
+      "se_survival": 0.015712424185239108,
+      "P_emb_opt_joint": 0.1006151056765164,
+      "se_P_emb_opt_joint": 0.005311008209694418,
+      "P_emb_opt_post": 0.10950461554810921,
+      "se_P_emb_opt_post": 0.005577715473267839,
+      "W_orig_opt_joint": 0.134765625,
+      "se_W_orig_shot": 0.0053355165765154675,
+      "se_W_orig_combined": 0.007528249819294844,
+      "W_orig_opt_post": 0.147239263803681,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3749,
+      "n_orig_opt_shots": 552,
+      "n_exact_emb_opt_shots": 420,
+      "n_extra_wstar_shots": 132,
+      "n_extra_ancilla_defect_only": 132,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 3.22265625,
+      "top_subopt_w_emb": [
+        [
+          319,
+          67
+        ],
+        [
+          333,
+          43
+        ],
+        [
+          291,
+          12
+        ],
+        [
+          305,
+          8
+        ],
+        [
+          277,
+          2
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          45
+        ],
+        [
+          5,
+          23
+        ],
+        [
+          3,
+          23
+        ],
+        [
+          11,
+          10
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    {
+      "topology": "c5",
+      "run_name": "grouped_T4",
+      "n_channels": 2,
+      "T_max_us": 4.0,
+      "n_cond_traj": 160,
+      "survival": 0.8466805596225551,
+      "se_survival": 0.025311023790098034,
+      "P_emb_opt_joint": 0.09319103969468923,
+      "se_P_emb_opt_joint": 0.010013721868145324,
+      "P_emb_opt_post": 0.1100663510406253,
+      "se_P_emb_opt_post": 0.0114793431201756,
+      "W_orig_opt_joint": 0.12841796875,
+      "se_W_orig_shot": 0.005227415944243565,
+      "se_W_orig_combined": 0.011296039266340381,
+      "W_orig_opt_post": 0.15299592786503782,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3438,
+      "n_orig_opt_shots": 526,
+      "n_exact_emb_opt_shots": 397,
+      "n_extra_wstar_shots": 129,
+      "n_extra_ancilla_defect_only": 129,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 3.1494140625,
+      "top_subopt_w_emb": [
+        [
+          319,
+          60
+        ],
+        [
+          333,
+          51
+        ],
+        [
+          305,
+          12
+        ],
+        [
+          291,
+          4
+        ],
+        [
+          277,
+          2
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          60
+        ],
+        [
+          5,
+          23
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          4,
+          6
+        ]
+      ]
+    },
+    {
+      "topology": "c5",
+      "run_name": "parity_role_T2",
+      "n_channels": 6,
+      "T_max_us": 2.0,
+      "n_cond_traj": 160,
+      "survival": 0.8964159686692659,
+      "se_survival": 0.017459463554917645,
+      "P_emb_opt_joint": 0.07851502229511084,
+      "se_P_emb_opt_joint": 0.006150900840544671,
+      "P_emb_opt_post": 0.08758771043722793,
+      "se_P_emb_opt_post": 0.006689415452239894,
+      "W_orig_opt_joint": 0.10205078125,
+      "se_W_orig_shot": 0.004729923115628002,
+      "se_W_orig_combined": 0.007759236678305749,
+      "W_orig_opt_post": 0.11423886307734353,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3659,
+      "n_orig_opt_shots": 418,
+      "n_exact_emb_opt_shots": 336,
+      "n_extra_wstar_shots": 82,
+      "n_extra_ancilla_defect_only": 82,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 2.001953125,
+      "top_subopt_w_emb": [
+        [
+          333,
+          39
+        ],
+        [
+          319,
+          29
+        ],
+        [
+          305,
+          11
+        ],
+        [
+          277,
+          2
+        ],
+        [
+          291,
+          1
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          31
+        ],
+        [
+          3,
+          20
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "topology": "c5",
+      "run_name": "parity_role_T4",
+      "n_channels": 6,
+      "T_max_us": 4.0,
+      "n_cond_traj": 160,
+      "survival": 0.8719307466655152,
+      "se_survival": 0.023601695081983277,
+      "P_emb_opt_joint": 0.15471878191211239,
+      "se_P_emb_opt_joint": 0.014456054539055945,
+      "P_emb_opt_post": 0.17744388818010642,
+      "se_P_emb_opt_post": 0.016007268802206272,
+      "W_orig_opt_joint": 0.1826171875,
+      "se_W_orig_shot": 0.00603675571098086,
+      "se_W_orig_combined": 0.015665884346254443,
+      "W_orig_opt_post": 0.21076359537897998,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3549,
+      "n_orig_opt_shots": 748,
+      "n_exact_emb_opt_shots": 617,
+      "n_extra_wstar_shots": 131,
+      "n_extra_ancilla_defect_only": 131,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 3.1982421875,
+      "top_subopt_w_emb": [
+        [
+          319,
+          67
+        ],
+        [
+          333,
+          48
+        ],
+        [
+          291,
+          7
+        ],
+        [
+          305,
+          7
+        ],
+        [
+          277,
+          1
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          58
+        ],
+        [
+          3,
+          24
+        ],
+        [
+          5,
+          16
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          7,
+          8
+        ]
+      ]
+    },
+    {
+      "topology": "c5",
+      "run_name": "gadget_role_T2",
+      "n_channels": 10,
+      "T_max_us": 2.0,
+      "n_cond_traj": 160,
+      "survival": 0.8885096360115378,
+      "se_survival": 0.018036521316593026,
+      "P_emb_opt_joint": 0.6052388946217383,
+      "se_P_emb_opt_joint": 0.016803899019080856,
+      "P_emb_opt_post": 0.681184390231958,
+      "se_P_emb_opt_post": 0.015696988923682695,
+      "W_orig_opt_joint": 0.6650390625,
+      "se_W_orig_shot": 0.007374637634257146,
+      "se_W_orig_combined": 0.018350921025389117,
+      "W_orig_opt_post": 0.7512410369553226,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3626,
+      "n_orig_opt_shots": 2724,
+      "n_exact_emb_opt_shots": 2487,
+      "n_extra_wstar_shots": 237,
+      "n_extra_ancilla_defect_only": 237,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 5.7861328125,
+      "top_subopt_w_emb": [
+        [
+          319,
+          121
+        ],
+        [
+          333,
+          82
+        ],
+        [
+          305,
+          19
+        ],
+        [
+          291,
+          11
+        ],
+        [
+          277,
+          3
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          121
+        ],
+        [
+          3,
+          45
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          4,
+          10
+        ]
+      ]
+    },
+    {
+      "topology": "c5",
+      "run_name": "gadget_role_T4",
+      "n_channels": 10,
+      "T_max_us": 4.0,
+      "n_cond_traj": 160,
+      "survival": 0.8247180019409508,
+      "se_survival": 0.026759904982399736,
+      "P_emb_opt_joint": 0.5173652472729047,
+      "se_P_emb_opt_joint": 0.02617886069734715,
+      "P_emb_opt_post": 0.6273238198454502,
+      "se_P_emb_opt_post": 0.026461667928135497,
+      "W_orig_opt_joint": 0.61181640625,
+      "se_W_orig_shot": 0.007614636452519375,
+      "se_W_orig_combined": 0.02726381183391538,
+      "W_orig_opt_post": 0.7327485380116959,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3420,
+      "n_orig_opt_shots": 2506,
+      "n_exact_emb_opt_shots": 2121,
+      "n_extra_wstar_shots": 385,
+      "n_extra_ancilla_defect_only": 385,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 9.3994140625,
+      "top_subopt_w_emb": [
+        [
+          319,
+          214
+        ],
+        [
+          333,
+          113
+        ],
+        [
+          291,
+          28
+        ],
+        [
+          305,
+          25
+        ],
+        [
+          277,
+          4
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          160
+        ],
+        [
+          3,
+          75
+        ],
+        [
+          2,
+          39
+        ],
+        [
+          5,
+          39
+        ],
+        [
+          7,
+          34
+        ]
+      ]
+    },
+    {
+      "topology": "c5",
+      "run_name": "per_ancilla_T2",
+      "n_channels": 25,
+      "T_max_us": 2.0,
+      "n_cond_traj": 160,
+      "survival": 0.912199386494372,
+      "se_survival": 0.016575354355148498,
+      "P_emb_opt_joint": 0.6941813195292699,
+      "se_P_emb_opt_joint": 0.017317987181525107,
+      "P_emb_opt_post": 0.7609973540949676,
+      "se_P_emb_opt_post": 0.01571640066861542,
+      "W_orig_opt_joint": 0.79296875,
+      "se_W_orig_shot": 0.006330908175068703,
+      "se_W_orig_combined": 0.018438901223788245,
+      "W_orig_opt_post": 0.8645195634815012,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3757,
+      "n_orig_opt_shots": 3248,
+      "n_exact_emb_opt_shots": 2873,
+      "n_extra_wstar_shots": 375,
+      "n_extra_ancilla_defect_only": 375,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 9.1552734375,
+      "top_subopt_w_emb": [
+        [
+          319,
+          210
+        ],
+        [
+          333,
+          124
+        ],
+        [
+          305,
+          26
+        ],
+        [
+          291,
+          11
+        ],
+        [
+          277,
+          3
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          206
+        ],
+        [
+          3,
+          57
+        ],
+        [
+          7,
+          32
+        ],
+        [
+          5,
+          30
+        ],
+        [
+          4,
+          17
+        ]
+      ]
+    },
+    {
+      "topology": "c5",
+      "run_name": "per_ancilla_T4",
+      "n_channels": 25,
+      "T_max_us": 4.0,
+      "n_cond_traj": 160,
+      "survival": 0.8351260230192258,
+      "se_survival": 0.026150713777651966,
+      "P_emb_opt_joint": 0.5364052633559941,
+      "se_P_emb_opt_joint": 0.026603747618925696,
+      "P_emb_opt_post": 0.6423045726880018,
+      "se_P_emb_opt_post": 0.026879788876102897,
+      "W_orig_opt_joint": 0.630859375,
+      "se_W_orig_shot": 0.0075401889374571455,
+      "se_W_orig_combined": 0.02765165160680363,
+      "W_orig_opt_post": 0.7494199535962877,
+      "n_shots_total": 4096,
+      "n_shots_survived": 3448,
+      "n_orig_opt_shots": 2584,
+      "n_exact_emb_opt_shots": 2232,
+      "n_extra_wstar_shots": 352,
+      "n_extra_ancilla_defect_only": 352,
+      "n_extra_diff_centers": 0,
+      "frac_extra_ancilla_defect_only": 1.0,
+      "extra_rate_pp": 8.59375,
+      "top_subopt_w_emb": [
+        [
+          319,
+          210
+        ],
+        [
+          333,
+          111
+        ],
+        [
+          305,
+          19
+        ],
+        [
+          291,
+          11
+        ],
+        [
+          277,
+          1
+        ]
+      ],
+      "top_anc_hamming": [
+        [
+          1,
+          181
+        ],
+        [
+          3,
+          46
+        ],
+        [
+          5,
+          38
+        ],
+        [
+          7,
+          29
+        ],
+        [
+          9,
+          19
+        ]
+      ]
+    }
+  ]
+}
