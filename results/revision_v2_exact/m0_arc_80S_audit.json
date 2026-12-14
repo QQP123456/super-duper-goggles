@@ -1,0 +1,41 @@
+{
+  "species": "87Rb",
+  "state": "80S_1/2",
+  "a_um": 5.6,
+  "Delta_start_MHz": -10.0,
+  "Delta_end_MHz": 16.0,
+  "Omega_max_MHz": 3.5,
+  "C6_theta0_GHz_um6": 4161.716,
+  "C6_theta45_GHz_um6": 4201.482,
+  "C6_theta90_GHz_um6": 4241.248,
+  "anisotropy_0_to_90_pct": 1.911,
+  "in_plane_anisotropy_B_perp_plane_pct": 0.0,
+  "LeRoy_radius_um": 1.9777,
+  "forster_channels": [
+    {
+      "pair": "80P_1.5+79P_1.5",
+      "forster_defect_GHz": -0.44608
+    },
+    {
+      "pair": "80P_0.5+79P_1.5",
+      "forster_defect_GHz": -0.63388
+    },
+    {
+      "pair": "80P_1.5+79P_0.5",
+      "forster_defect_GHz": -0.64136
+    },
+    {
+      "pair": "80P_0.5+79P_0.5",
+      "forster_defect_GHz": -0.82916
+    }
+  ],
+  "closest_abs_forster_defect_GHz": 0.44608,
+  "vdW_breakdown_radius_um": 4.5882,
+  "V_NN_MHz": 134.941,
+  "V_diag_MHz": 16.868,
+  "V_2a_MHz": 2.108,
+  "V_NN_over_dE_forster": 0.3025,
+  "V_diag_over_dE_forster": 0.03781,
+  "lifetime_300K_us_nmax95": 204.269,
+  "lifetime_300K_used_us": 203.71
+}
