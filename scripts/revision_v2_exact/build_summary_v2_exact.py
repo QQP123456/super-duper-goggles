@@ -197,6 +197,23 @@ def build_markdown(m0: dict, m1: dict, m2: dict, m3: dict, m4: dict, m5: dict, m
     w(f"| 36p CRAB Exact L-BFGS-B（表达上界） | 36 | 精确态矢 + 伴随梯度 | — | {fmt_pct(pa['fine_P_opt'])} | {fmt_pm(pa['mcwf']['survival'], pa['mcwf']['se_survival'])} | {fmt_pm(pa['mcwf']['P_emb_opt_joint'], pa['mcwf']['se_P_emb_opt_joint'])} |")
     w(f"| 18p Adaptive-$\\alpha$ CVaR-CMA-ES（阶段 1） | 18 | **纯采样（1,024 shots/eval，零态矢/零梯度）** | {pb1['final_alpha']:.2f} | {fmt_pct(pb1['fine_P_opt'])} | {fmt_pm(pb1['mcwf']['survival'], pb1['mcwf']['se_survival'])} | {fmt_pm(pb1['mcwf']['P_emb_opt_joint'], pb1['mcwf']['se_P_emb_opt_joint'])} |")
     w(f"| 36p Adaptive-$\\alpha$ CVaR-CMA-ES（阶段 2） | 36 | **纯采样（1,024 shots/eval，零态矢/零梯度）** | {pb2['final_alpha']:.2f} | {fmt_pct(pb2['fine_P_opt'])} | {fmt_pm(pb2['mcwf']['survival'], pb2['mcwf']['se_survival'])} | {fmt_pm(pb2['mcwf']['P_emb_opt_joint'], pb2['mcwf']['se_P_emb_opt_joint'])} |")
+    m5b_path = RES_DIR / "m5b_hardware_closedloop_enhanced.json"
+    if m5b_path.exists():
+        m5b = json.loads(m5b_path.read_text(encoding="utf-8"))
+        w("")
+        w("### 5.1 扩展基函数与双拓扑纯采样对照（`m5b_hardware_closedloop_enhanced.json`）")
+        w("")
+        w("| 拓扑（通道） | 基函数 / 参数量 | 精确 L-BFGS-B 上限（闭 / 开） | 纯采样 CVaR-CMA-ES（闭 / 开） | 终值 $\\alpha$ |")
+        w("| :--- | :--- | :---: | :---: | :---: |")
+        for key, label in (("c5_10ch", "C5 (10ch)"), ("k23_9ch", "K23 (9ch)")):
+            d = m5b[key]
+            ub_w4 = d["exact_ub_winknot_B4"]
+            ub_w6 = d["exact_ub_winknot_B6"]
+            ub_c6 = d["exact_ub_crab_B6"]
+            s2 = d["shot_based_stage2"]
+            w(f"| {label} | `WinKnot_B4` ({ub_w4['n_params']}p) | {fmt_pct(ub_w4['fine_P_opt'])} / {fmt_pm(ub_w4['mcwf']['P_emb_opt_joint'], ub_w4['mcwf']['se_P_emb_opt_joint'])} | — | — |")
+            w(f"| {label} | `WinKnot_B6` ({ub_w6['n_params']}p) | {fmt_pct(ub_w6['fine_P_opt'])} / {fmt_pm(ub_w6['mcwf']['P_emb_opt_joint'], ub_w6['mcwf']['se_P_emb_opt_joint'])} | — | — |")
+            w(f"| {label} | `CRAB_B6` ({ub_c6['n_params']}p) | {fmt_pct(ub_c6['fine_P_opt'])} / {fmt_pm(ub_c6['mcwf']['P_emb_opt_joint'], ub_c6['mcwf']['se_P_emb_opt_joint'])} | {fmt_pct(s2['fine_P_opt'])} / {fmt_pm(s2['mcwf']['P_emb_opt_joint'], s2['mcwf']['se_P_emb_opt_joint'])} | {s2['final_alpha']:.2f} |")
     w("")
 
     # Section 6: Spectrum & Causal Counterfactual Ablations

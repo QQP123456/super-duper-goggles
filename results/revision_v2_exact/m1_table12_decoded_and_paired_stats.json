@@ -91,20 +91,20 @@
       "mode": "gadget_role",
       "n_channels": 9,
       "T_max_us": 2.0,
-      "fine_grid_P_emb_opt": 0.6706920279918881,
-      "max_abs_delta_MHz": 7.736172,
+      "fine_grid_P_emb_opt": 0.9565663331639267,
+      "max_abs_delta_MHz": 6.3262,
       "n_starts_used": 5,
       "n_cond_traj": 256,
-      "survival": 0.9322343412935783,
-      "se_survival": 0.01122764297011357,
-      "P_emb_opt_joint": 0.5200268521223692,
-      "se_P_emb_opt_joint": 0.010176463271628706,
-      "P_emb_opt_post": 0.5578284655345076,
-      "se_P_emb_opt_post": 0.00932972082738401,
-      "legal_rate_of_survived": 0.6686746987951807,
-      "P_Wstar_joint": 0.5673828125,
-      "se_Wstar_combined": 0.012786205624592933,
-      "P_Wstar_post": 0.6086956521739131
+      "survival": 0.9325857456842332,
+      "se_survival": 0.011169421105060924,
+      "P_emb_opt_joint": 0.760024552167741,
+      "se_P_emb_opt_joint": 0.012754463807078007,
+      "P_emb_opt_post": 0.8149647961969598,
+      "se_P_emb_opt_post": 0.011212878056480411,
+      "legal_rate_of_survived": 0.9326872708224201,
+      "P_Wstar_joint": 0.826904296875,
+      "se_Wstar_combined": 0.014057776099116962,
+      "P_Wstar_post": 0.8871136720796229
     },
     {
       "topology": "k23",
@@ -552,52 +552,52 @@
     {
       "comparison": "K23 T2: gadget_role vs baseline",
       "n_pairs": 256,
-      "diff_pp": 51.946284765624995,
-      "se_diff_pp": 1.019594325445446,
-      "t_stat": 50.947993205955136,
-      "p_paired_t": 1.1117835243187452e-135,
+      "diff_pp": 75.946057421875,
+      "se_diff_pp": 1.2772676290657652,
+      "t_stat": 59.45978406845274,
+      "p_paired_t": 1.8357448808488543e-151,
       "wilcoxon_stat": 0.0,
-      "p_wilcoxon": 9.016766028627755e-44
+      "p_wilcoxon": 9.06578008338292e-44
     },
     {
       "comparison": "K23 T2: gadget_role vs global_d",
       "n_pairs": 256,
-      "diff_pp": 51.982384375,
-      "se_diff_pp": 1.0180178176146852,
-      "t_stat": 51.06235222562193,
-      "p_paired_t": 6.60385416333809e-136,
+      "diff_pp": 75.98215703125,
+      "se_diff_pp": 1.2760531910250348,
+      "t_stat": 59.5446628445125,
+      "p_paired_t": 1.3074010301425246e-151,
       "wilcoxon_stat": 0.0,
-      "p_wilcoxon": 9.111918696972132e-44
+      "p_wilcoxon": 9.155923968188605e-44
     },
     {
       "comparison": "K23 T2: gadget_role vs grouped",
       "n_pairs": 256,
-      "diff_pp": 35.926043359375,
-      "se_diff_pp": 0.8430446293270626,
-      "t_stat": 42.61463997232505,
-      "p_paired_t": 5.587892505314544e-118,
-      "wilcoxon_stat": 1.0,
-      "p_wilcoxon": 9.220127547496758e-44
+      "diff_pp": 59.925816015625,
+      "se_diff_pp": 1.097142142846751,
+      "t_stat": 54.6199199496026,
+      "p_paired_t": 9.632641390389634e-143,
+      "wilcoxon_stat": 0.0,
+      "p_wilcoxon": 9.15631780835222e-44
     },
     {
       "comparison": "K23 T2: gadget_role vs parity_role",
       "n_pairs": 256,
-      "diff_pp": 5.275559765625,
-      "se_diff_pp": 0.3923168517186021,
-      "t_stat": 13.447191326384857,
-      "p_paired_t": 1.615270118684737e-31,
-      "wilcoxon_stat": 2010.0,
-      "p_wilcoxon": 3.957661002149674e-34
+      "diff_pp": 29.275332421875,
+      "se_diff_pp": 0.8472808767285301,
+      "t_stat": 34.55209863216924,
+      "p_paired_t": 3.494636311470657e-98,
+      "wilcoxon_stat": 21.0,
+      "p_wilcoxon": 1.1719798597867152e-43
     },
     {
       "comparison": "K23 T2: per_ancilla vs gadget_role",
       "n_pairs": 256,
-      "diff_pp": 26.948419140625003,
-      "se_diff_pp": 0.8046049126398509,
-      "t_stat": 33.49273502719387,
-      "p_paired_t": 2.3531773616748724e-95,
-      "wilcoxon_stat": 38.0,
-      "p_wilcoxon": 1.4373896916463594e-43
+      "diff_pp": 2.9486464843750007,
+      "se_diff_pp": 0.5363880068827487,
+      "t_stat": 5.497226721214812,
+      "p_paired_t": 9.353228881569173e-08,
+      "wilcoxon_stat": 5648.0,
+      "p_wilcoxon": 8.283882802599304e-20
     },
     {
       "comparison": "C5 T2: gadget_role vs baseline",
@@ -660,10 +660,10 @@
     },
     {
       "label": "k23 gadget_role: T2 - T4",
-      "diff_pp": -2.996748276203587,
-      "se_diff_pp": 2.1384156489087625,
-      "z_score": -1.401387180145653,
-      "p_two_sided": 0.16109832376664102
+      "diff_pp": 21.003021728333593,
+      "se_diff_pp": 2.272439418415908,
+      "z_score": 9.242500177617304,
+      "p_two_sided": 0.0
     },
     {
       "label": "k23 per_ancilla: T2 - T4",
@@ -691,27 +691,27 @@
     "k23_gadget_role_T2": [
       {
         "p_spam_per_atom": 0.005,
-        "ref_P_Wstar_joint": 0.5673828125,
-        "P_Wstar_joint_mean": 0.553564453125,
-        "P_Wstar_joint_std": 0.001304917847466229,
-        "retention_pct": 97.5645438898451,
-        "legal_rate_mean": 0.6637375589313776
+        "ref_P_Wstar_joint": 0.826904296875,
+        "P_Wstar_joint_mean": 0.80640869140625,
+        "P_Wstar_joint_std": 0.0016830425769380469,
+        "retention_pct": 97.52140537348686,
+        "legal_rate_mean": 0.923913043478261
       },
       {
         "p_spam_per_atom": 0.01,
-        "ref_P_Wstar_joint": 0.5673828125,
-        "P_Wstar_joint_mean": 0.54072265625,
-        "P_Wstar_joint_std": 0.0024892515717353527,
-        "retention_pct": 95.30120481927712,
-        "legal_rate_mean": 0.6591932949188057
+        "ref_P_Wstar_joint": 0.826904296875,
+        "P_Wstar_joint_mean": 0.78714599609375,
+        "P_Wstar_joint_std": 0.002501414802159132,
+        "retention_pct": 95.19191024505461,
+        "legal_rate_mean": 0.9155185961236247
       },
       {
         "p_spam_per_atom": 0.02,
-        "ref_P_Wstar_joint": 0.5673828125,
-        "P_Wstar_joint_mean": 0.5136962890625,
-        "P_Wstar_joint_std": 0.003541390218269601,
-        "retention_pct": 90.53786574870912,
-        "legal_rate_mean": 0.6483892090099529
+        "ref_P_Wstar_joint": 0.826904296875,
+        "P_Wstar_joint_mean": 0.7477783203125,
+        "P_Wstar_joint_std": 0.004463871241094416,
+        "retention_pct": 90.43105993504577,
+        "legal_rate_mean": 0.8963593504452595
       }
     ],
     "c5_gadget_role_T2": [

@@ -2818,8 +2818,8 @@
         0.9651362200049753,
         0.9813517636561669
       ],
-      "gadget_role_fine_P_opt": 0.6706920279918881,
-      "gadget_role_percentile": 0.0,
+      "gadget_role_fine_P_opt": 0.9565663331639267,
+      "gadget_role_percentile": 30.0,
       "max": 0.984865625489322,
       "mean": 0.956767832584643,
       "median": 0.9670458895665985,
