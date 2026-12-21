@@ -1,5 +1,12 @@
 # Current project state (authoritative navigation)
 
+> **LATEST OVERRIDE (2026-12-21)**: 本项目主线已全面推进至 **真非 UDG 王棋格点 Gadget 辅助脉冲塑形（`v2_exact` 严格对角阻塞 $^{87}\text{Rb}\ 80S_{1/2},\ a=5.60\,\mu\text{m}$ + Ising 自旋中心化）** 及 **三后端 GPU/MPS 扩展引擎（`gadget-reduction/mps_gpu/`）**。
+> - **最新研究进展总览**：见 [`docs/RESEARCH_PROGRESS.md`](../RESEARCH_PROGRESS.md)
+> - **机器直出最新全套实验总表（`m0`–`m8`、`m1b`、`m5b`）**：见 [`results/revision_v2_exact/SUMMARY_V2_EXACT.md`](../../results/revision_v2_exact/SUMMARY_V2_EXACT.md)
+> - 以下为 2026-11 原生 UDG / N12 / N43 阶段的历史运行记录，仅作追溯保留。
+
+---
+
 Updated 2026-11-17. Latest user instructions override historical notes. Full chronology: PROJECT_MEMORY.md; archived locations: DATA_LOCATIONS.md.
 
 ## Goal and confirmed results

@@ -214,6 +214,20 @@ def build_markdown(m0: dict, m1: dict, m2: dict, m3: dict, m4: dict, m5: dict, m
             w(f"| {label} | `WinKnot_B4` ({ub_w4['n_params']}p) | {fmt_pct(ub_w4['fine_P_opt'])} / {fmt_pm(ub_w4['mcwf']['P_emb_opt_joint'], ub_w4['mcwf']['se_P_emb_opt_joint'])} | — | — |")
             w(f"| {label} | `WinKnot_B6` ({ub_w6['n_params']}p) | {fmt_pct(ub_w6['fine_P_opt'])} / {fmt_pm(ub_w6['mcwf']['P_emb_opt_joint'], ub_w6['mcwf']['se_P_emb_opt_joint'])} | — | — |")
             w(f"| {label} | `CRAB_B6` ({ub_c6['n_params']}p) | {fmt_pct(ub_c6['fine_P_opt'])} / {fmt_pm(ub_c6['mcwf']['P_emb_opt_joint'], ub_c6['mcwf']['se_P_emb_opt_joint'])} | {fmt_pct(s2['fine_P_opt'])} / {fmt_pm(s2['mcwf']['P_emb_opt_joint'], s2['mcwf']['se_P_emb_opt_joint'])} | {s2['final_alpha']:.2f} |")
+    m5c_path = RES_DIR / "m5c_winknot_closedloop.json"
+    if m5c_path.exists():
+        m5c = json.loads(m5c_path.read_text(encoding="utf-8"))
+        w("")
+        w("### 5.2 临界窗局域低维基（`WinKnot`）纯采样闭环（`m5c_winknot_closedloop.json`）")
+        w("")
+        w("| 拓扑（通道） | 阶段 / 基函数 | 参数量 | 纯采样 evals | 终值 $\\alpha$ | 封闭 $P_{\\text{opt}}$ | 开放生存率 $S$ | 开放联合 $P_{\\text{joint}}$ |")
+        w("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
+        for key, label in (("k23", "K23 (9ch)"), ("c5", "C5 (10ch)")):
+            d = m5c[key]
+            for skey, slabel in (("stage1_B2", "S1 `WinKnot_B2` (`[0.55,1.45] us`)"), ("stage2_B4", "S2 `WinKnot_B4` (`[0.35,1.70] us`)")):
+                st = d[skey]
+                mc = st["mcwf"]
+                w(f"| {label} | {slabel} | {st['n_params']}p | {st['n_evals']} | {st['final_alpha']:.2f} | {fmt_pct(st['fine_P_opt'])} | {fmt_pct(mc['survival'])} | {fmt_pm(mc['P_emb_opt_joint'], mc['se_P_emb_opt_joint'])} |")
     w("")
 
     # Section 6: Spectrum & Causal Counterfactual Ablations
