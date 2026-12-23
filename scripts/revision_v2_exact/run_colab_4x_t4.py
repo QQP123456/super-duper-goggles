@@ -19,6 +19,8 @@ import tarfile
 import time
 from pathlib import Path
 
+from colab_archive_utils import safe_extract_expected_jsons
+
 REPO_ROOT = Path(r"D:\Desktop\code\super-duper-goggles")
 RESULTS_DIR = REPO_ROOT / "results" / "revision_v2_exact"
 SCRIPT_DIR = REPO_ROOT / "scripts" / "revision_v2_exact"
@@ -41,6 +43,7 @@ JOBS = [
         "script": "m3_baselines_30seed.jl",
         "extra_env": {"V2_M3_TOPO": "k23"},
         "expected_json": "m3_strong_baselines_and_30seed_k23.json",
+        "required_keys": ["k23"],
     },
     {
         "session": "v2-m3-c5",
@@ -48,6 +51,7 @@ JOBS = [
         "script": "m3_baselines_30seed.jl",
         "extra_env": {"V2_M3_TOPO": "c5"},
         "expected_json": "m3_strong_baselines_and_30seed_c5.json",
+        "required_keys": ["c5"],
     },
     {
         "session": "v2-m4-topo3",
@@ -55,6 +59,7 @@ JOBS = [
         "script": "m4_out_of_sample_topos.jl",
         "extra_env": {},
         "expected_json": "m4_out_of_sample_topo3_3p45M.json",
+        "required_keys": ["n_emb", "D", "rows"],
     },
     {
         "session": "v2-m5-crab",
@@ -62,6 +67,7 @@ JOBS = [
         "script": "m5_adaptive_crab.jl",
         "extra_env": {},
         "expected_json": "m5_adaptive_crab_closedloop.json",
+        "required_keys": ["part_A_crab_lbfgsb_36p", "part_B_adaptive_cvar_cmaes"],
     },
 ]
 
@@ -176,10 +182,13 @@ print("ALIVE:", ps.returncode == 0, "HAS_TAR:", os.path.exists("/content/OUT_{ta
         rc, out = run_cmd(["colab", "download", "-s", sess, f"/content/OUT_{tag}.tar.gz", str(local_tar)], timeout=120)
         if rc != 0:
             raise RuntimeError(f"download failed: {out.strip()}")
-        with tarfile.open(local_tar, "r:gz") as tf:
-            tf.extractall(RESULTS_DIR)
+        safe_extract_expected_jsons(
+            local_tar,
+            RESULTS_DIR,
+            {job["expected_json"]: job["required_keys"]},
+        )
         local_tar.unlink(missing_ok=True)
-        log(f"Extracted results to {RESULTS_DIR} (verified {expected.name}: {expected.exists()})")
+        log(f"Validated & atomically extracted {expected.name} to {RESULTS_DIR}")
         return sess, True, f"DONE ({(time.time()-t_start)/60:.1f} min)"
     except Exception as exc:
         log(f"ERROR: {exc}")

@@ -12,6 +12,7 @@
 #include <cassert>
 #include <iostream>
 #include <memory>
+#include <stdexcept>
 #include <vector>
 #include <algorithm>
 
@@ -74,14 +75,23 @@ private:
     // If an edge with source = n has been added, adding
     // edges with source < n will lead to a broken graph.
     EdgeID new_edge(NodeID source, NodeID target) {
-        assert(m_building_graph);
-        assert(e < m_edges.size());
+        if (!m_building_graph) {
+            throw std::logic_error("basicGraph::new_edge called outside graph construction");
+        }
+        if (e >= m_edges.size()) {
+            throw std::out_of_range("basicGraph::new_edge: edge capacity exceeded");
+        }
+        if (source + 1 >= m_nodes.size() || target + 1 >= m_nodes.size()) {
+            throw std::out_of_range("basicGraph::new_edge: vertex index out of range");
+        }
+        if (m_last_source >= 0 && source < static_cast<NodeID>(m_last_source)) {
+            throw std::logic_error("basicGraph::new_edge: source vertex must be non-decreasing");
+        }
        
         m_edges[e].target = target;
         EdgeID e_bar = e;
         ++e;
 
-        assert(source+1 < m_nodes.size());
         m_nodes[source+1].firstEdge = e;
 
         //fill isolated sources at the end
@@ -95,7 +105,12 @@ private:
     }
 
     NodeID new_node() {
-        assert(m_building_graph);
+        if (!m_building_graph) {
+            throw std::logic_error("basicGraph::new_node called outside graph construction");
+        }
+        if (node + 1 >= m_nodes.size()) {
+            throw std::out_of_range("basicGraph::new_node: node capacity exceeded");
+        }
         return node++;
     }
 

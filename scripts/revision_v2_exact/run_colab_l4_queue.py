@@ -10,9 +10,10 @@ Downloads each JSON as soon as it finishes, and always stops L4 in finally{}.
 from __future__ import annotations
 
 import subprocess
-import tarfile
 import time
 from pathlib import Path
+
+from colab_archive_utils import safe_extract_expected_jsons
 
 REPO_ROOT = Path(r"D:\Desktop\code\super-duper-goggles")
 RESULTS_DIR = REPO_ROOT / "results" / "revision_v2_exact"
@@ -149,10 +150,17 @@ def main() -> None:
         rc, out = run_cmd(["colab", "download", "-s", SESS, "/content/OUT_L4_ALL.tar.gz", str(local_tar)], timeout=120)
         if rc != 0:
             raise RuntimeError(f"download failed: {out.strip()}")
-        with tarfile.open(local_tar, "r:gz") as tf:
-            tf.extractall(RESULTS_DIR)
+        safe_extract_expected_jsons(
+            local_tar,
+            RESULTS_DIR,
+            {
+                "m3_strong_baselines_and_30seed_c5.json": ["c5"],
+                "m4_out_of_sample_topo3_3p45M.json": ["n_emb", "D", "rows"],
+                "m5_adaptive_crab_closedloop.json": ["part_A_crab_lbfgsb_36p", "part_B_adaptive_cvar_cmaes"],
+            },
+        )
         local_tar.unlink(missing_ok=True)
-        log("Extracted all 3 L4 JSONs cleanly!")
+        log("Validated & atomically extracted all 3 L4 JSONs cleanly!")
     finally:
         if created:
             log("Stopping L4 session...")

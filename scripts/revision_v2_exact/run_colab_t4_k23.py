@@ -6,9 +6,10 @@ runs m3_baselines_30seed.jl (V2_M3_TOPO=k23), downloads JSON, and stops session 
 from __future__ import annotations
 
 import subprocess
-import tarfile
 import time
 from pathlib import Path
+
+from colab_archive_utils import safe_extract_expected_jsons
 
 REPO_ROOT = Path(r"D:\Desktop\code\super-duper-goggles")
 RESULTS_DIR = REPO_ROOT / "results" / "revision_v2_exact"
@@ -106,10 +107,13 @@ print("ALIVE:", ps.returncode == 0, "HAS_TAR:", os.path.exists("/content/OUT_{TA
         rc, out = run_cmd(["colab", "download", "-s", SESS, f"/content/OUT_{TAG}.tar.gz", str(local_tar)], timeout=120)
         if rc != 0:
             raise RuntimeError(f"download failed: {out.strip()}")
-        with tarfile.open(local_tar, "r:gz") as tf:
-            tf.extractall(RESULTS_DIR)
+        safe_extract_expected_jsons(
+            local_tar,
+            RESULTS_DIR,
+            {"m3_strong_baselines_and_30seed_k23.json": ["k23"]},
+        )
         local_tar.unlink(missing_ok=True)
-        log("Extracted m3_strong_baselines_and_30seed_k23.json cleanly!")
+        log("Validated & atomically extracted m3_strong_baselines_and_30seed_k23.json cleanly!")
     finally:
         if created:
             log("Stopping T4 session...")

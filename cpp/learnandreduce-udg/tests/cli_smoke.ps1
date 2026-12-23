@@ -2,6 +2,7 @@ param([string]$BuildDir = (Join-Path $PSScriptRoot '../build-udg'))
 $ErrorActionPreference = 'Stop'
 $BuildDir = (Resolve-Path -LiteralPath $BuildDir).Path
 $caseDir = Join-Path $BuildDir 'cli-check'
+if (Test-Path -LiteralPath $caseDir) { Remove-Item -LiteralPath $caseDir -Recurse -Force }
 New-Item -ItemType Directory -Path $caseDir -Force | Out-Null
 $reduce = Join-Path $BuildDir 'reduce.exe'
 $lift = Join-Path $BuildDir 'reduce_and_lift.exe'
@@ -36,8 +37,12 @@ for ($i = 0; $i -lt 6; $i++) {
 
 $shortSolution = Join-Path $caseDir 'short.solution'
 [IO.File]::WriteAllText($shortSolution, '0')
-$shortSolution | & $lift $cycle --preserve_udg "--kernel=$caseDir/invalid" 2>$null
-if ($LASTEXITCODE -eq 0) { throw 'Truncated kernel solution should be rejected' }
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+$shortSolution | & $lift $cycle --preserve_udg "--kernel=$caseDir/invalid" 2>$null | Out-Null
+$shortExit = $LASTEXITCODE
+$ErrorActionPreference = $prevEap
+if ($shortExit -eq 0) { throw 'Truncated kernel solution should be rejected' }
 
 # Reuse the earlier output path: the old nonempty kernel must be overwritten.
 & $reduce $leaf --preserve_udg "--kernel=$prefix"
@@ -52,4 +57,26 @@ $leafOutput = Join-Path $caseDir 'leaf.solution'
 if ($LASTEXITCODE -ne 0 -or ((Get-Content -LiteralPath $leafOutput) -join ',') -ne '0,1,0') {
     throw 'Empty-kernel lifting failed'
 }
-Write-Output 'PASS CLI: mapping, metadata, lifting without final newline, malformed solution rejection, empty-kernel overwrite and recovery'
+# Malformed METIS parser regression checks (Release-safe bounds & non-zero exit)
+$malformedCases = [ordered]@{
+    'excess_edges'   = "3 1 10`n1 2 3`n1 1 3`n1 1 2`n"
+    'oob_target_hi'  = "3 1 10`n1 4`n1 1`n1`n"
+    'oob_target_0'   = "3 1 10`n1 0`n1 1`n1`n"
+    'extra_nodes'    = "2 1 10`n1 2`n1 1`n1`n"
+    'truncated'      = "3 1 10`n1 2`n"
+    'self_loop'      = "2 1 10`n1 1`n1 1`n"
+    'bad_token'      = "2 1 10`n1 abc`n1 1`n"
+}
+foreach ($kv in $malformedCases.GetEnumerator()) {
+    $badPath = Join-Path $caseDir "bad_$($kv.Key).graph"
+    [IO.File]::WriteAllText($badPath, $kv.Value)
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    & $reduce $badPath --preserve_udg "--kernel=$caseDir/bad_out" 2>$null | Out-Null
+    $badExit = $LASTEXITCODE
+    $ErrorActionPreference = $prevEap
+    if ($badExit -eq 0) {
+        throw "Malformed METIS case '$($kv.Key)' unexpectedly exited 0!"
+    }
+}
+Write-Output 'PASS CLI: mapping, metadata, lifting without final newline, malformed solution & METIS rejection, empty-kernel overwrite and recovery'

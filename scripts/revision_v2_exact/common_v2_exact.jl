@@ -23,8 +23,38 @@
 using LinearAlgebra
 using Printf
 using Random
+using SHA
 using Statistics
 using LBFGSB
+
+const REGIME_V2_EXACT = "87Rb_80S1_2_a5.60um_d16MHz_IsingCentered_c0.50"
+const PIPELINE_VERSION_V2 = "v2_exact_r2"
+
+file_sha256(path::String) = bytes2hex(sha256(read(path)))
+
+function write_json_atomic(path::String, obj)
+    mkpath(dirname(path))
+    tmp = path * ".tmp." * string(getpid())
+    open(tmp, "w") do io
+        write(io, to_json(obj))
+    end
+    mv(tmp, path; force=true)
+    return path
+end
+
+function read_json_string_field(path::String, key::String)
+    isfile(path) || return nothing
+    txt = read(path, String)
+    m = match(Regex("\"" * key * "\"\\s*:\\s*\"([^\"]*)\""), txt)
+    return m === nothing ? nothing : String(m.captures[1])
+end
+
+function read_json_int_field(path::String, key::String)
+    isfile(path) || return nothing
+    txt = read(path, String)
+    m = match(Regex("\"" * key * "\"\\s*:\\s*(-?\\d+)"), txt)
+    return m === nothing ? nothing : parse(Int, m.captures[1])
+end
 
 const REPO_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const GR_DIR = joinpath(REPO_ROOT, "gadget-reduction")
@@ -59,6 +89,18 @@ const C_TAIL_EXACT = 0.50
 const TAU_80S_US = 203.71
 const FRAC_TO_G_80S = 0.25
 const GAMMA_DEPH_80S = 0.04
+
+function problem_fingerprint(prob::ProblemData, regime::String=REGIME_V2_EXACT)
+    io = IOBuffer()
+    println(io, "regime=", regime)
+    println(io, "n=", prob.n, ";D=", prob.D, ";opt_w=", prob.opt_emb_w)
+    println(io, "weights=", join(prob.emb_weights, ","))
+    println(io, "centers=", join(prob.center_atoms, ","))
+    for (x, y) in prob.coords
+        @printf(io, "%.6f,%.6f;", x, y)
+    end
+    return bytes2hex(sha256(take!(io)))
+end
 
 function compress_full_range_weights(base::ProblemData, w_in::Vector{Int}, orig_denom::Int)
     n = base.n
@@ -261,7 +303,10 @@ function evaluate_open_system_gpu_paired(gprob::GPUProblem, prob_cpu::ProblemDat
                                          atom_to_ch::Vector{Int}, tau_us::Float64,
                                          frac_to_g::Float64, gamma_deph::Float64,
                                          n_cond::Int, seed::Int;
-                                         save_shots::Int=0, shots_out_path::String="")
+                                         save_shots::Int=0, shots_out_path::String="",
+                                         pulse_csv_sha256::String="", problem_sha256::String="",
+                                         topology::String="", run_name::String="",
+                                         mode::String="", regime::String=REGIME_V2_EXACT)
     hip_sync()
     t_start = time()
     gamma_tot = tau_us > 0.0 ? 1.0 / tau_us : 0.0
@@ -275,162 +320,184 @@ function evaluate_open_system_gpu_paired(gprob::GPUProblem, prob_cpu::ProblemDat
     psi_hist_gpu = has_jumps ? Vector{HipBuf{ComplexF64}}(undef, n_steps) : HipBuf{ComplexF64}[]
 
     d_psi = hip_alloc(ComplexF64, gprob.D)
-    hip_set_unit_state!(d_psi)
-    step_idx = 0
-    for s in 1:K
-        upload_luts!(gws, @view(delta_atom_rad[:, s]), atom_to_ch, gprob.n)
-        for r in 1:q
-            step_idx += 1
-            step_substep_damped_gpu!(d_psi, gprob, sched, s, r, gws)
-            nrm2, nr_avg = calc_norm2_and_nr_gpu(d_psi, gprob, gws)
-            S_hist[step_idx] = nrm2
-            Nr_hist[step_idx] = nr_avg
-            if has_jumps; psi_hist_gpu[step_idx] = hip_clone(d_psi); end
-        end
-    end
-    obs0 = calc_final_obs_gpu(d_psi, gprob, gws)
-    P0 = obs0.norm2; p_opt_0 = obs0.p_opt; mean_w_0 = obs0.mean_w
-    time_avg_Nr_nojump = mean(Nr_hist)
-    hip_sync()
-    nojump_wall = time() - t_start
-
-    shots_rng = Random.Xoshiro(seed + 777777)
-    sampled_bitstrings = String[]
-    n_lost_shots = 0
-
-    if !has_jumps || gamma_eff == 0.0
-        hip_free!(d_psi)
-        return Dict{String,Any}(
-            "device" => hip_device_name(), "method" => "unitary_exact_gpu",
-            "tau_us" => tau_us, "frac_to_g" => frac_to_g, "gamma_deph_per_us" => gamma_deph,
-            "dt_us" => sched.dt, "T_max_us" => sched.T_max, "n_cond_traj" => 0,
-            "P0_nojump" => P0, "survival" => P0, "se_survival" => 0.0,
-            "P_emb_opt_joint" => P0 * p_opt_0, "se_P_emb_opt_joint" => 0.0,
-            "P_emb_opt_post" => p_opt_0, "se_P_emb_opt_post" => 0.0,
-            "mean_emb_w_post" => mean_w_0, "time_avg_Nr_nojump" => time_avg_Nr_nojump,
-            "total_wall_sec" => round(time() - t_start; digits=3),
-        )
-    end
-
-    shot_alloc_cond = zeros(Int, n_cond)
-    n0_shots = 0
-    if save_shots > 0 && !isempty(shots_out_path)
-        for _ in 1:save_shots
-            if rand(shots_rng) < P0; n0_shots += 1
-            else; shot_alloc_cond[rand(shots_rng, 1:n_cond)] += 1; end
-        end
-        if n0_shots > 0
-            h_psi0 = hip_to_host(d_psi)
-            for idx in sample_indices_from_probs(abs2.(h_psi0), n0_shots, shots_rng)
-                push!(sampled_bitstrings, mask_to_bitstring(prob_cpu.masks[idx], prob_cpu.n))
+    try
+        hip_set_unit_state!(d_psi)
+        step_idx = 0
+        for s in 1:K
+            upload_luts!(gws, @view(delta_atom_rad[:, s]), atom_to_ch, gprob.n)
+            for r in 1:q
+                step_idx += 1
+                step_substep_damped_gpu!(d_psi, gprob, sched, s, r, gws)
+                nrm2, nr_avg = calc_norm2_and_nr_gpu(d_psi, gprob, gws)
+                S_hist[step_idx] = nrm2
+                Nr_hist[step_idx] = nr_avg
+                if has_jumps; psi_hist_gpu[step_idx] = hip_clone(d_psi); end
             end
         end
-    end
+        obs0 = calc_final_obs_gpu(d_psi, gprob, gws)
+        P0 = obs0.norm2; p_opt_0 = obs0.p_opt; mean_w_0 = obs0.mean_w
+        time_avg_Nr_nojump = mean(Nr_hist)
+        hip_sync()
+        nojump_wall = time() - t_start
 
-    surv_vec = zeros(Float64, n_cond)
-    popt_vec = zeros(Float64, n_cond)
-    w_vec = zeros(Float64, n_cond)
-    njump_vec = zeros(Float64, n_cond)
-    cnt_loss = 0; cnt_rec = 0; cnt_deph = 0
-    w_scratch = zeros(Float64, gprob.n)
+        shots_rng = Random.Xoshiro(seed + 777777)
+        sampled_bitstrings = String[]
+        n_lost_shots = 0
 
-    for t_idx in 1:n_cond
-        rng = Random.Xoshiro(seed + 10007 * t_idx)
-        r1 = P0 + rand(rng) * (1.0 - P0)
-        j1 = n_steps
-        for j in 1:n_steps
-            if S_hist[j] <= r1; j1 = j; break; end
+        if !has_jumps || gamma_eff == 0.0
+            res_u = Dict{String,Any}(
+                "device" => hip_device_name(), "method" => "unitary_exact_gpu",
+                "tau_us" => tau_us, "frac_to_g" => frac_to_g, "gamma_deph_per_us" => gamma_deph,
+                "dt_us" => sched.dt, "T_max_us" => sched.T_max, "n_cond_traj" => 0,
+                "P0_nojump" => P0, "survival" => P0, "se_survival" => 0.0,
+                "P_emb_opt_joint" => P0 * p_opt_0, "se_P_emb_opt_joint" => 0.0,
+                "P_emb_opt_post" => p_opt_0, "se_P_emb_opt_post" => 0.0,
+                "mean_emb_w_post" => mean_w_0, "time_avg_Nr_nojump" => time_avg_Nr_nojump,
+                "total_wall_sec" => round(time() - t_start; digits=3),
+            )
+            if !isempty(pulse_csv_sha256); res_u["pulse_csv_sha256"] = pulse_csv_sha256; end
+            if !isempty(problem_sha256);   res_u["problem_sha256"] = problem_sha256; end
+            return res_u
         end
-        hip_copy_d2d!(d_psi, psi_hist_gpu[j1])
-        jtype, _ = apply_jump_gpu!(d_psi, gprob, gws, gamma_tot, frac_to_g, gamma_deph, w_scratch, rng)
-        nj = 1
-        if jtype == :loss
-            cnt_loss += 1; surv_vec[t_idx] = 0.0; popt_vec[t_idx] = 0.0; w_vec[t_idx] = 0.0; njump_vec[t_idx] = nj
-            n_lost_shots += shot_alloc_cond[t_idx]
-            continue
-        elseif jtype == :recycle; cnt_rec += 1
-        elseif jtype == :dephasing; cnt_deph += 1; end
 
-        r_next = rand(rng); lost = false; cur_s = -1
-        for j in (j1 + 1):n_steps
-            s = fld(j - 1, q) + 1; r = mod(j - 1, q) + 1
-            if s != cur_s
-                upload_luts!(gws, @view(delta_atom_rad[:, s]), atom_to_ch, gprob.n)
-                cur_s = s
+        shot_alloc_cond = zeros(Int, n_cond)
+        n0_shots = 0
+        if save_shots > 0 && !isempty(shots_out_path)
+            for _ in 1:save_shots
+                if rand(shots_rng) < P0; n0_shots += 1
+                else; shot_alloc_cond[rand(shots_rng, 1:n_cond)] += 1; end
             end
-            step_substep_damped_gpu!(d_psi, gprob, sched, s, r, gws)
-            nrm2 = calc_norm2_gpu(d_psi, gprob, gws)
-            if nrm2 <= r_next
-                jtype, _ = apply_jump_gpu!(d_psi, gprob, gws, gamma_tot, frac_to_g, gamma_deph, w_scratch, rng)
-                nj += 1
-                if jtype == :loss; cnt_loss += 1; lost = true; break
-                elseif jtype == :recycle; cnt_rec += 1
-                elseif jtype == :dephasing; cnt_deph += 1; end
-                r_next = rand(rng)
-            end
-        end
-        njump_vec[t_idx] = Float64(nj)
-        if lost
-            surv_vec[t_idx] = 0.0; popt_vec[t_idx] = 0.0; w_vec[t_idx] = 0.0
-            n_lost_shots += shot_alloc_cond[t_idx]
-        else
-            obs = calc_final_obs_gpu(d_psi, gprob, gws)
-            surv_vec[t_idx] = 1.0; popt_vec[t_idx] = obs.p_opt; w_vec[t_idx] = obs.mean_w
-            if shot_alloc_cond[t_idx] > 0
-                h_psif = hip_to_host(d_psi)
-                for idx in sample_indices_from_probs(abs2.(h_psif), shot_alloc_cond[t_idx], shots_rng)
+            if n0_shots > 0
+                h_psi0 = hip_to_host(d_psi)
+                for idx in sample_indices_from_probs(abs2.(h_psi0), n0_shots, shots_rng)
                     push!(sampled_bitstrings, mask_to_bitstring(prob_cpu.masks[idx], prob_cpu.n))
                 end
             end
         end
-    end
 
-    for v in psi_hist_gpu; hip_free!(v); end
-    empty!(psi_hist_gpu); hip_free!(d_psi); GC.gc(false)
+        surv_vec = zeros(Float64, n_cond)
+        popt_vec = zeros(Float64, n_cond)
+        w_vec = zeros(Float64, n_cond)
+        njump_vec = zeros(Float64, n_cond)
+        cnt_loss = 0; cnt_rec = 0; cnt_deph = 0
+        w_scratch = zeros(Float64, gprob.n)
 
-    if save_shots > 0 && !isempty(shots_out_path)
-        mkpath(dirname(shots_out_path))
-        open(shots_out_path, "w") do io
-            write(io, to_json(Dict(
+        for t_idx in 1:n_cond
+            rng = Random.Xoshiro(seed + 10007 * t_idx)
+            r1 = P0 + rand(rng) * (1.0 - P0)
+            j1 = n_steps
+            for j in 1:n_steps
+                if S_hist[j] <= r1; j1 = j; break; end
+            end
+            hip_copy_d2d!(d_psi, psi_hist_gpu[j1])
+            jtype, _ = apply_jump_gpu!(d_psi, gprob, gws, gamma_tot, frac_to_g, gamma_deph, w_scratch, rng)
+            nj = 1
+            if jtype == :loss
+                cnt_loss += 1; surv_vec[t_idx] = 0.0; popt_vec[t_idx] = 0.0; w_vec[t_idx] = 0.0; njump_vec[t_idx] = nj
+                n_lost_shots += shot_alloc_cond[t_idx]
+                continue
+            elseif jtype == :recycle; cnt_rec += 1
+            elseif jtype == :dephasing; cnt_deph += 1; end
+
+            r_next = rand(rng); lost = false; cur_s = -1
+            for j in (j1 + 1):n_steps
+                s = fld(j - 1, q) + 1; r = mod(j - 1, q) + 1
+                if s != cur_s
+                    upload_luts!(gws, @view(delta_atom_rad[:, s]), atom_to_ch, gprob.n)
+                    cur_s = s
+                end
+                step_substep_damped_gpu!(d_psi, gprob, sched, s, r, gws)
+                nrm2 = calc_norm2_gpu(d_psi, gprob, gws)
+                if nrm2 <= r_next
+                    jtype, _ = apply_jump_gpu!(d_psi, gprob, gws, gamma_tot, frac_to_g, gamma_deph, w_scratch, rng)
+                    nj += 1
+                    if jtype == :loss; cnt_loss += 1; lost = true; break
+                    elseif jtype == :recycle; cnt_rec += 1
+                    elseif jtype == :dephasing; cnt_deph += 1; end
+                    r_next = rand(rng)
+                end
+            end
+            njump_vec[t_idx] = Float64(nj)
+            if lost
+                surv_vec[t_idx] = 0.0; popt_vec[t_idx] = 0.0; w_vec[t_idx] = 0.0
+                n_lost_shots += shot_alloc_cond[t_idx]
+            else
+                obs = calc_final_obs_gpu(d_psi, gprob, gws)
+                surv_vec[t_idx] = 1.0; popt_vec[t_idx] = obs.p_opt; w_vec[t_idx] = obs.mean_w
+                if shot_alloc_cond[t_idx] > 0
+                    h_psif = hip_to_host(d_psi)
+                    for idx in sample_indices_from_probs(abs2.(h_psif), shot_alloc_cond[t_idx], shots_rng)
+                        push!(sampled_bitstrings, mask_to_bitstring(prob_cpu.masks[idx], prob_cpu.n))
+                    end
+                end
+            end
+        end
+
+        if save_shots > 0 && !isempty(shots_out_path)
+            shots_obj = Dict{String,Any}(
                 "n_shots_total" => save_shots, "n_shots_survived" => length(sampled_bitstrings),
                 "n_shots_lost" => n_lost_shots, "bitstrings_survived" => sampled_bitstrings,
-            )))
+                "seed" => seed, "n_cond_traj" => n_cond, "T_max_us" => sched.T_max,
+                "regime" => regime, "pipeline_version" => PIPELINE_VERSION_V2,
+            )
+            if !isempty(pulse_csv_sha256); shots_obj["pulse_csv_sha256"] = pulse_csv_sha256; end
+            if !isempty(problem_sha256);   shots_obj["problem_sha256"] = problem_sha256; end
+            if !isempty(topology);         shots_obj["topology"] = topology; end
+            if !isempty(run_name);         shots_obj["run_name"] = run_name; end
+            if !isempty(mode);             shots_obj["mode"] = mode; end
+            write_json_atomic(shots_out_path, shots_obj)
         end
+
+        # Stratified per-trajectory estimators (mean == stratified estimate, std/sqrt(n) == SE)
+        traj_surv = [P0 + (1.0 - P0) * s for s in surv_vec]
+        traj_pj   = [P0 * p_opt_0 + (1.0 - P0) * p for p in popt_vec]
+
+        S = mean(traj_surv)
+        se_S = n_cond > 1 ? std(traj_surv) / sqrt(n_cond) : 0.0
+        P_joint = mean(traj_pj)
+        se_Pj = n_cond > 1 ? std(traj_pj) / sqrt(n_cond) : 0.0
+        P_post = S > 0.0 ? P_joint / S : 0.0
+        # Delta-method SE for P_post
+        ratio_vec = [(traj_pj[i] - P_post * traj_surv[i]) / max(S, 1e-12) for i in 1:n_cond]
+        se_Ppost = n_cond > 1 ? std(ratio_vec) / sqrt(n_cond) : 0.0
+        mean_w_post = S > 0.0 ? (P0 * mean_w_0 + (1.0 - P0) * mean(w_vec)) / S : 0.0
+
+        out_res = Dict{String,Any}(
+            "device" => hip_device_name(),
+            "method" => "stratified_conditional_first_jump_mcwf_gpu_paired",
+            "regime" => regime, "pipeline_version" => PIPELINE_VERSION_V2,
+            "tau_us" => tau_us, "gamma_tot_per_us" => gamma_tot,
+            "frac_to_g" => frac_to_g, "gamma_deph_per_us" => gamma_deph,
+            "dt_us" => sched.dt, "T_max_us" => sched.T_max, "n_cond_traj" => n_cond, "seed" => seed,
+            "P0_nojump" => P0, "P_opt_nojump_post" => p_opt_0, "time_avg_Nr_nojump" => time_avg_Nr_nojump,
+            "survival" => S, "se_survival" => se_S,
+            "P_emb_opt_joint" => P_joint, "se_P_emb_opt_joint" => se_Pj,
+            "P_emb_opt_post" => P_post, "se_P_emb_opt_post" => se_Ppost,
+            "mean_emb_w_post" => mean_w_post,
+            "mean_jumps_per_traj" => (1.0 - P0) * mean(njump_vec),
+            "cond_surv_count" => count(==(1.0), surv_vec),
+            "jump_counts" => Dict("loss" => cnt_loss, "recycle" => cnt_rec, "dephasing" => cnt_deph),
+            "traj_P_joint_strat" => [round(x; digits=6) for x in traj_pj],
+            "traj_surv_strat" => [round(x; digits=6) for x in traj_surv],
+            "nojump_wall_sec" => round(nojump_wall; digits=3),
+            "total_wall_sec" => round(time() - t_start; digits=3),
+        )
+        if !isempty(pulse_csv_sha256); out_res["pulse_csv_sha256"] = pulse_csv_sha256; end
+        if !isempty(problem_sha256);   out_res["problem_sha256"] = problem_sha256; end
+        if !isempty(topology);         out_res["topology"] = topology; end
+        if !isempty(run_name);         out_res["run_name"] = run_name; end
+        if !isempty(mode);             out_res["mode"] = mode; end
+        return out_res
+    finally
+        for idx in eachindex(psi_hist_gpu)
+            isassigned(psi_hist_gpu, idx) && hip_free!(psi_hist_gpu[idx])
+        end
+        empty!(psi_hist_gpu)
+        hip_free!(d_psi)
+        # Always restore unit damping LUT so subsequent unitary GPU calls can never inherit MCWF damping
+        hip_upload!(gws.d_damp_lut, ones(Float64, 32))
+        GC.gc(false)
     end
-
-    # Stratified per-trajectory estimators (mean == stratified estimate, std/sqrt(n) == SE)
-    traj_surv = [P0 + (1.0 - P0) * s for s in surv_vec]
-    traj_pj   = [P0 * p_opt_0 + (1.0 - P0) * p for p in popt_vec]
-
-    S = mean(traj_surv)
-    se_S = n_cond > 1 ? std(traj_surv) / sqrt(n_cond) : 0.0
-    P_joint = mean(traj_pj)
-    se_Pj = n_cond > 1 ? std(traj_pj) / sqrt(n_cond) : 0.0
-    P_post = S > 0.0 ? P_joint / S : 0.0
-    # Delta-method SE for P_post
-    ratio_vec = [(traj_pj[i] - P_post * traj_surv[i]) / max(S, 1e-12) for i in 1:n_cond]
-    se_Ppost = n_cond > 1 ? std(ratio_vec) / sqrt(n_cond) : 0.0
-    mean_w_post = S > 0.0 ? (P0 * mean_w_0 + (1.0 - P0) * mean(w_vec)) / S : 0.0
-
-    return Dict{String,Any}(
-        "device" => hip_device_name(),
-        "method" => "stratified_conditional_first_jump_mcwf_gpu_paired",
-        "tau_us" => tau_us, "gamma_tot_per_us" => gamma_tot,
-        "frac_to_g" => frac_to_g, "gamma_deph_per_us" => gamma_deph,
-        "dt_us" => sched.dt, "T_max_us" => sched.T_max, "n_cond_traj" => n_cond, "seed" => seed,
-        "P0_nojump" => P0, "P_opt_nojump_post" => p_opt_0, "time_avg_Nr_nojump" => time_avg_Nr_nojump,
-        "survival" => S, "se_survival" => se_S,
-        "P_emb_opt_joint" => P_joint, "se_P_emb_opt_joint" => se_Pj,
-        "P_emb_opt_post" => P_post, "se_P_emb_opt_post" => se_Ppost,
-        "mean_emb_w_post" => mean_w_post,
-        "mean_jumps_per_traj" => (1.0 - P0) * mean(njump_vec),
-        "cond_surv_count" => count(==(1.0), surv_vec),
-        "jump_counts" => Dict("loss" => cnt_loss, "recycle" => cnt_rec, "dephasing" => cnt_deph),
-        "traj_P_joint_strat" => [round(x; digits=6) for x in traj_pj],
-        "traj_surv_strat" => [round(x; digits=6) for x in traj_surv],
-        "nojump_wall_sec" => round(nojump_wall; digits=3),
-        "total_wall_sec" => round(time() - t_start; digits=3),
-    )
 end
 
 function optimize_grape_v2(prob::ProblemData, gprob::GPUProblem, gws::GPUWorkspace,
@@ -440,9 +507,19 @@ function optimize_grape_v2(prob::ProblemData, gprob::GPUProblem, gws::GPUWorkspa
                            multistart_if_below::Float64=0.0, multistart_seeds::Int=4)
     csv_path = joinpath(out_dir, "best_atom_detuning_MHz.csv")
     sum_path = joinpath(out_dir, "run_summary.json")
+    prob_fp = problem_fingerprint(prob, REGIME_V2_EXACT)
     if resume && isfile(csv_path) && isfile(sum_path)
-        println("  [SKIP opt] $out_dir already exists")
-        return csv_path, sum_path
+        cur_sha = file_sha256(csv_path)
+        s_sha = read_json_string_field(sum_path, "pulse_csv_sha256")
+        s_prob = read_json_string_field(sum_path, "problem_sha256")
+        s_mode = read_json_string_field(sum_path, "mode")
+        s_reg = read_json_string_field(sum_path, "regime")
+        if s_sha == cur_sha && s_prob == prob_fp && s_mode == mode && s_reg == REGIME_V2_EXACT
+            println("  [SKIP opt] $out_dir verified (sha=$(cur_sha[1:12]))")
+            return csv_path, sum_path
+        else
+            println("  [RECOMPUTE opt] $out_dir fingerprint mismatch/missing (stored=$(s_sha), cur=$(cur_sha[1:12]))")
+        end
     end
     mkpath(out_dir)
     atom_to_ch, ch_names = build_channel_map_v2(prob.n, prob.center_atoms, prob.emb_weights, mode;
@@ -530,10 +607,12 @@ function optimize_grape_v2(prob::ProblemData, gprob::GPUProblem, gws::GPUWorkspa
     end
 
     save_waveform_csv_v2(csv_path, prob, sched, delta_atom_rad)
+    pulse_sha = file_sha256(csv_path)
     sched_fine = build_schedule_v2(prob, T_max, 0.0125; slice_dt=0.05)
     fine_res = evaluate_open_system_gpu(gprob, prob, gws, sched_fine, delta_atom_rad, collect(1:prob.n), 0.0, 0.0, 0.0, 0, 1)
     summary = Dict{String,Any}(
-        "regime" => "87Rb_80S1_2_a5.60um_d16MHz_IsingCentered_c0.50",
+        "regime" => REGIME_V2_EXACT, "pipeline_version" => PIPELINE_VERSION_V2,
+        "pulse_csv_sha256" => pulse_sha, "problem_sha256" => prob_fp,
         "device" => hip_device_name(), "mode" => mode,
         "n_channels" => M == 0 ? 2 : M, "n_opt_channels" => M, "channel_names" => ch_names,
         "T_max_us" => T_max, "max_iters" => max_iters, "fg_evals" => fg_count,
@@ -542,7 +621,7 @@ function optimize_grape_v2(prob::ProblemData, gprob::GPUProblem, gws::GPUWorkspa
         "fine_grid_P_emb_opt" => fine_res["P_emb_opt_joint"],
         "fine_grid_mean_emb_w" => fine_res["mean_emb_w_post"],
     )
-    open(sum_path, "w") do io; write(io, to_json(summary)); end
+    write_json_atomic(sum_path, summary)
     @printf("  [OPT DONE] %-22s | M=%2d (s=%d) | fine_P_opt=%.4f | <W>=%.2f/%d | max|d|=%.3f MHz | wall=%.1fs\n",
             basename(out_dir), M, n_starts_used, fine_res["P_emb_opt_joint"],
             fine_res["mean_emb_w_post"], prob.opt_emb_w, max_abs_delta_MHz, opt_wall)

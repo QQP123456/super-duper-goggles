@@ -12,8 +12,10 @@ per-trajectory paired arrays:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import os
 import random
 import sys
 from pathlib import Path
@@ -73,9 +75,32 @@ def decode_topology(topo: str, runs: list[str], data_dir: Path, enable_fold2: bo
     spam_results = {}
 
     for rname in runs:
-        mdata = json.loads((MCWF_DIR / f"{topo}_{rname}_full_mcwf.json").read_text(encoding="utf-8"))
-        sdata = json.loads((MCWF_DIR / f"{topo}_{rname}_full_mcwf_shots.json").read_text(encoding="utf-8"))
-        pdata = json.loads((DATA_V2 / f"pulses_{topo}" / rname / "run_summary.json").read_text(encoding="utf-8"))
+        csv_path = DATA_V2 / f"pulses_{topo}" / rname / "best_atom_detuning_MHz.csv"
+        mpath = MCWF_DIR / f"{topo}_{rname}_full_mcwf.json"
+        spath = MCWF_DIR / f"{topo}_{rname}_full_mcwf_shots.json"
+        ppath = DATA_V2 / f"pulses_{topo}" / rname / "run_summary.json"
+        mdata = json.loads(mpath.read_text(encoding="utf-8"))
+        sdata = json.loads(spath.read_text(encoding="utf-8"))
+        pdata = json.loads(ppath.read_text(encoding="utf-8"))
+
+        # Strict SHA-256 pulse/parameter provenance verification across pulse CSV, summary, MCWF, and shots
+        actual_csv_sha = hashlib.sha256(csv_path.read_bytes()).hexdigest()
+        for label, obj in (("run_summary", pdata), ("full_mcwf", mdata), ("full_mcwf_shots", sdata)):
+            stored_sha = obj.get("pulse_csv_sha256")
+            if not stored_sha:
+                raise ValueError(
+                    f"[{topo}/{rname}] Missing pulse_csv_sha256 in {label}; run audit_and_stamp_v2_fingerprints.py or recompute."
+                )
+            if stored_sha != actual_csv_sha:
+                raise ValueError(
+                    f"[{topo}/{rname}] SHA-256 mismatch in {label}: stored={stored_sha[:12]} != csv={actual_csv_sha[:12]}"
+                )
+        if pdata.get("problem_sha256") and mdata.get("problem_sha256") and pdata["problem_sha256"] != mdata["problem_sha256"]:
+            raise ValueError(f"[{topo}/{rname}] problem_sha256 mismatch between run_summary and full_mcwf")
+        if pdata.get("mode") != mdata.get("mode"):
+            raise ValueError(f"[{topo}/{rname}] mode mismatch: {pdata.get('mode')} vs {mdata.get('mode')}")
+        if abs(float(pdata["T_max_us"]) - float(mdata["T_max_us"])) > 1e-6:
+            raise ValueError(f"[{topo}/{rname}] T_max_us mismatch: {pdata['T_max_us']} vs {mdata['T_max_us']}")
 
         n_total = int(sdata["n_shots_total"])
         bitstrings: list[str] = sdata["bitstrings_survived"]
@@ -142,6 +167,8 @@ def decode_topology(topo: str, runs: list[str], data_dir: Path, enable_fold2: bo
             "topology": topo,
             "run_name": rname,
             "mode": str(pdata["mode"]),
+            "pulse_csv_sha256": actual_csv_sha,
+            "problem_sha256": str(pdata.get("problem_sha256", "")),
             "n_channels": int(pdata["n_channels"]),
             "T_max_us": float(mdata["T_max_us"]),
             "fine_grid_P_emb_opt": float(pdata["fine_grid_P_emb_opt"]),
@@ -209,8 +236,10 @@ def main() -> None:
         "t2_vs_t4_propagated": t2_vs_t4,
         "spam_sensitivity": {**aux_k["spam"], **aux_c["spam"]},
     }
-    OUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    print(f"Wrote {OUT_JSON}")
+    tmp_out = OUT_JSON.with_suffix(".json.tmp")
+    tmp_out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    os.replace(tmp_out, OUT_JSON)
+    print(f"Wrote {OUT_JSON} (all {len(rows_k) + len(rows_c)} runs SHA-256 verified)")
     for pt in paired_tests:
         print(f"  [CRN PAIRED] {pt['comparison']:<38} | diff={pt['diff_pp']:+6.2f} +- {pt['se_diff_pp']:.2f} pp | p_t={pt['p_paired_t']:.2e} | p_W={pt['p_wilcoxon']:.2e}")
     for tv in t2_vs_t4:

@@ -38,7 +38,7 @@
 | :--- | :---: | :--- | :--- |
 | [`m5_adaptive_crab_closedloop.json`](revision_v2_exact/m5_adaptive_crab_closedloop.json) | `【纯采样CRAB】` | `K23` 9ch 36 参全窗 `CRAB_B4`（精确 L-BFGS-B 上界 + 自适应 $\alpha$ 纯采样 CVaR-CMA-ES） | 纯采样 36p 闭 `40.35%` / 开 `32.91% ± 0.72%` |
 | [`m5b_hardware_closedloop_enhanced.json`](revision_v2_exact/m5b_hardware_closedloop_enhanced.json) | `【纯采样扩展】` | `C5` (10ch) & `K23` (9ch) 的 `WinKnot_B4/B6` 与 `CRAB_B6` 精确上界 + `CRAB_B6` 纯采样闭环 | `C5` 60p 纯采样闭 `41.22%` / 开 `34.14% ± 0.65%`；`K23` 54p 纯采样 `18.09% / 15.66%` |
-| [`m5c_winknot_closedloop.json`](revision_v2_exact/m5c_winknot_closedloop.json) | `【纯采样WinKnot】` | 临界窗局域基 `WinKnot_B2 → B4` 纯采样闭环（1,024 shots/eval，零态矢/零梯度） | **`K23` 36p 闭 `66.18%` / 开 `52.02% ± 0.96%`**（$\alpha=0.70$）；`C5` 40p 闭 `27.02%` / 开 `21.34% ± 0.44%` |
+| [`m5c_winknot_closedloop.json`](revision_v2_exact/m5c_winknot_closedloop.json) | `【模拟纯采样同预算】` | 衰减隔离 + 同预算（`2,580 evals × 1,024 shots`）多随机种子对照（原件在 `m5c_runs/*.json`，含 `1,068 evals` 里程碑） | `K23` 36p ($n=3$) `WinKnot` 闭 **`75.34% ± 5.43%`** / 开 **`59.24% ± 5.30%`** vs `CRAB` `59.29% / 46.16%`；`C5` 40p ($n=1$) `CRAB` `40.19% / 30.91%` vs `WinKnot` `31.82% / 24.72%` |
 | `m5_k23_crab36_{shot_closedloop,exact_lbfgsb}_channels.csv` | `【波形CSV】` | `K23` 9 通道平滑 CRAB 脉冲（401 点宽表 `t_us, ch_MHz`，直接画 Backup 波形图） | $\max|\delta|=7.66 / 4.03\,\text{MHz}$ |
 | `m5b_c5_crab60_{shot_closedloop,exact_lbfgsb}_channels.csv` | `【波形CSV】` | `C5` 10 通道平滑 CRAB 脉冲（401 点宽表，直接画图） | $\max|\delta|=7.09 / 4.92\,\text{MHz}$ |
 | `m5b_k23_crab54_exact_lbfgsb_channels.csv` | `【波形CSV】` | `K23` 9 通道 6 模态平滑 CRAB 精确上界脉冲（401 点宽表） | $\max|\delta|=9.06\,\text{MHz}$ |
@@ -48,6 +48,7 @@
 | :--- | :---: | :--- | :--- |
 | [`m6_spectrum_and_counterfactual.json`](revision_v2_exact/m6_spectrum_and_counterfactual.json) | `【能谱+反事实】` | `K23` 与 `C5` 瞬时 Lanczos 低 5 态能谱 + 16 组时间窗反事实因果消融 | 挖除 `[0.75, 1.35] us` 令开放成功率由 `76.00% → 0.96%` (`K23`)、`71.61% → 7.22%` (`C5`) |
 | [`m7_noise_deph_crosstalk_transfer.json`](revision_v2_exact/m7_noise_deph_crosstalk_transfer.json) | `【噪声+迁移】` | $\gamma_{\text{deph}}$ / $\tau$ / $f_{\to g}$ 扫描、AC Stark 串扰、开/闭位置与拉比/失谐抖动、16 实例跨权重迁移 | 5% 串扰保持 `95.3%`；同解分支开 `59.49%`、翻转分支 `0.00%` |
+| [`m10_rydberg_densities_v2_exact.json`](revision_v2_exact/m10_rydberg_densities_v2_exact.json) | `【里德堡密度】` | `K23`（13 组脉冲）与 `C5`（10 组脉冲）逐原子精确里德堡密度 $\langle n_i \rangle$ 及 6 时刻演化快照 | 配套 8 组 300 dpi PNG/PDF 空间密度图见 `results/revision_v2_exact/figures_rydberg_density/` |
 
 ---
 

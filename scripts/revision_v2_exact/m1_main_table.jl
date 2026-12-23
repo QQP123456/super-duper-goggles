@@ -27,6 +27,7 @@ function run_topo_m1(topo::String, modes::Vector{Tuple{String,String}})
     mkpath(pulses_root); mkpath(mcwf_root)
 
     atom_all = collect(1:prob.n)
+    prob_fp = problem_fingerprint(prob, REGIME_V2_EXACT)
     crn_seed_T2 = topo == "k23" ? 20269002 : 20269102
     crn_seed_T4 = topo == "k23" ? 20269004 : 20269104
 
@@ -39,25 +40,33 @@ function run_topo_m1(topo::String, modes::Vector{Tuple{String,String}})
                                             role_json=role_json, max_iters=40, max_fun=65,
                                             resume=true, multistart_if_below=ms_thresh, multistart_seeds=4)
 
+            cur_pulse_sha = file_sha256(csv_path)
+            seed = T_max <= 2.5 ? crn_seed_T2 : crn_seed_T4
             mcwf_json = joinpath(mcwf_root, "$(topo)_$(rname)_full_mcwf.json")
             shots_json = joinpath(mcwf_root, "$(topo)_$(rname)_full_mcwf_shots.json")
             if isfile(mcwf_json) && isfile(shots_json)
-                println("  [SKIP MCWF] $mcwf_json already exists")
-                continue
+                m_sha = read_json_string_field(mcwf_json, "pulse_csv_sha256")
+                s_sha = read_json_string_field(shots_json, "pulse_csv_sha256")
+                m_prob = read_json_string_field(mcwf_json, "problem_sha256")
+                m_seed = read_json_int_field(mcwf_json, "seed")
+                m_nc = read_json_int_field(mcwf_json, "n_cond_traj")
+                if m_sha == cur_pulse_sha && s_sha == cur_pulse_sha && m_prob == prob_fp && m_seed == seed && m_nc == 256
+                    println("  [SKIP MCWF] $mcwf_json verified (sha=$(cur_pulse_sha[1:12]))")
+                    continue
+                else
+                    println("  [RECOMPUTE MCWF] $mcwf_json fingerprint mismatch/missing (m_sha=$(m_sha), s_sha=$(s_sha), cur=$(cur_pulse_sha[1:12]))")
+                end
             end
             sched_m, delta_rad, _, _ = load_waveform_csv_v2(csv_path, prob, 0.025)
-            seed = T_max <= 2.5 ? crn_seed_T2 : crn_seed_T4
             res = evaluate_open_system_gpu_paired(
                 gprob, prob, gws, sched_m, delta_rad, atom_all,
                 TAU_80S_US, FRAC_TO_G_80S, GAMMA_DEPH_80S, 256, seed;
                 save_shots=4096, shots_out_path=shots_json,
+                pulse_csv_sha256=cur_pulse_sha, problem_sha256=prob_fp,
+                topology=topo, run_name=rname, mode=mode, regime=REGIME_V2_EXACT,
             )
-            res["topology"] = topo
-            res["run_name"] = rname
-            res["mode"] = mode
-            res["regime"] = "87Rb_80S1_2_a5.60um_d16MHz_IsingCentered_c0.50"
             res["opt_emb_w"] = prob.opt_emb_w
-            open(mcwf_json, "w") do io; write(io, to_json(res)); end
+            write_json_atomic(mcwf_json, res)
             @printf("  [MCWF N=256] %-18s | S=%.4f+-%.4f | P_j=%.4f+-%.4f | P_post=%.4f | wall=%.1fs\n",
                     rname, res["survival"], res["se_survival"],
                     res["P_emb_opt_joint"], res["se_P_emb_opt_joint"],

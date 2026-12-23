@@ -89,7 +89,11 @@ int main(int argn, char **argv)
     // Read the graph
     graph_access G;
     graph_operations go;
-    graph_io::readGraphWeighted(G, graph_filepath);
+    if (graph_io::readGraphWeighted(G, graph_filepath) != 0)
+    {
+        std::cerr << "Error: failed to load METIS graph: " << graph_filepath << std::endl;
+        return 1;
+    }
     if (G.number_of_nodes() < 1000)
     {
         if (config.verbose)

@@ -1055,6 +1055,8 @@ function evaluate_open_system_gpu(gprob::GPUProblem, prob_cpu::ProblemData, gws:
                 )))
             end
         end
+        CUDA.unsafe_free!(d_psi)
+        copyto!(gws.d_damp_lut, ones(Float64, 32))
         return Dict{String,Any}(
             "device" => CUDA.name(CUDA.device()),
             "method" => gamma_eff == 0.0 ? "unitary_exact_gpu" : "exact_nojump_pure_loss_gpu",
@@ -1196,6 +1198,7 @@ function evaluate_open_system_gpu(gprob::GPUProblem, prob_cpu::ProblemData, gws:
     end
     empty!(psi_hist_gpu)
     CUDA.unsafe_free!(d_psi)
+    copyto!(gws.d_damp_lut, ones(Float64, 32))
     CUDA.reclaim()
 
     if save_shots > 0 && !isempty(shots_out_path)

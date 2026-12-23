@@ -90,7 +90,9 @@ def build_markdown(m0: dict, m1: dict, m2: dict, m3: dict, m4: dict, m5: dict, m
     w("")
 
     # Section 1: Table I & II
-    w("## 1. 主表（表 I / 表 II）：闭环优化、$N_{\\text{cond}}=256$ CRN 配对 MCWF 与 4,096 Shots 二阶段解码（`m1` + `m8`）")
+    w("## 1. 主表（表 I / 表 II）：King 阻塞截断优化、$N_{\\text{cond}}=256$ CRN 配对 MCWF 与 4,096 Shots 二阶段解码（`m1` + `m8`）")
+    w("")
+    w("> **截断边界并列提示（见第 2 节全阵列零对角截断复算 `m2`）**：下表主指标在 King 阻塞子空间（$D_{\\text{king}}$）中优化与评测；当保留最近邻阻塞而放开全部对角截断（$D_{\\text{NN}}=24.18\\text{M}$ / $9.07\\text{M}$）直接前向复算时，代表方案 `K23` `gadget_role_T2` 封闭 $P_{\\text{opt}}$ 由 `95.66%` 变为 `48.61%`（`-47.05 pp`，集体对角泄漏 `12.77%`），`C5` `gadget_role_T2` 由 `90.39%` 变为 `63.58%`（`-26.81 pp`，集体对角泄漏 `0.17%`）。两套口径应并列报告。")
     w("")
     w("| 拓扑 | 方案 | 通道 | $T\\ (\\mu\\text{s})$ | 封闭 $P_{\\text{emb,opt}}$ | $\\max|\\delta|$ (MHz) | 生存率 $S$ | 开放联合 $P_{\\text{joint}}$ | 后选择 $P_{\\text{post}}$ | 原图 $P_{W^*}$ (联合) | 合法率 |")
     w("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
@@ -187,23 +189,25 @@ def build_markdown(m0: dict, m1: dict, m2: dict, m3: dict, m4: dict, m5: dict, m
     w("")
 
     # Section 5: Adaptive-alpha CRAB
-    w("## 5. 光滑 CRAB 基与自适应 $\\alpha$ 纯采样硬件闭环（`m5_adaptive_crab_closedloop.json`，回应审稿 #4）")
+    w("## 5. 低维光滑基与自适应 $\\alpha$ 模拟纯采样闭环（`m5` / `m5b` / `m5c`，回应审稿 #4）")
+    w("")
+    w("> **口径声明**：本节纯采样闭环（`m5` / `m5b` / `m5c`）的每次评估均从 GPU 态矢终态概率分布按 Born 规则抽样 `1,024` 发比特串（优化器零态矢、零梯度、零答案访问），属于**模拟纯采样闭环**，并非真实中性原子硬件实机闭环。")
     w("")
     pa = m5["part_A_crab_lbfgsb_36p"]
     pb1 = m5["part_B_adaptive_cvar_cmaes"]["stage1_18p"]
     pb2 = m5["part_B_adaptive_cvar_cmaes"]["stage2_36p"]
-    w("| 方法 | 参数量 | 梯度 / 态矢需求 | 终值 $\\alpha$ | 封闭 $P_{\\text{opt}}$ | 开放生存率 $S$ | 开放联合 $P_{\\text{joint}}$ |")
+    w("| 方法 | 参数量 | 采样预算 (evals × shots) | 终值 $\\alpha$ | 封闭 $P_{\\text{opt}}$ | 开放生存率 $S$ | 开放联合 $P_{\\text{joint}}$ |")
     w("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
     w(f"| 36p CRAB Exact L-BFGS-B（表达上界） | 36 | 精确态矢 + 伴随梯度 | — | {fmt_pct(pa['fine_P_opt'])} | {fmt_pm(pa['mcwf']['survival'], pa['mcwf']['se_survival'])} | {fmt_pm(pa['mcwf']['P_emb_opt_joint'], pa['mcwf']['se_P_emb_opt_joint'])} |")
-    w(f"| 18p Adaptive-$\\alpha$ CVaR-CMA-ES（阶段 1） | 18 | **纯采样（1,024 shots/eval，零态矢/零梯度）** | {pb1['final_alpha']:.2f} | {fmt_pct(pb1['fine_P_opt'])} | {fmt_pm(pb1['mcwf']['survival'], pb1['mcwf']['se_survival'])} | {fmt_pm(pb1['mcwf']['P_emb_opt_joint'], pb1['mcwf']['se_P_emb_opt_joint'])} |")
-    w(f"| 36p Adaptive-$\\alpha$ CVaR-CMA-ES（阶段 2） | 36 | **纯采样（1,024 shots/eval，零态矢/零梯度）** | {pb2['final_alpha']:.2f} | {fmt_pct(pb2['fine_P_opt'])} | {fmt_pm(pb2['mcwf']['survival'], pb2['mcwf']['se_survival'])} | {fmt_pm(pb2['mcwf']['P_emb_opt_joint'], pb2['mcwf']['se_P_emb_opt_joint'])} |")
+    w(f"| 18p Adaptive-$\\alpha$ CVaR-CMA-ES（`m5` S1） | 18 | `420 × 1,024`（模拟纯采样） | {pb1['final_alpha']:.2f} | {fmt_pct(pb1['fine_P_opt'])} | {fmt_pm(pb1['mcwf']['survival'], pb1['mcwf']['se_survival'])} | {fmt_pm(pb1['mcwf']['P_emb_opt_joint'], pb1['mcwf']['se_P_emb_opt_joint'])} |")
+    w(f"| 36p Adaptive-$\\alpha$ CVaR-CMA-ES（`m5` S2） | 36 | `1,060 × 1,024` 累计（模拟纯采样） | {pb2['final_alpha']:.2f} | {fmt_pct(pb2['fine_P_opt'])} | {fmt_pm(pb2['mcwf']['survival'], pb2['mcwf']['se_survival'])} | {fmt_pm(pb2['mcwf']['P_emb_opt_joint'], pb2['mcwf']['se_P_emb_opt_joint'])} |")
     m5b_path = RES_DIR / "m5b_hardware_closedloop_enhanced.json"
     if m5b_path.exists():
         m5b = json.loads(m5b_path.read_text(encoding="utf-8"))
         w("")
-        w("### 5.1 扩展基函数与双拓扑纯采样对照（`m5b_hardware_closedloop_enhanced.json`）")
+        w("### 5.1 扩展基函数与双拓扑模拟纯采样对照（`m5b_hardware_closedloop_enhanced.json`）")
         w("")
-        w("| 拓扑（通道） | 基函数 / 参数量 | 精确 L-BFGS-B 上限（闭 / 开） | 纯采样 CVaR-CMA-ES（闭 / 开） | 终值 $\\alpha$ |")
+        w("| 拓扑（通道） | 基函数 / 参数量 | 精确 L-BFGS-B 上限（闭 / 开） | 模拟纯采样 CVaR-CMA-ES（闭 / 开） | 终值 $\\alpha$ |")
         w("| :--- | :--- | :---: | :---: | :---: |")
         for key, label in (("c5_10ch", "C5 (10ch)"), ("k23_9ch", "K23 (9ch)")):
             d = m5b[key]
@@ -218,16 +222,45 @@ def build_markdown(m0: dict, m1: dict, m2: dict, m3: dict, m4: dict, m5: dict, m
     if m5c_path.exists():
         m5c = json.loads(m5c_path.read_text(encoding="utf-8"))
         w("")
-        w("### 5.2 临界窗局域低维基（`WinKnot`）纯采样闭环（`m5c_winknot_closedloop.json`）")
+        w("### 5.2 衰减隔离与同预算多随机种子对照：`WinKnot` vs `CRAB`（`m5c_winknot_closedloop.json`，2,580 evals × 1,024 shots）")
         w("")
-        w("| 拓扑（通道） | 阶段 / 基函数 | 参数量 | 纯采样 evals | 终值 $\\alpha$ | 封闭 $P_{\\text{opt}}$ | 开放生存率 $S$ | 开放联合 $P_{\\text{joint}}$ |")
+        w("| 拓扑（通道） | 阶段 / 基函数 | 参数量 | 累计 evals | 终值 $\\alpha$ | 封闭 $P_{\\text{opt}}$ | 开放生存率 $S$ | 开放联合 $P_{\\text{joint}}$ |")
         w("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
         for key, label in (("k23", "K23 (9ch)"), ("c5", "C5 (10ch)")):
-            d = m5c[key]
+            d = m5c.get(key)
+            if not isinstance(d, dict):
+                continue
+            cum = 0
             for skey, slabel in (("stage1_B2", "S1 `WinKnot_B2` (`[0.55,1.45] us`)"), ("stage2_B4", "S2 `WinKnot_B4` (`[0.35,1.70] us`)")):
-                st = d[skey]
+                st = d.get(skey)
+                if not isinstance(st, dict) or "mcwf" not in st:
+                    continue
+                cum += int(st["n_evals"])
                 mc = st["mcwf"]
-                w(f"| {label} | {slabel} | {st['n_params']}p | {st['n_evals']} | {st['final_alpha']:.2f} | {fmt_pct(st['fine_P_opt'])} | {fmt_pct(mc['survival'])} | {fmt_pm(mc['P_emb_opt_joint'], mc['se_P_emb_opt_joint'])} |")
+                w(f"| {label} | {slabel} | {st['n_params']}p | {cum} | {st['final_alpha']:.2f} | {fmt_pct(st['fine_P_opt'])} | {fmt_pct(mc['survival'])} | {fmt_pm(mc['P_emb_opt_joint'], mc['se_P_emb_opt_joint'])} |")
+        bms = m5c.get("budget_matched_summary")
+        if isinstance(bms, dict) and bms:
+            w("")
+            w("#### 5.2.1 严格同预算多随机种子汇总（`900 + 1,680 = 2,580` evals × `1,024` shots，含 `1,068` evals 中间里程碑）")
+            w("")
+            w("| 分组 | 种子数 $n$ | `1,068` evals 封闭 | `1,068` evals 开放 | `2,580` evals 封闭 (Mean ± SD) | `2,580` evals 开放 (Mean ± SD) |")
+            w("| :--- | :---: | :---: | :---: | :---: | :---: |")
+            for gk, glabel in (
+                ("k23_winknot", "K23 `WinKnot` (18p→36p)"),
+                ("k23_crab_matched", "K23 `CRAB` 同预算 (18p→36p)"),
+                ("c5_winknot", "C5 `WinKnot` (20p→40p)"),
+                ("c5_crab_matched", "C5 `CRAB` 同预算 (20p→40p)"),
+            ):
+                g = bms.get(gk)
+                if not isinstance(g, dict):
+                    continue
+                m1k_c = g.get("milestone_1068_closed_P_opt")
+                m1k_o = g.get("milestone_1068_open_P_joint")
+                s1k_c = fmt_pm(m1k_c["mean"], m1k_c["std"]) if m1k_c else "—"
+                s1k_o = fmt_pm(m1k_o["mean"], m1k_o["std"]) if m1k_o else "—"
+                c2 = g["stage2_2580_closed_P_opt"]
+                o2 = g["stage2_2580_open_P_joint"]
+                w(f"| {glabel} | {g['n_seeds']} | {s1k_c} | {s1k_o} | {fmt_pm(c2['mean'], c2['std'])} | {fmt_pm(o2['mean'], o2['std'])} |")
     w("")
 
     # Section 6: Spectrum & Causal Counterfactual Ablations
