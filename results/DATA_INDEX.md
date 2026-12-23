@@ -61,6 +61,7 @@
 | `planB_runs/` | `【宏观经典】` | Core30-P36 等大规模经典图核化、Struction 消融与 200 次 MC 噪声数据 |
 | `runs_80S_safe/` | `【历史归档v1】` | 旧版 $a=6.50\,\mu\text{m}$ 运行产物（仅 `topo3_large_turn/` 拓扑坐标被主线沿用） |
 | `archive_70S_a520/` | `【历史归档70S】` | 早期 $70S_{1/2}$ 全部原始运行产物 |
+| `archive_n55_mps_unconverged/` | `【已归档未收敛】` | `N=55` MPS-GRAPE 探测产物（`chi=32` 未收敛，已移出主线，不入正文主表） |
 
-## 三、云端大尺寸 MPS 输出目录（Google Drive）
-- `MyDrive/gadget_v2_exact_mps/N55_ER_n7_m10_t145/`：55 原子 7 顶点真非 UDG 核图（`48 辅助 → 9 通道`，精确能隙 `0.513 MHz`）的 Colab 8 核 CPU 实时日志（`run.log`）、每步脉冲检查点与 $\chi=64$ 复算结果。
+## 三、关联最新进度报告（Word 版）
+- [`reports/Rydberg_Gadget_Progress_Report_20261223.docx`](../reports/Rydberg_Gadget_Progress_Report_20261223.docx)：汇总当前 `v2_exact` 最新核心指标、全部里德堡空间密度图、同预算 `m5c` 与零对角截断对比图（仅配简短说明）。

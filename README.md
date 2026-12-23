@@ -19,7 +19,7 @@ super-duper-goggles/
 ├── results/
 │   ├── DATA_INDEX.md          # 【数据分类总索引】中文标注每个 JSON/CSV 的用途与核心数字
 │   └── revision_v2_exact/     # 【唯一主线汇总】JSON、SUMMARY_V2_EXACT.md 与 5 份平滑 CRAB 逐通道波形 CSV
-├── archive/                   # 【历史归档】早期 70S (legacy_70S_checks/) 与首版 80S (revision_80S_v1/) 脚本与数据
+├── archive/                   # 【历史归档】早期 70S (legacy_70S_checks/)、首版 80S (revision_80S_v1/) 与未收敛 N=55 探测 (n55_mps_unconverged/)
 ├── gadget-reduction/          # 王棋格点 Gadget × 缩减、三后端精确态矢与大尺寸 MPS 引擎
 │   ├── hip_gpu/               # 本地 AMD RX 9070 XT 原生 ROCm 6.4 HIP 精确态矢引擎 (支持 24.18M 维零对角截断)
 │   ├── cuda_gpu/              # 云端 Google Colab NVIDIA T4/L4 同构 CUDA.jl 引擎

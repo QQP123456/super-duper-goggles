@@ -60,9 +60,6 @@
     - `C5` 10ch 40p（$n=1$ 种子）：`WinKnot` 闭 `31.82%` / 开 `24.72% ± 0.51%`（`1,068` evals `17.00%/14.61%`）；同预算 `CRAB` 闭 `40.19%` / 开 `30.91% ± 0.60%`（`1,068` evals `19.41%/14.81%`）。
   - `m5`（`1,060 evals`）与 `m5b` 对照：`K23` 9ch `CRAB_B4` (36p) 精确 L-BFGS-B `35.65% / 27.60%`、模拟纯采样 `40.35% / 32.91% ± 0.72%`；`CRAB_B6` (54p) 精确 `88.70% / 68.08%`、模拟纯采样 `18.09% / 15.66%`；`C5` 10ch `CRAB_B4` (40p) 精确 `3.45%`、`WinKnot_B4` (40p) 精确 `61.21% / 48.99%`、`WinKnot_B6` (60p) 精确 `74.25% / 59.73%`、`CRAB_B6` (60p) 精确 `77.78% / 62.71%`、模拟纯采样 `41.22% / 34.14% ± 0.65%`。
   - 5 份 401 点平滑 CRAB 逐通道 CSV 已导出（重建误差 `4.97e-9 MHz`）；叠加基准扫描后全原子总失谐范围位于 `[-11.28, +16.80] MHz`。
-- **55 原子 7 顶点非 UDG 核图 MPS-GRAPE 实测（`ER_n7_m10_t145`，$n=55$, 48 辅助 → 9ch，$E_{\text{gs}}=-349.94\,\text{MHz}$，精确能隙 `0.5131 MHz`）**：
-  - `baseline`：`chi=32` `E=-325.80 MHz / P_opt=0.25% / feas=81.98% / log_W*=19.12% / max_disc=4.33e-5`；`chi=64 (dt=0.005, v_cap=50 MHz)` `E=-340.42 MHz / P_opt=0.057% / feas=97.66% / log_W*=20.00% / max_disc=1.36e-6`。
-  - `gadget_role_9ch`（`chi=32, v_cap=35 MHz` 上 20 次 eval）：`chi=32` `E=-332.78 MHz / P_opt=2.78% / feas=87.96% / log_W*=26.34% / max_disc=2.22e-4`；`chi=64 (dt=0.005, v_cap=50 MHz)` 复算 `E=-335.35 MHz / P_opt=2.98% / feas=91.36% / opt_shot=2.44% / log_W*=25.02% (feas 24.15%) / max_disc=2.11e-5`（`overlap_vs_32=0.5534`, `max|dn|=0.0577`）。
 - **瞬时能谱与时间窗反事实消融（`m6`）**：
   - 最小瞬时能隙：`K23` `baseline = 0.2105 MHz` vs `gadget_role = 0.2222 MHz`；`C5` `baseline = 0.0109 MHz` vs `gadget_role = 0.0822 MHz`。
   - 挖除 `[0.75, 1.35] us`：开放 $P_{\text{joint}}$ 在 `K23` 由 `76.00%` 降至 `0.96%`，在 `C5` 由 `71.61%` 降至 `7.22%`。
@@ -93,6 +90,6 @@
 
 | 目录 | 存放内容 | 状态 |
 | :--- | :--- | :--- |
-| `D:\Desktop\code\super-duper-goggles\` | 全部源码、汇总 JSON/MD、5 份平滑 CRAB CSV、文档 | `origin/master` 基准 `b5fd767`；本地待提交 3 份文档 + 5 份 CRAB CSV + 导出脚本 |
+| `D:\Desktop\code\super-duper-goggles\` | 全部源码、汇总 JSON/MD、5 份平滑 CRAB CSV、8 组干净同预算 `m5c_runs/*.json`、Word 进度报告与图库 | 主线 `v2_exact` 已全部收口并完成 SHA-256 指纹核验；历史及未收敛探测统一移至 `archive/` |
 | `D:\Desktop\DATA\gadget-runs\` | 原始脉冲 CSV、4,096 shots、30 种子原始目录、`archive_70S_a520/`、`runs_80S_safe/`、`runs_80S_v2_exact/`、`planB_runs/` | 本地数据盘（不入 Git） |
 | `D:\Desktop\学习课件\论文撰写\` | `HANDOFF_FACTS.md`、`REVISION_V2_EXACT_HANDOFF.md`、`COLLABORATOR_DATA_AND_CODE_REPORT.md`、`data/revision_v2_exact/` | 已同步至 `b5fd767` + 5 份 CRAB CSV |
